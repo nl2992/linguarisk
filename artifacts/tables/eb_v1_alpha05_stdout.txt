@@ -1,0 +1,50 @@
+        joint_cov  worst_lang_cov    size
+method                                   
+B3          0.970           0.988  34.321
+B4          0.950           0.974  33.519
+B6          0.951           0.964  34.002
+B8_SCO      0.953           0.971  33.174
+CL          0.951           0.972  33.233
+M2          0.950           0.972  32.925
+outcome
+equiv           32
+inconclusive     2
+win              1
+loss             1
+     L  rho       profile    best    rel     lo     hi       outcome
+0    4  0.0         homog  B8_SCO -0.027 -0.038 -0.014  inconclusive
+1    4  0.0         mixed      CL -0.038 -0.044 -0.031           win
+2    4  0.0  spread_noise  B8_SCO  0.013  0.007  0.019         equiv
+3    4  0.0  spread_skill  B8_SCO -0.003 -0.008  0.002         equiv
+4    4  0.5         homog  B8_SCO -0.006 -0.019  0.008         equiv
+5    4  0.5         mixed  B8_SCO -0.012 -0.017 -0.007         equiv
+6    4  0.5  spread_noise  B8_SCO  0.022  0.016  0.028         equiv
+7    4  0.5  spread_skill  B8_SCO  0.012  0.005  0.018         equiv
+8    4  0.9         homog  B8_SCO -0.009 -0.024  0.008         equiv
+9    4  0.9         mixed  B8_SCO  0.023  0.015  0.030         equiv
+10   4  0.9  spread_noise  B8_SCO  0.006 -0.001  0.013         equiv
+11   4  0.9  spread_skill  B8_SCO  0.025  0.017  0.034  inconclusive
+12   8  0.0         homog      CL -0.004 -0.012  0.003         equiv
+13   8  0.0         mixed      CL -0.010 -0.013 -0.007         equiv
+14   8  0.0  spread_noise  B8_SCO  0.006  0.003  0.009         equiv
+15   8  0.0  spread_skill  B8_SCO -0.003 -0.008  0.002         equiv
+16   8  0.5         homog      CL  0.002 -0.005  0.009         equiv
+17   8  0.5         mixed      CL -0.008 -0.011 -0.005         equiv
+18   8  0.5  spread_noise  B8_SCO  0.015  0.011  0.019         equiv
+19   8  0.5  spread_skill  B8_SCO -0.001 -0.006  0.004         equiv
+20   8  0.9         homog  B8_SCO -0.015 -0.025 -0.004         equiv
+21   8  0.9         mixed  B8_SCO  0.016  0.008  0.024         equiv
+22   8  0.9  spread_noise  B8_SCO  0.005 -0.001  0.011         equiv
+23   8  0.9  spread_skill  B8_SCO  0.019  0.012  0.026         equiv
+24  16  0.0         homog      CL -0.001 -0.007  0.005         equiv
+25  16  0.0         mixed      CL -0.007 -0.009 -0.005         equiv
+26  16  0.0  spread_noise  B8_SCO  0.006  0.004  0.009         equiv
+27  16  0.0  spread_skill  B8_SCO -0.005 -0.009  0.000         equiv
+28  16  0.5         homog      CL -0.006 -0.012  0.001         equiv
+29  16  0.5         mixed      CL -0.006 -0.008 -0.004         equiv
+30  16  0.5  spread_noise  B8_SCO  0.016  0.012  0.020         equiv
+31  16  0.5  spread_skill  B8_SCO  0.004 -0.002  0.009         equiv
+32  16  0.9         homog      CL  0.000 -0.011  0.013         equiv
+33  16  0.9         mixed      CL  0.014  0.008  0.020         equiv
+34  16  0.9  spread_noise  B8_SCO  0.002 -0.003  0.008         equiv
+35  16  0.9  spread_skill  B8_SCO  0.033  0.026  0.040          loss
