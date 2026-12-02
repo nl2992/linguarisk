@@ -1,0 +1,2289 @@
+Proceedings of Machine Learning Research 329:1–31, 2026 Conformal and Probabilistic Prediction with Applications
+Scaling-Score Conformal Prediction for Multi-Target
+Regression
+Sylvain Rousseau sylvain.rousseau@hds.utc.fr
+Soundouss Messoudi soundouss.messoudi@hds.utc.fr
+Universit´e de Technologie de Compi`egne, CNRS, Heudiasyc, Compi`egne, France
+Editor: Ernst Ahlberg, Ulf Johansson, Henrik Bostr¨om, Alberto Carlevaro, Johan Hallberg Sz-
+abadv´ary and Lars Carlsson
+Abstract
+Multi-target regression requires a model to simultaneously predict several related outputs.
+Conformal prediction provides distribution-free, finite-sample marginal coverage guaran-
+tees, but extending these to joint multi-dimensional regions in a model-agnostic, sample-
+efficient manner remains challenging: max-aggregation ignores scale differences, copula-
+based methods are only asymptotically valid, rectangular methods typically split the cal-
+ibration set, and quantile- or density-based methods require training a specialised model
+beyond a plain point predictor. We propose the scaling-score conformal method, which is
+model-agnostic (requires only component-wise absolute residuals), uses a single calibration
+set, and yields four nested output types: an outer rectangle (SCO) with valid joint cover-
+age, the exact set Rα, a staircase (SC2) over-approximation of Rα, and an inner rectangle
+(SCI). A single hyperparameter γ ∈ (0, 1) controls the base-rectangle quantile level inde-
+pendently of α. We prove downward-closedness and a rectangular sandwich bound and
+derive a closed-form outer rectangle. Experiments on 29 real-world datasets confirm valid
+joint coverage; SC2 with γ = 1 − α consistently achieves competitive volume relative to
+baselines, with the advantage growing with output dimension d.
+Keywords: conformal prediction, multi-target regression, joint prediction regions, uncer-
+tainty quantification, nonconformity score
+1. Introduction
+Modern applications increasingly require the simultaneous prediction of several correlated
+response variables. Such settings arise whenever the response is intrinsically multivariate:
+energy systems, environmental monitoring, finance, and supply chains all produce outputs
+whose components must be predicted jointly. In all these settings, downstream decisions
+depend on the joint distribution of the outputs, making a marginal error bar for each
+target individually insufficient. The relevant object is a prediction region C(x) ⊆ Rd that
+simultaneously covers all d components with a specified probability.
+Conformal prediction (Vovk et al., 2005) provides prediction regions with a finite-sample,
+distribution-free coverage guarantee: under exchangeability of the calibration and test data,
+P[Yn+1 ∈ C(Xn+1)] ≥ 1 − α for any miscoverage level α ∈ (0, 1), irrespective of the data-
+generating distribution. The method is model-agnostic: it wraps any point predictor, and
+the guarantee requires no distributional assumption beyond exchangeability. Extending
+these guarantees to d-dimensional outputs in a simultaneously valid, model-agnostic, and
+© 2026 S. Rousseau & S. Messoudi.
+Rousseau Messoudi
+sample-efficient way is non-trivial, and current methods each suffer from at least one key
+weakness.
+The simplest multi-target approach, max aggregation, takes the maximum of per-target
+absolute residuals; it yields valid coverage but produces axis-aligned hypercubes that are
+over-conservative when targets have heterogeneous scales. Copula-based methods (Messoudi
+et al., 2021) model the joint dependence structure through a copula and directly construct
+a prediction region; coverage guarantees are at best asymptotic. CHR (Sampson and Chan,
+2024) achieves valid rectangular regions with per-target width adaptation, but requires
+splitting the calibration set in two, reducing the effective sample size for the conformal
+quantile. Transductively Standardized Conformal Prediction (Fan and Sesia, 2025) is valid
+and model-agnostic with a single calibration set, but standardizes by the empirical mean
+and standard deviation of calibration residuals, which implicitly assumes these moments
+are well-defined and well-estimated; normalizing by calibration quantiles instead avoids
+this assumption, since a quantile depends only on the relative order of the observations
+rather than on every calibration point. Methods based on conformalized quantile regression
+(Romano et al., 2019), conditional density estimation (Izbicki et al., 2020), or normalizing
+flows require a trained model beyond a plain point predictor.
+We introduce a scaling score that, for a given residual vector, measures the minimum
+factor by which a per-target base vector must be scaled to contain it. The base vector
+is derived from per-target calibration quantiles at a tunable level, encoding the relative
+scale of each output coordinate. The base vector is defined transductively: it depends on
+the test residual through a clamping formula, so that all calibration and test scores share
+the same base and exchangeability is preserved. From a single calibration set, our method
+simultaneously produces four nested output types (Figure 2(b)): an outer rectangle (SCO),
+a single axis-aligned hyperrectangle that is valid but conservative; the exact prediction set
+Rα, which is the tightest valid prediction set but defined implicitly via a cell decomposition;
+a staircase region (SC2), a union of at most 2d axis-aligned hyperrectangles that is a valid
+over-approximation of Rα, computable at calibration time; and an inner rectangle (SCI), the
+most compact of the four, tighter even than Rα, but without a formal coverage guarantee.
+Our contributions are threefold. First, we propose a model-agnostic, single-calibration-
+set conformal score for multi-target regression that simultaneously produces four nested
+output types, three of which carry valid joint coverage guarantees. Second, we derive an
+exact cell-based analytical characterisation of the prediction region, rectangular sandwich
+bounds with closed-form expressions, and a proof of downward-closedness. Third, exper-
+iments on 29 real-world datasets confirm valid joint coverage and competitive efficiency
+across a range of target dimensions.
+Section 2 reviews conformal prediction and existing multi-target methods. Section 3
+establishes notation and problem setup. Section 4 develops the scaling-score method. Sec-
+tion 5 reports experiments on 29 real-world datasets. Section 6 concludes. Proofs are
+collected in Appendix A; dataset details appear in Appendix B; full experimental figures
+appear in Appendix C.
+2
+Scaling-Score CP
+2. Background and Related Work
+2.1. Conformal prediction for regression
+Let (X1, Y1), . . . , (Xn, Yn), (Xn+1, Yn+1) be exchangeable random variables taking values in
+X × Rd. Given a pre-trained predictor ˆf : X → Rd, a nonconformity score s(x, y) measures
+how poorly ˆf (x) predicts y. In split (inductive) conformal prediction (Papadopoulos et al.,
+2002; Vovk et al., 2005), the predictor is fitted on training data and the score evaluated on a
+held-out calibration set Dcal = {(Xi, Yi)}n i=1. Setting si = s(Xi, Yi), the conformal quantile
+is
+ˆq1−α = ⌈(1 − α)(n + 1)⌉-th smallest value in {s1, . . . , sn, +∞},
+and the prediction region C(x) = {y : s(x, y) ≤ ˆq1−α} satisfies P[Yn+1 ∈ C(Xn+1)] ≥ 1 − α
+by a simple rank argument (Lei et al., 2018).
+Standard nonconformity scores for univariate regression include the absolute residual
+|y− ˆf (x)| and the conformalized quantile regression score (Romano et al., 2019). Normalized
+scores (Papadopoulos et al., 2002; Lei et al., 2018) divide the residual by a local scale
+estimate to improve conditional coverage.
+2.2. Conformal prediction for multi-target regression
+With d-dimensional outputs, the joint coverage event {Yn+1 ∈ C(Xn+1)} requires the entire
+response vector to lie within the prediction region C(Xn+1) ⊆ Rd. Achieving at least 1 − α
+joint coverage while keeping the region small is harder than marginal coverage of each
+component individually.
+The simplest approach uses the Max (ℓ∞) score s(x, y) = maxk∈[d] |y(k) − ˆf (k)(x)|, which
+is valid by the standard conformal argument and produces a hypercube of radius ˆq1−α
+centered at ˆf (x). However, the hypercube is driven by the coordinate with the largest
+residuals; when targets have heterogeneous scales, the resulting region is over-conservative
+for the other targets. The Bonferroni correction applied coordinate-wise achieves 1 − dα′
+joint coverage at level α′ = α/d per dimension, but this is even more conservative.
+Copula-based methods (Messoudi et al., 2021) model the joint dependence structure of
+the residuals directly. Parametric copulas assume a specific family for the joint distribu-
+tion of errors; the empirical copula instead uses the rank transform, mapping each error
+coordinate e(k) i through its marginal ECDF ˆFk to place all targets on a common [0, 1] scale.
+Both approaches produce axis-aligned rectangular regions. However, neither defines a non-
+conformity score in the split-conformal sense, so finite-sample coverage is not guaranteed.
+The empirical copula achieves only asymptotic validity as n → ∞; parametric copulas
+additionally require that the residuals follow the assumed copula distribution.
+CHR (Sampson and Chan, 2024) (Conformal Multi-Target Hyperrectangles) is a valid
+split-conformal method. It uses a two-stage calibration: a first portion of the calibration
+set estimates per-target prediction intervals (capturing scale differences across targets), and
+a second portion computes a scaled nonconformity score on top of the estimated intervals.
+The method achieves finite-sample joint coverage and asymptotic balance (equal marginal
+coverage across targets). The main limitation is that the required calibration split reduces
+the effective sample size available for the conformal quantile, which can inflate the prediction
+region when n is moderate or d is large.
+3
+Rousseau Messoudi
+TSCP and TSCP-R (Fan and Sesia, 2025) (Transductively Standardized Conformal
+Prediction) standardize the residual vector by the empirical mean and standard deviation
+of calibration residuals in a transductive fashion, preserving exchangeability. Both are
+valid, model-agnostic, and use a single calibration set. The TSCP-R variant restricts to a
+rectangular output region. These methods are the closest antecedent to our work; the key
+difference is that TSCP standardizes by location and scale (mean ± std), while our method
+normalizes purely by calibration quantiles, giving more direct control over the coverage level
+of the base rectangle.
+Density-based conformal methods (Izbicki et al., 2020) can produce non-rectangular
+regions that capture correlation geometry, and may therefore achieve smaller volume than
+rectangular methods. However, they require learning a conditional density estimator in
+addition to a point predictor, which adds modeling complexity. Non-rectangular regions
+are also harder to interpret and communicate than simple axis-aligned boxes. Dheur et al.
+(2025) provide a unified comparative study of several such methods.
+3. Problem Setup and Notation
+Let X be a feature space and Y ∈ Rd the response, and let ˆf : X → Rd be a pre-trained point
+predictor. We observe a calibration set Dcal = {(Xi, Yi)}n i=1 and assume that {(Xi, Yi)}n+1 i=1
+are exchangeable, the sole assumption underlying all validity guarantees.
+Define the component-wise absolute calibration errors
+ei = |Yi − ˆf (Xi)| ∈ Rd +, i = 1, . . . , n.
+For a candidate test response y ∈ Rd define en+1 = en+1(y) = |y − ˆf (Xn+1)|. The goal is
+to construct a prediction region C(Xn+1) ⊆ Rd such that P[Yn+1 ∈ C(Xn+1)] ≥ 1 − α.
+Write [d] = {1, . . . , d}. For a vector a ∈ Rd, we write a(k) for its k-th coordinate; the
+same convention applies to b, e, Y , and all other vectors throughout. For a, b ∈ Rd, write
+a ⪯ b for the component-wise partial order: a(k) ≤ b(k) for all k ∈ [d]. Let e(k) (j) denote the
+j-th order statistic of {e(k) 1 , . . . , e(k) n }.
+4. The Scaling-Score Method
+Our method constructs a rectangular prediction region from a per-target base rectangle
+whose side lengths encode the relative scale of each output. The base rectangle is then
+inflated by the smallest scaling factor (Figure 1(a)) that covers a 1 − α fraction of the
+calibration points. The main subtlety is that the base rectangle depends on the test er-
+ror through a clamping formula, and handling this dependency correctly while preserving
+exchangeability is the central challenge of the construction. We describe the construction
+in four steps: the scaling score (Section 4.1), the lower and upper base rectangles (Sec-
+tion 4.2), the cell decomposition (Section 4.3), and the prediction region characterisation
+and its properties (Section 4.4).
+4.1. Scaling score
+Given a base vector b ∈ Rd ++, the scaling score measures the minimum factor by which b
+must be scaled to contain a residual e (Figure 1(a)).
+4
+Scaling-Score CP
+Definition 1 (Scaling score) For a base vector b ∈ Rd ++ and any e ∈ Rd +, the scaling
+score is the minimum dilation factor needed to fit e inside the base rectangle ∏d k=1[0, b(k)]:
+σ(e; b) = max
+k∈[d]
+e(k)
+b(k) . (1)
+Geometrically, bounding σ(e; b) by a threshold λ is equivalent to requiring that e lies
+in the axis-aligned rectangle obtained by scaling b coordinate-wise by λ:
+σ(e; b) ≤ λ ⇐⇒ e ⪯ λb ⇐⇒ e ∈
+d∏
+k=1
+[
+0, λ b(k)] . (2)
+4.2. Lower and upper base rectangles
+Fix a level γ ∈ (0, 1) and set m′ = ⌈γ(n + 1)⌉. Define the lower and upper base rectangles
+via their per-coordinate bounds
+Lk = e(k) (m′−1), Uk = e(k) (m′), k ∈ [d]. (3)
+We require 2 ≤ m′ ≤ n so that Lk = e(k) (m′−1) is a well-defined order statistic (m′ ≥ 2) and
+Uk = e(k) (m′) is finite (m′ ≤ n); in practice we clip m′ = clip(⌈γ(n + 1)⌉, 2, n). By construction
+0 ≤ Lk ≤ Uk for all k.
+The base rectangle is constructed transductively: its side lengths (each in [Lk, Uk])
+depend on the test residual en+1 through the rank it would occupy in the augmented
+calibration set, keeping all scores exchangeable.
+Definition 2 (Transductive base vector) The base vector bn+1 ∈ Rd ++ is the m′-th
+order statistic of the pooled set in each coordinate:
+b(k) n+1 = m′-th order statistic of {e(k) i }n+1 i=1 , k ∈ [d].
+The associated base rectangle is Bn+1 = ∏d k=1[0, b(k) n+1].
+The base vector depends on en+1 only through the rank of e(k) n+1 relative to the calibration
+values. Specifically,
+b(k) n+1 =
+
+
+
+Lk if e(k) n+1 ≤ Lk,
+e(k) n+1 if Lk < e(k) n+1 ≤ Uk,
+Uk if e(k) n+1 > Uk,
+(4)
+so Lk ≤ b(k) n+1 ≤ Uk for all en+1. Figure 1(b) illustrates the thresholds Lk and Uk, the
+resulting cell structure for d = 2, and the clamping relationship between en+1 and bn+1.
+In the transductive setting, all n + 1 scores share the same base bn+1:
+σi(en+1) = σ(ei; bn+1), i = 1, . . . , n + 1.
+The following theorem is the main coverage guarantee of the method. It states that
+the prediction region defined via a conformal quantile achieves the desired joint marginal
+coverage, under the sole assumption of exchangeability.
+5
+Rousseau Messoudi
+e(1)
+e(2)
+0
+σ = 0.6
+σ = 1.5
+σ = 1.33
+b1
+b2
+(a) Scaling score for three residuals (d = 2,
+base vector (b1, b2)). The score σ is the
+smallest factor by which the base rectan-
+gle must be scaled to contain the point.
+All scaled-rectangle corners lie on the
+ray through (b1, b2) (gray line).
+C{1,2},∅,∅
+C{1},{2},∅
+C{1},∅,{2}
+C{2},{1},∅
+C∅,{1,2},∅
+C∅,{1},{2}
+C{2},∅,{1}
+C∅,{2},{1}
+C∅,∅,{1,2}
+e(1)
+e(2)
+0 L1 U1
+L2
+U2
+low mid high
+low mid high
+corner cell (Imid = ∅, 22 = 4 cells)
+mixed cell (Imid ⁄= ∅, 32 − 22 = 5 cells)
+en+1
+bn+1
+en+1
+bn+1
+(b) The 32 = 9 cells of the decomposition for
+d = 2. The thresholds L1, U1 and L2, U2
+divide R2 + into a 3 × 3 grid. Corner cells
+(blue) have Imid = ∅; mixed cells (red)
+have |Imid| ≥ 1. The clamping relation-
+ship between en+1 and bn+1 is also visible:
+each coordinate of bn+1 equals the clamp
+of the corresponding coordinate of en+1 to
+the interval [Lk, Uk].
+Figure 1: Scaling score and cell decomposition (d = 2).
+Theorem 3 (Validity) Let q = ⌈(1 − α)(n + 1)⌉ and let ˆλ(en+1) denote the q-th smallest
+value in {σ1(en+1), . . . , σn(en+1), +∞}. Define the prediction region in error space
+Rα =
+{
+en+1 ∈ Rd + : σn+1(en+1) ≤ ˆλ(en+1) } .
+If (e1, . . . , en, en+1) are exchangeable, then P(en+1 ∈ Rα) ≥ 1 − α.
+Proof See the proof in Appendix A.
+The validity guarantee in Proposition 3 establishes that Rα achieves the desired cover-
+age, but the definition Rα = {en+1 : σn+1(en+1) ≤ ˆλ(en+1)} is an implicit equation: the
+construction is transductive, meaning the base vector bn+1 depends on en+1 through the
+clamping formula (4), so every candidate test error induces a different calibration ranking
+and, potentially, a different quantile threshold. Computing Rα explicitly therefore requires
+a dedicated analysis. To handle this, we decompose Rd + into a finite collection of cells and
+treat each cell separately: conditioned on the test error en+1 belonging to a given cell, the
+base vector bn+1 is constant throughout that cell, so the calibration scores and the conformal
+quantile can be computed analytically.
+6
+Scaling-Score CP
+4.3. Cell decomposition and scores
+The thresholds Lk and Uk partition the k-th coordinate axis into three intervals: below Lk
+(lower region), between Lk and Uk (middle region), and above Uk (upper region). Taking
+the product over all d coordinates yields a partition of Rd + into 3d cells. Each cell is
+characterised by specifying, for every coordinate k ∈ [d], whether that coordinate falls in
+the lower, middle, or upper interval. We encode this by a triple (Ilow, Imid, Ihigh), a partition
+of [d], where Ilow collects the coordinates in the lower region, Imid those in the middle region,
+and Ihigh those in the upper region. Figure 1(b) illustrates the 32 = 9 cells for d = 2. This
+is captured formally by the following definition.
+Definition 4 (Cells) For a partition (Ilow, Imid, Ihigh) of [d], the corresponding cell is
+CIlow ,Imid,Ihigh =
+
+
+ e ∈ Rd + :
+e(k) ≤ Lk, ∀k ∈ Ilow,
+Lk < e(k) ≤ Uk, ∀k ∈ Imid,
+e(k) > Uk, ∀k ∈ Ihigh
+
+
+ .
+Assuming the test error en+1 belongs to cell CIlow ,Imid,Ihigh , the base vector (4) is fully
+determined by the partition: b(k) n+1 = Lk for k ∈ Ilow, b(k) n+1 = e(k) n+1 for k ∈ Imid, and
+b(k) n+1 = Uk for k ∈ Ihigh. Figure 1(b) illustrates how bn+1 depends on en+1 in the three-
+region partition for each coordinate.
+Cells with Imid = ∅ are called corner cells: the base vector does not depend on the test
+error throughout the cell, and we denote its value bIlow ,Ihigh . Cells with Imid ̸= ∅ are mixed
+cells. There are 2d corner cells and 3d − 2d mixed cells. Figure 1(b) illustrates both types
+for d = 2.
+Given the scaling score σ(e; b) = maxk e(k)/b(k) and the cell formula for bn+1, the scores
+σn+1 and σi take a simple explicit form on each cell, as summarised in the following lemma.
+Lemma 5 (Scores in any cell) Let en+1 ∈ CIlow ,Imid,Ihigh . With the convention max∅ :=
+0:
+σn+1(en+1) = max
+(
+max
+k∈Ilow
+e(k) n+1
+Lk
+, max
+k∈Imid
+1, max
+k∈Ihigh
+e(k) n+1
+Uk
+)
+, (5)
+σi(en+1) = max
+(
+max
+k∈Ilow
+e(k) i
+Lk
+, max
+k∈Imid
+e(k) i
+e(k) n+1 , max k∈Ihigh
+e(k) i
+Uk
+)
+, i ≤ n. (6)
+When en+1 belongs to a corner cell (Imid = ∅), σi(en+1) is constant on the cell. When
+en+1 belongs to a mixed cell (Imid ̸= ∅), σn+1(en+1) ≥ 1, and the mid terms in σi(en+1)
+are non-increasing in each e(k) n+1, k ∈ Imid.
+Proof See the proof in Appendix A.
+7
+Rousseau Messoudi
+4.4. Prediction region characterisation
+Having partitioned Rd + into cells, we now characterise Rα by working one cell at a time.
+The key observation is the following: assuming the test error en+1 belongs to a given cell,
+the base vector bn+1 is fully determined and remains constant for all test errors confined
+to that cell (in corner cells) or depends on en+1 only through an explicit formula (in mixed
+cells). As a consequence, all calibration scores {σi(en+1)}n i=1 are determined, the conformal
+quantile ˆλ(bn+1) can be computed analytically. For corner cells, the base vector is fixed
+and the region boundary has an explicit closed form. For mixed cells, the base vector still
+depends on en+1 through its mid coordinates, so the boundary retains an implicit form; we
+characterise it analytically and provide sandwich bounds. We treat corner cells and mixed
+cells in turn.
+4.4.1. Corner cells
+When the test error en+1 belongs to a corner cell CIlow ,∅,Ihigh , the base vector bIlow ,Ihigh does
+not depend on the test error, so all calibration scores
+σIlow ,Ihigh i = max ( max k∈Ilow e(k) i Lk , max k∈Ihigh e(k) i Uk )
+are independent of en+1, and the conformal quantile ˆλIlow ,Ihigh is a fixed number.
+Proposition 6 (Exact region on corner cells) Let ˆλ = ˆλIlow ,Ihigh . The exact predic-
+tion region restricted to the corner cell is
+Rα ∩ CIlow ,∅,Ihigh =
+∏
+k∈Ilow
+[
+0, min(ˆλ, 1) Lk ] × ∏
+k∈Ihigh
+(
+Uk, ˆλ Uk ] , (7)
+with the convention that (Uk, ˆλ Uk] = ∅ when ˆλ ≤ 1.
+Proof See the proof in Appendix A.
+Two boundary cases of Proposition 6 are worth noting. When Ihigh ̸= ∅, the inter-
+section (7) is non-empty if and only if ˆλ > 1: the conformal region extends beyond Uk
+only when the quantile exceeds 1. When Ihigh = ∅ (all-low corner cell), the region always
+contains the origin and equals the full cell ∏d k=1[0, Lk] if and only if ˆλ ≥ 1.
+4.4.2. Mixed cells
+When the test error en+1 belongs to a mixed cell CIlow ,Imid,Ihigh (with Imid ̸= ∅), the base
+vector bn+1 depends on en+1 through the mid coordinates (since b(k) n+1 = e(k) n+1 for k ∈ Imid).
+As a consequence, the calibration scores {σi(en+1)} and the conformal quantile also depend
+on en+1, but only through its Imid coordinates; we write ˆλ(e(Imid) n+1 ) to make this dependence
+explicit.
+Proposition 7 (Exact region on mixed cells) Assuming the test error en+1 belongs
+to a mixed cell CIlow ,Imid,Ihigh :
+8
+Scaling-Score CP
+1. If Ihigh = ∅: σn+1(en+1) = 1, and
+Rα ∩ CIlow ,Imid,∅ =
+{
+en+1 ∈ CIlow ,Imid,∅ : ˆλ(e(Imid) n+1 ) ≥ 1 } .
+2. If Ihigh ̸= ∅: σn+1(en+1) = maxk∈Ihigh e(k) n+1/Uk, and
+Rα ∩ CIlow ,Imid,Ihigh =
+{
+en+1 ∈ CIlow ,Imid,Ihigh : e(k) n+1 ≤ ˆλ(e(Imid) n+1 ) Uk ∀k ∈ Ihigh } .
+In both cases, the low coordinates are unconstrained within the cell: for k ∈ Ilow, cell
+membership already forces e(k) n+1 ≤ Lk = b(k) n+1, so the low terms e(k) n+1/b(k) n+1 ≤ 1 never drive
+σn+1, and σn+1 ≤ ˆλ imposes no further constraint on them beyond e(k) n+1 ≤ Lk.
+Proof See the proof in Appendix A.
+Item 1 of Proposition 7 (Ihigh = ∅) reduces to the single condition ˆλ(e(Imid) n+1 ) ≥ 1: since
+σn+1 = 1 throughout this cell, inclusion in Rα depends only on whether the conformal
+quantile reaches 1. In item 2 (Ihigh ̸= ∅), the condition additionally constrains the high
+coordinates via ˆλ(e(Imid) n+1 ). Both cases are implicit : ˆλ(e(Imid) n+1 ) depends on en+1 through the
+mid coordinates, and there is in general no closed-form description of Rα on mixed cells.
+Nevertheless, ˆλ(e(Imid) n+1 ) can be bracketed analytically, as the following proposition shows.
+Proposition 8 (Monotonicity and interpolation) On a mixed cell CIlow ,Imid,Ihigh :
+1. ˆλ(e(Imid) n+1 ) is non-increasing in each mid coordinate.
+2. At the boundary e(k) n+1 → L+ k for all k ∈ Imid: ˆλ → ˆλIlow ∪Imid, Ihigh .
+3. At e(k) n+1 = Uk for all k ∈ Imid: ˆλ = ˆλIlow , Imid∪Ihigh .
+Hence ˆλIlow , Imid∪Ihigh ≤ ˆλ(e(Imid) n+1 ) ≤ ˆλIlow ∪Imid, Ihigh throughout the cell.
+Proof See the proof in Appendix A.
+Propositions 7 and 8 together imply that the boundary of Rα is continuous across cell
+boundaries: items 2 and 3 of Proposition 8 show that ˆλ matches the corner-cell values at
+each face, so no jump can occur when crossing from one cell to an adjacent one.
+Together, Propositions 6, 7 and 8 give a complete analytical picture of Rα: on corner
+cells it reduces to an explicit rectangle, and on mixed cells it is characterised by the two-item
+structure of Proposition 7. While Rα is not itself a hyperrectangle, it can be sandwiched
+between two axis-aligned hyperrectangles (the inner and outer rectangles of Section 4.5),
+making it both principled and tractable.
+9
+Rousseau Messoudi
+4.4.3. Structural properties
+Assembling the cell-by-cell characterisations above gives the full prediction region Rα =⋃
+(Ilow ,Imid,Ihigh)
+(
+Rα ∩ CIlow ,Imid,Ihigh
+)
+. A key global property of this union is that it is
+downward-closed with respect to the component-wise order. Intuitively, if a residual en+1
+is already within the conformal region, then any smaller residual e′ ⪯ en+1 must also lie
+within it. This follows from the monotonicity of the score ratio x ↦→ x/ clamp(x, L, U ),
+which is non-decreasing on R+ for any fixed 0 < L ≤ U (the proof is immediate by case
+analysis on the three branches of the clamp).
+Proposition 9 (Downward-closedness) Rα is downward-closed with respect to ⪯: if
+en+1 ∈ Rα and e′ ⪯ en+1, then e′ ∈ Rα.
+Proof See the proof in Appendix A.
+4.5. Nested prediction regions
+From a single calibration run, our method produces four related prediction regions with
+different trade-offs between validity, tightness, and computational cost (Proposition 12);
+see Figure 2(b) for an illustration.
+The inner rectangle is the most compact prediction region our method produces. It
+is contained inside Rα but carries no formal coverage guarantee. The exact region Rα is
+the tightest valid prediction set, but it is defined implicitly and costly to characterise on
+mixed cells. The staircase is a valid over-approximation of Rα given as an explicit union
+of at most 2d hyperrectangles, each computable at calibration time using the corner-cell
+quantiles. The outer rectangle is the most conservative: a single valid hyperrectangle, but
+the largest of the four.
+Outer rectangle (SCO) — valid. The outer rectangle is obtained by being doubly
+conservative: scores are computed relative to the lower base rectangle (Lk sides), which
+yields the largest possible calibration scores and therefore the largest possible quantile ˆλub;
+it then builds the confidence region using the largest possible base rectangle (Uk sides).
+The resulting hyperrectangle is guaranteed to contain Rα and hence achieves valid joint
+coverage, at the cost of being conservative. Assume Lk > 0 for all k. Formally, define
+upper-bound scores
+σub i = max k∈[d] e(k) i Lk , ˆλub = q-th order statistic of {σub i }n i=1.
+Proposition 10 (Rectangular outer bound) Assume Uk > 0 for all k ∈ [d]. The
+exact prediction region is contained in the following closed-form hyperrectangle:
+Rα ⊆
+d∏
+k=1
+[
+0, ˆλub Uk ] . (8)
+The region ∏ k[0, ˆλubUk] achieves joint coverage ≥ 1 − α.
+Proof See the proof in Appendix A.
+Algorithm 1 gives the calibration and prediction procedures for the outer rectangle.
+10
+Scaling-Score CP
+e(1)
+e(2)
+U1
+U2
+γ < γrect
+ˆλ > 1
+e(1)
+e(2)
+U1
+U2
+γ = γrect
+ˆλ = 1
+e(1)
+e(2)
+U1
+U2
+γ > γrect
+ˆλ < 1
+(a) Effect of γ on Rα for fixed 1 − α (d = 2).
+The dashed box is the rectangle ∏ k[0, Uk], which
+grows with γ. Left (γ < γrect): base rectangle
+too small, ˆλ > 1, Rα extends beyond it. Centre
+(γ = γrect): ˆλ = 1, Rα coincides with the base
+rectangle. Right (γ > γrect): ˆλ < 1, Rα strictly
+inside the base rectangle.
+e(1)
+e(2)
+0 L1 U1
+L2
+U2
+Inner Exact
+Staircase Outer
+(b) Prediction boundaries for d = 2.
+The exact set Rα (red, zigzag)
+and its staircase approximation
+(green) are both valid. The
+outer rectangle (blue) is con-
+servative. The inner rectangle
+(violet, dashed) lacks a cover-
+age guarantee. Boundaries are
+slightly offset for visual clarity.
+Figure 2: Effect of γ on the prediction region shape, and the four nested region types
+(d = 2).
+Inner rectangle (SCI) — no formal validity guarantee. The inner rectangle is
+doubly optimistic: scores are computed relative to the upper base rectangle (Uk sides),
+which yields the smallest possible calibration scores, giving the lowest possible quantile ˆλlb;
+it then uses the smallest possible base rectangle (Lk sides) to build the confidence region.
+The result is tight but not guaranteed to be valid. Formally, define lower-bound scores
+σlb i = max k∈[d] e(k) i Uk , ˆλlb = q-th order statistic of {σlb i }n i=1.
+Algorithm 2 gives the calibration and prediction procedures for the inner rectangle.
+Exact region Rα (valid, tightest but implicit). The exact prediction region Rα is
+characterised cell by cell via Propositions 6 and 7: on corner cells and all-low-mid mixed
+cells it has an explicit form, but on mixed cells with Ihigh ̸= ∅ the boundary is only
+implicitly defined through ˆλ(e(Imid) n+1 ), which depends on the test error. Although Rα is the
+tightest possible valid region, its boundary forms broken decision lines that are difficult to
+characterise explicitly and whose computation requires evaluating all calibration scores for
+every query.
+Staircase (SC2) — valid, union of at most 2d rectangles. The staircase is a valid
+over-approximation of Rα that replaces the implicit mixed-cell boundary by the upper-
+11
+Rousseau Messoudi
+Algorithm 1: SCO: Scaling-Score Outer-Bound Predictor
+Input: Calibration errors {ei}n i=1 ⊂ Rd +, miscoverage level α ∈ (0, 1), base-rectangle
+level γ ∈ (0, 1)
+Output: Half-widths h1, . . . , hd ≥ 0
+— Calibration phase (run once) —
+m′ ← clip(⌈γ(n + 1)⌉, 2, n);
+for k = 1, . . . , d do
+Lk ← e(k) (m′−1), Uk ← e(k) (m′);
+end
+for i = 1, . . . , n do
+σub i ← maxk∈[d] e(k) i /Lk;
+end
+q ← ⌈(1 − α)(n + 1)⌉;
+ˆλub ← q-th order statistic of {σub i }n i=1;
+for k = 1, . . . , d do
+hk ← ˆλub · Uk;
+end
+— Prediction phase (per test point Xn+1) —
+Compute ˆy ← ˆf (Xn+1);
+return ∏d k=1[ˆy(k) − hk, ˆy(k) + hk]
+Algorithm 2: SCI: Scaling-Score Inner-Bound Predictor
+Input: Calibration errors {ei}n i=1 ⊂ Rd +, miscoverage level α ∈ (0, 1), base-rectangle
+level γ ∈ (0, 1)
+Output: Half-widths hlb 1 , . . . , hlb d ≥ 0 (not a valid prediction region)
+— Calibration phase —
+Compute m′, Lk, Uk as in Algorithm 1;
+for i = 1, . . . , n do
+σlb i ← maxk∈[d] e(k) i /Uk;
+end
+q ← ⌈(1 − α)(n + 1)⌉;
+ˆλlb ← q-th order statistic of {σlb i }n i=1;
+for k = 1, . . . , d do
+hlb k ← ˆλlb · Lk;
+end
+bounding corner-cell quantile from Proposition 8. This turns every cell boundary into a
+fixed rectangle that is independent of the test error. The result is an explicit union of 2d
+hyperrectangles, one per subset S ⊆ [d], all computable at calibration time (Algorithm 3).
+The staircase is valid since it contains Rα, and it is tight in the sense that the 2d rectangles
+each touch the boundary of Rα at their corner points, as the following proposition shows.
+12
+Scaling-Score CP
+Algorithm 3: SC2: Staircase Construction (Calibration Phase)
+Input: Calibration errors {ei}n i=1 ⊂ Rd +, miscoverage level α ∈ (0, 1), base-rectangle
+level γ ∈ (0, 1)
+Output: Pareto-optimal staircase rectangles {[0, e∗ S ]}S∈P
+Compute m′, Uk as in Algorithm 1;
+q ← ⌈(1 − α)(n + 1)⌉;
+for each S ⊆ [d] do
+Compute scores σ
+¯S,S
+i ← maxk∈S e(k) i /Uk for i = 1, . . . , n;
+ˆλ ¯S,S ← q-th order statistic of {σ ¯S,S i }n i=1;
+Set corner point e∗(k) S ←
+{ˆλ ¯S,S Uk k ∈ S,
+Uk k /∈ S. ;
+end
+Retain only Pareto-optimal rectangles:
+P ← {S ⊆ [d] : ∄ S′ s.t. e∗(k) S′ ≤ e∗(k) S ∀k, strictly for some k};
+return {[0, e∗ S ]}S∈P
+Proposition 11 (Staircase: union of hyperrectangles) Assume Uk > 0 for all k ∈
+[d]. For each S ⊆ [d], define the corner point
+e∗(k) S =
+{ˆλ ¯S,S Uk k ∈ S,
+Uk k /∈ S,
+where ¯S = [d] \ S and ˆλ ¯S,S is the conformal quantile of the corner cell C ¯S,∅,S . Then
+Rα ⊆
+⋃
+S⊆[d]
+d∏
+k=1
+[0, e∗(k) S ].
+Proof See the proof in Appendix A.
+The staircase ⋃ S ∏ k[0, e∗(k) S ] is valid (it contains Rα), and all 2d corner rectangles are
+computable at calibration time: each ˆλ ¯S,S requires one pass over calibration scores. In
+practice, a simple post-processing step retains only the Pareto-optimal rectangles (those
+not dominated component-wise by any other), which often reduces the number of active
+rectangles well below 2d (empirically quantified in Section 5.2, Table 3).
+The four prediction regions are related by the following chain of containments.
+Proposition 12 (Rectangular sandwich) Assume Uk > 0 for all k ∈ [d]. Combining
+Proposition 10 with the cell-based analysis, whenever ˆλub ≥ 1 (the regime that arises in
+practice), the four prediction regions form the nested chain
+d∏
+k=1
+[
+0, ˆλlb Lk ]
+| {z }
+inner rectangle
+⊆ Rα|{z}
+exact region
+⊆
+⋃
+S⊆[d]
+d∏
+k=1
+[0, e∗(k) S ]
+| {z }
+staircase
+⊆
+d∏
+k=1
+[
+0, ˆλub Uk ]
+| {z }
+outer rectangle
+. (9)
+13
+Rousseau Messoudi
+In the edge case ˆλub < 1, the staircase need not be contained in the outer rectangle, but the
+inner sandwich
+d∏
+k=1
+[
+0, ˆλlb Lk ] ⊆ Rα ⊆ ⋃
+S⊆[d]
+d∏
+k=1
+[0, e∗(k) S ] (10)
+still holds, and Proposition 10 provides Rα ⊆ ∏ k[0, ˆλub Uk] as a separate over-approximation.
+Proof See the proof in Appendix A.
+The inner rectangle is the most compact but offers no coverage guarantee; it may under-
+cover since it is strictly contained in Rα. Both the staircase and the outer rectangle are
+valid prediction regions (they contain Rα). The full chain (9) holds in the typical regime
+ˆλub ≥ 1. When ˆλub < 1, which can occur at large γ, the outer rectangle shrinks below
+[0, U ], while the staircase still contains [0, U ] via its empty-subset corner e∗ ∅ = U , so the
+two regions become incomparable. These four objects are illustrated in Figure 2(b).
+4.6. Choice of γ
+The hyperparameter γ ∈ (0, 1) determines the marginal quantile level at which the thresh-
+olds Uk = e(k) (m′) are set. Choosing γ too small or too large both degrade performance,
+though for different reasons.
+When γ is small, the thresholds Uk = e(k) (m′) sit at low marginal quantiles of the calibration
+errors. The base rectangle then under-represents the scale of large errors on each target:
+the outer quantile ˆλ must compensate by expanding the region uniformly, which dilutes the
+per-target scale adaptation that is the key advantage of the method.
+When γ is large, the thresholds Uk are set by the most extreme calibration errors, making
+them sensitive to outliers. Moreover, once γ > γrect the base rectangle already covers more
+than 1 − α of calibration points, so ˆλ < 1 and the prediction region shrinks to a rectangle
+strictly inside the base rectangle, losing the non-rectangular staircase structure.
+We define γrect as the value of γ for which the base rectangle covers exactly a fraction
+1 − α of calibration errors. The base rectangle ∏ k[0, Uk] has the equal-marginal-quantile
+property: each side sits at ECDF level γ. Because joint domination is strictly harder than
+marginal domination when targets are not perfectly co-monotone, γrect ≥ 1 − α in general,
+with equality only under perfect positive dependence. When γ = γrect, ˆλlb ≈ 1 and the inner
+rectangle approximates the empirical copula rectangle (with equality in the limit Lk → Uk,
+i.e. when the m′-th and (m′ − 1)-th calibration order statistics coincide), while the outer
+rectangle provides a finitely valid conformal guarantee that the empirical copula lacks.
+We recommend targeting γ < γrect, so that the staircase retains its non-rectangular
+structure and ˆλ > 1 provides a meaningful scale signal. The choice γ = 1 − α is a natural
+default: it is tied to the coverage level, always satisfies γ ≤ γrect in practice, and our
+experiments confirm that it consistently matches or outperforms other values of γ across
+datasets and dimensions (see Section 5.2).
+14
+Scaling-Score CP
+5. Experiments
+5.1. Protocol
+We use a random forest base model (100 trees) throughout. Each dataset is split into 60%
+train / 15% calibration / 25% test. Results are averaged over 20 random seeds. We evaluate
+at α ∈ {0.05, 0.10}.
+Baselines.
+• Max: max-aggregation score producing an axis-aligned hypercube.
+• CHR (Sampson and Chan, 2024): valid rectangular regions with per-target width
+adaptation, at the cost of splitting the calibration set in two.
+• TSCP (Fan and Sesia, 2025): Transductively Standardized Conformal Prediction,
+valid and model-agnostic with a single calibration set.
+Our method. We evaluate the SC2 prediction set under three choices of the hyperpa-
+rameter γ, and SCO with γ = 1 − α:
+• SC2, γ = 1 − α: a natural default tied to the coverage level.
+• SC2, γ = 0.8: a fixed, coverage-level-agnostic choice, and a lower bound on all 1 − α
+levels considered in our experiments (0.80 ≤ 0.90, 0.95, 0.99).
+• SC2, γrect: chosen on the calibration set so that exactly a fraction 1 − α of calibration
+points are dominated by the base rectangle (i.e. all their residuals fall within the base
+half-widths); see Section 4.6.
+• SCO, γ = 1 − α: the closed-form valid outer rectangle.
+Datasets. We evaluate on 29 real-world datasets spanning d ∈ {2, 3, 4, 6, 8, 12, 14, 16}
+targets, covering a wide range of sample sizes and output dimensions. See Appendix B for
+the full list with sample sizes and sources.
+Metrics. We evaluate each method on two metrics. Joint coverage: the fraction of test
+points whose full d-dimensional response falls inside the prediction region (target: at least
+1 − α). Volume: the log10 volume of the prediction region, lower being better for a fixed
+coverage level.
+5.2. Results
+Coverage. Table 1 reports joint coverage at α = 0.10. All methods achieve valid coverage
+close to the nominal 1 − α = 0.90 level across all datasets, confirming the finite-sample
+guarantee. The one exception is SC2 with γ = 0.8 on Births 2 (d = 4): the random forest
+predicts one target near-perfectly, so more than 80% of calibration residuals on that target
+are exactly zero, yielding Uk = 0 and violating the assumption of Propositions 11 and 10.
+The same degenerate case arises for Solar Flare 1 at α = 0.05 (see Appendix C). Choosing
+γ ≥ 1 − α (all other SC2 and SCO variants) avoids this failure: if γ ≥ 1 − α and Uk = 0,
+then more than 1 − α of calibration residuals are zero, the transductive quantile remains
+finite, and coverage is maintained.
+15
+Rousseau Messoudi
+Dataset d Max CHR TSCP SCO SC2
+γ=1−α γ=0.8 γ=1−α γrect
+ANSUR-II 2 0.903 0.897 0.904 0.908 0.906 0.906 0.907
+Bio 2 0.899 0.900 0.900 0.900 0.900 0.900 0.900
+Births-1 2 0.899 0.897 0.897 0.896 0.895 0.895 0.896
+Blog 2 0.901 0.901 0.902 0.901 0.901 0.901 0.902
+CalCOFI 2 0.899 0.900 0.900 0.901 0.900 0.901 0.901
+EDM 2 0.905 0.929 0.929 0.936 0.927 0.922 0.906
+ENB 2 0.915 0.926 0.908 0.917 0.910 0.911 0.922
+House 2 0.900 0.902 0.900 0.900 0.899 0.900 0.901
+Taxi 2 0.901 0.902 0.901 0.901 0.901 0.901 0.902
+Wage 2 0.899 0.902 0.903 0.902 0.899 0.901 0.902
+Jura 3 0.918 0.937 0.912 0.914 0.911 0.910 0.945
+SCPF 3 0.902 0.912 0.909 0.913 0.909 0.908 0.911
+SF1 3 0.932 0.946 0.932 0.935 0.854 0.925 0.962
+SF2 3 0.905 0.889 0.906 0.872 0.868 0.870 0.907
+Student 3 0.909 0.904 0.916 0.917 0.911 0.910 0.930
+Births-2 4 0.896 0.906 0.902 0.905 0.789 0.905 0.903
+Households 4 0.899 0.899 0.901 0.902 0.901 0.901 0.902
+Stock 4 0.900 0.902 0.911 0.912 0.908 0.910 0.922
+Air 6 0.899 0.899 0.900 0.898 0.899 0.898 0.902
+ATP1d 6 0.902 0.908 0.890 0.908 0.896 0.899 0.916
+ATP7d 6 0.915 0.929 0.910 0.921 0.915 0.910 0.923
+RF1 8 0.899 0.902 0.899 0.900 0.900 0.900 0.899
+RF2 8 0.903 0.903 0.904 0.905 0.904 0.905 0.906
+OSales 12 0.902 0.907 0.891 0.901 0.905 0.899 0.918
+WQ 14 0.887 0.898 0.899 0.902 0.895 0.897 0.895
+OES10 16 0.914 0.922 0.897 0.904 0.900 0.900 0.910
+OES97 16 0.914 0.923 0.916 0.914 0.907 0.907 0.920
+SCM1d 16 0.902 0.902 0.900 0.900 0.901 0.900 0.903
+SCM20d 16 0.903 0.905 0.905 0.905 0.904 0.905 0.907
+Table 1: Joint coverage on real-world datasets (random-forest base model, α = 0.10). Mean
+over 20 seeds. Target: ≥ 1 − α = 0.90.
+16
+Scaling-Score CP
+Volume. Table 2 reports log10 volume. SC2 with γ = 1 − α achieves the best mean rank
+across the seven evaluated methods (mean rank 2.03) and ranks first on 12 of 29 datasets; the
+volume advantage over Max grows consistently with d. Among hyperrectangular methods,
+our SCO variant achieves a mean rank strictly better than all baselines (Max, CHR, TSCP),
+making it the strongest fully rectangular option. TSCP is competitive at low d but falls
+behind at high d. The SC2 γrect variant, which corresponds to the valid version of the
+copula-based construction (see Section 4.6), does not improve consistently over the default
+γ = 1 − α, suggesting it offers no systematic advantage.
+Staircase compactness. Table 3 reports the fraction of the 2d staircase corner rectangles
+that survive Pareto pruning (Algorithm 3), i.e. the proportion of the SC2 candidate set that
+is not dominated and therefore stays part of the region. For the default γ = 1 − α, this
+fraction falls from a mean of 0.57 at d = 2 to 0.28 at d ∈ {3, 4}, 0.05 at d ∈ {6, 8}, and
+below 0.001 at d ≥ 12: although the number of candidate rectangles grows as 2d, pruning
+keeps the active set small in practice, so SC2 remains cheap to evaluate at the dimensions
+considered here.
+The γrect column illustrates the boundary case discussed in Section 4.6: when the base
+rectangle covers a fraction 1 − α of calibration points, ˆλ ¯S,S ≤ 1 for every S ̸= ∅ and the
+staircase collapses to its single empty-subset corner, 1/2d of the candidate set. This holds
+on 25 of the 29 datasets. It fails on ATP1d, ATP7d, OES10, and OES97, most severely
+on OES10 and OES97, where d = 16 but the calibration set has only n = 50 to 60 points,
+too few for any rectangle, even the loosest one, to jointly cover 1 − α of calibration points
+across all 16 targets. Up to several thousand of the 65,536 candidate rectangles then survive
+pruning.
+Runtime. Table 4 reports mean calibration time and formal complexity, for the methods
+compared in Table 2, on synthetic calibration errors at d = 8, ncalib = 300 (prediction is
+negligible for every method, well under one microsecond per point, and is omitted). Max
+and our SCO variant reduce to a handful of order-statistic computations and take a fraction
+of a millisecond; CHR has the same O(nd log n) complexity but a larger constant from its
+two-stage calibration split. The staircase variants with fixed γ (SC2, γ ∈ {1 − α, 0.8})
+enumerate up to 2d candidate corner rectangles and prune the dominated ones with a
+pairwise comparison, costing under 3 ms at d = 8; the calibration-adaptive γrect variant
+additionally scans O(n) candidate base-rectangle levels, each requiring an O(nd) pass over
+the calibration set, which raises its calibration time to about 7 ms. TSCP enumerates all
+partition cells in principle (O(nd)), but falls back to an O(dn log n) coordinate-wise search
+once d exceeds a small cutoff, which is the regime at d = 8 and explains why its time is
+comparable to the staircase variants despite the worst-case exponent. All calibration costs
+remain on the order of milliseconds or less at this scale, well within the cost of fitting the
+base regressor.
+6. Conclusion
+We introduced the scaling-score method for conformal multi-target regression. The method
+wraps any point predictor, requires only component-wise absolute residuals, and uses a sin-
+gle calibration set to produce four nested prediction regions: an inner rectangle (SCI, tight
+17
+Rousseau Messoudi
+Dataset d Max CHR TSCP SCO SC2
+γ=1−α γ=0.8 γ=1−α γrect
+ANSUR-II 2 3.40±0.01 3.33±0.01 3.34±0.01 3.35±0.01 3.34±0.01 3.34±0.01 3.35±0.01
+Bio 2 6.08±0.00 4.01±0.00 4.24±0.01 4.01±0.00 4.01±0.00 4.01±0.00 4.01±0.00
+Births-1 2 6.42±0.00 4.05±0.01 4.05±0.01 4.04±0.00 4.04±0.00 4.04±0.00 4.04±0.00
+Blog 2 3.33±0.01 3.34±0.01 3.57±0.01 3.33±0.01 3.34±0.01 3.33±0.01 3.42±0.01
+CalCOFI 2 1.59±0.00 0.94±0.00 0.94±0.00 0.94±0.00 0.94±0.00 0.94±0.00 0.94±0.00
+EDM 2 0.47±0.03 0.56±0.07 0.41±0.05 0.56±0.07 0.51±0.06 0.45±0.06 0.38±0.04
+ENB 2 1.74±0.02 1.38±0.04 1.32±0.02 1.34±0.02 1.33±0.02 1.32±0.02 1.36±0.02
+House 2 11.17±0.00 5.23±0.01 5.27±0.01 5.22±0.01 5.22±0.01 5.22±0.01 5.24±0.01
+Taxi 2 −1.64±0.00 −1.63±0.01 −1.63±0.00 −1.64±0.00 −1.64±0.00 −1.64±0.00 −1.64±0.00
+Wage 2 0.54±0.00 0.55±0.01 0.56±0.00 0.55±0.00 0.54±0.00 0.55±0.00 0.56±0.00
+Jura 3 4.50±0.10 3.67±0.11 3.38±0.06 3.35±0.07 3.33±0.08 3.31±0.07 3.66±0.07
+SCPF 3 5.10±0.07 2.88±0.08 2.78±0.05 2.83±0.06 2.94±0.07 2.76±0.06 2.79±0.05
+SF1 3 1.07±0.07 1.90±0.27 1.04±0.08 1.44±0.13 1.28±0.19 1.11±0.12 1.41±0.09
+SF2 3 1.25±0.05 −0.72±0.43 0.11±0.09 0.51±0.04 0.45±0.05 0.47±0.04 0.03±0.15
+Student 3 3.46±0.03 3.48±0.05 3.53±0.03 3.52±0.03 3.49±0.03 3.49±0.03 3.61±0.04
+Births-2 4 12.45±0.01 3.14±0.04 3.51±0.03 3.07±0.04 3.99±0.05 3.07±0.04 2.77±0.02
+Households 4 19.32±0.02 17.69±0.02 17.72±0.01 17.71±0.01 17.71±0.01 17.70±0.01 17.72±0.01
+Stock 4 2.53±0.03 2.42±0.04 2.44±0.03 2.42±0.03 2.41±0.03 2.40±0.03 2.52±0.02
+Air 6 9.47±0.02 4.59±0.03 4.65±0.01 4.57±0.01 4.64±0.02 4.57±0.01 4.65±0.02
+ATP1d 6 15.88±0.17 15.97±0.18 15.52±0.15 15.79±0.17 15.65±0.15 15.61±0.16 15.97±0.12
+ATP7d 6 15.24±0.19 15.85±0.25 15.34±0.23 15.27±0.28 15.14±0.26 15.10±0.27 15.69±0.17
+RF1 8 5.56±0.04 3.54±0.07 4.51±0.14 3.47±0.05 3.62±0.04 3.46±0.05 3.54±0.05
+RF2 8 5.86±0.05 3.94±0.08 4.87±0.16 3.96±0.06 4.08±0.06 3.95±0.06 4.03±0.05
+OSales 12 58.14±0.40 52.73±0.50 51.94±0.35 51.90±0.37 52.08±0.36 51.69±0.35 53.36±0.28
+WQ 14 12.76±0.04 13.61±0.14 12.47±0.04 13.34±0.07 13.28±0.06 13.21±0.07 12.59±0.04
+OES10 16 56.80±0.50 55.90±0.85 54.25±0.42 53.72±0.47 54.26±0.47 53.41±0.45 56.44±0.63
+OES97 16 59.82±0.26 58.50±0.62 57.48±0.42 56.89±0.39 56.89±0.31 56.51±0.38 58.66±0.51
+SCM1d 16 44.28±0.06 43.93±0.06 43.89±0.05 43.88±0.05 43.88±0.06 43.87±0.05 44.01±0.05
+SCM20d 16 45.22±0.06 44.93±0.07 44.91±0.06 44.89±0.05 44.86±0.06 44.88±0.05 45.01±0.06
+Mean rank 5.66 4.24 4.24 3.83 3.31 2.03 4.69
+Table 2: log10 volume on real-world datasets (random-forest base model, α = 0.10). Mean
+over 20 seeds. Bold: lowest value per row.
+18
+Scaling-Score CP
+Dataset d SC2
+γ=0.8 γ=1−α γrect
+ANSUR-II 2 0.537 0.613 0.250
+Bio 2 0.562 0.662 0.250
+Births-1 2 0.450 0.512 0.250
+Blog 2 0.537 0.525 0.250
+CalCOFI 2 0.600 0.613 0.250
+EDM 2 0.500 0.550 0.250
+ENB 2 0.613 0.613 0.250
+House 2 0.550 0.588 0.250
+Taxi 2 0.575 0.650 0.250
+Wage 2 0.400 0.362 0.250
+Jura 3 0.338 0.381 0.125
+SCPF 3 0.287 0.381 0.125
+SF1 3 0.250 0.344 0.125
+SF2 3 0.231 0.256 0.125
+Student 3 0.350 0.338 0.125
+Births-2 4 0.078 0.081 0.062
+Households 4 0.228 0.231 0.062
+Stock 4 0.212 0.169 0.062
+Air 6 0.048 0.070 0.016
+ATP1d 6 0.059 0.080 0.017
+ATP7d 6 0.052 0.055 0.054
+RF1 8 0.011 0.015 0.004
+RF2 8 0.011 0.019 0.004
+OSales 12 0.001 0.001 0.001
+WQ 14 0.000 0.000 0.000
+OES10 16 0.000 0.000 0.004
+OES97 16 0.000 0.000 0.007
+SCM1d 16 0.000 0.000 0.000
+SCM20d 16 0.000 0.000 0.000
+Table 3: Fraction of the 2d staircase corner rectangles that survive Pareto pruning (random-
+forest base model, α = 0.10). Mean over 20 seeds. Lower values mean the staircase
+collapses to fewer active rectangles.
+19
+Rousseau Messoudi
+Method Calib. time (ms) Complexity
+Max 0.034 O(nd + n log n)
+CHR 0.096 O(nd log n)
+TSCP 4.654 O(min(nd, dn log n))
+SCO (γ=1-α) 0.059 O(nd log n)
+SC2 (γ=0.8) 2.756 O(2dn log n + 4d)
+SC2 (γ=1-α) 2.770 O(2dn log n + 4d)
+SC2 (γrect) 7.291 O(n2d + 2dn log n + 4d)
+Table 4: Mean calibration time and formal complexity (n = ncalib, d = number of targets)
+for the methods compared in Table 2. Timings measured at d = 8, ncalib = 300,
+α = 0.1, synthetic errors, 10 seeds.
+but without formal coverage guarantee), the exact set Rα (valid and tightest, characterised
+cell by cell), the staircase (SC2, a valid union of at most 2d hyperrectangles, computable
+at calibration time), and the outer rectangle (SCO, a single closed-form valid hyperrect-
+angle). All output types share a single calibration run and a single hyperparameter γ, for
+which γ = 1 − α is a natural and empirically reliable default. On the theoretical side, we
+gave an exact cell-by-cell characterisation of Rα, proved downward-closedness, and derived
+closed-form sandwich bounds.
+Experiments on 29 real-world datasets spanning d ∈ {2, . . . , 16} targets confirm valid
+joint coverage throughout. SC2 consistently matches or outperforms all baselines in volume,
+with the advantage over max-aggregation growing systematically with d, and the closed-form
+SCO outperforms all hyperrectangular baselines in mean rank. Future directions include
+extending the method to conditional coverage guarantees, to non-exchangeable settings such
+as time series, and to data-driven selection of γ.
+References
+Annika Camehl, Dennis Fok, and Kathrin Gruber. On superlevel sets of conditional densities
+and multivariate quantile regression. Journal of Econometrics, 249:105807, May 2025.
+ISSN 0304-4076. doi: 10.1016/j.jeconom.2024.105807.
+Domagoj Cevid, Loris Michel, Jeffrey N¨af, Peter B¨uhlmann, and Nicolai Meinshausen.
+Distributional random forests: Heterogeneity adjustment and multivariate distributional
+regression. Journal of Machine Learning Research, 23(333):1–79, 2022.
+Eustasio del Barrio, Alberto Gonzalez Sanz, and Marc Hallin. Nonparametric Multiple-
+Output Center-Outward Quantile Regression, April 2022.
+Victor Dheur, Matteo Fontana, Yorick Estievenart, Naomi Desobry, and Souhaib Ben Taieb.
+Multi-Output Conformal Regression: A Unified Comparative Study with New Conformity
+Scores, January 2025.
+Saˇso Dˇzeroski, Damjan Demˇsar, and Jasna Grbovi´c. Predicting chemical parameters of
+river water quality from bioindicator data. Applied Intelligence, 13(1):7–17, 2000.
+20
+Scaling-Score CP
+Yunjie Fan and Matteo Sesia. Interpretable Multivariate Conformal Prediction with Fast
+Transductive Standardization, December 2025.
+Shai Feldman, Stephen Bates, and Yaniv Romano. Calibrated multiple-output quantile
+regression with representation learning. Journal of Machine Learning Research, 24(24):
+1–48, 2023.
+Pierre Goovaerts. Geostatistics for Natural Resources Evaluation. Oxford university press,
+1997.
+Rafael Izbicki, Gilson T. Shimizu, and R. Stern. CD-split and HPD-split: Efficient conformal
+regions in high dimensions. Journal of Machine Learning Research, 23:87:1–87:32, 2020.
+Aram Karaliˇc and Ivan Bratko. First Order Regression. Machine Learning, 26(2-3):147–176,
+February 1997. ISSN 0885-6125, 1573-0565. doi: 10.1023/A:1007365207130.
+Jing Lei, Max G’Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman.
+Distribution-Free Predictive Inference for Regression. Journal of the American Statistical
+Association, 113(523):1094–1111, July 2018. ISSN 0162-1459. doi: 10.1080/01621459.
+2017.1307116.
+Soundouss Messoudi, S´ebastien Destercke, and Sylvain Rousseau. Copula-based conformal
+prediction for Multi-Target Regression. arXiv:2101.12002 [cs, stat], January 2021.
+Harris Papadopoulos, Kostas Proedrou, Volodya Vovk, and Alex Gammerman. Inductive
+confidence machines for regression. In European Conference on Machine Learning, pages
+345–356. Springer, 2002.
+Yaniv Romano, Evan Patterson, and Emmanuel J. Cand`es. Conformalized Quantile Regres-
+sion. In Hanna M. Wallach, Hugo Larochelle, Alina Beygelzimer, Florence d’Alch´e-Buc,
+Emily B. Fox, and Roman Garnett, editors, Advances in Neural Information Process-
+ing Systems 32: Annual Conference on Neural Information Processing Systems 2019,
+NeurIPS 2019, December 8-14, 2019, Vancouver, BC, Canada, pages 3538–3548, 2019.
+Max Sampson and Kung-Sik Chan. Conformal Multi-Target Hyperrectangles. Statistical
+Analysis and Data Mining: The ASA Data Science Journal, 17(5):e11710, October 2024.
+ISSN 1932-1864, 1932-1872. doi: 10.1002/sam.11710.
+Athanasios Tsanas and Angeliki Xifara. Accurate quantitative estimation of energy per-
+formance of residential buildings using statistical machine learning tools. Energy and
+buildings, 49:560–567, 2012.
+Grigorios Tsoumakas, Eleftherios Spyromitros-Xioufis, Jozef Vilcek, and Ioannis Vlahavas.
+Mulan: A java library for multi-label learning. The Journal of Machine Learning Re-
+search, 12:2411–2414, 2011.
+Vladimir Vovk, Alex Gammerman, and Glenn Shafer. Algorithmic Learning in a Random
+World. Springer Science & Business Media, 2005.
+Zhendong Wang, Ruijiang Gao, Mingzhang Yin, Mingyuan Zhou, and David M. Blei. Prob-
+abilistic Conformal Prediction Using Conditional Random Samples, June 2022.
+21
+Rousseau Messoudi
+Appendix A. Proofs
+Proof [Proof of Theorem 3] Both bn+1 and the scores σi(en+1) depend only on the multiset
+{e1, . . . , en, en+1} and are symmetric in the indices {1, . . . , n + 1}. Under exchangeability,
+the rank of σn+1 among {σ1, . . . , σn+1} is uniformly distributed on {1, . . . , n + 1}. Hence
+P(σn+1(en+1) ≤ ˆλ(en+1)) ≥ 1 − α, which is exactly P(en+1 ∈ Rα) ≥ 1 − α.
+Proof [Proof of Lemma 5] Substitute the cell formula for b(k) n+1 into (1): each coordinate
+contributes e(k) n+1/Lk, e(k) n+1/e(k) n+1 = 1, or e(k) n+1/Uk to σn+1, and e(k) i /Lk, e(k) i /e(k) n+1, or e(k) i /Uk
+to σi. Non-increase of e(k) i /e(k) n+1 in e(k) n+1 is immediate.
+Proof [Proof of Proposition 6] The intersection requires, for each coordinate:
+• k ∈ Ilow: e(k) n+1 ≤ Lk (cell) and e(k) n+1 ≤ ˆλLk (rectangle), giving e(k) n+1 ≤ min(ˆλ, 1)Lk.
+• k ∈ Ihigh: e(k) n+1 > Uk (cell) and e(k) n+1 ≤ ˆλUk (rectangle), giving e(k) n+1 ∈ (Uk, ˆλUk],
+non-empty iff ˆλ > 1.
+Proof [Proof of Proposition 8] Each σi(en+1) = max(Di, maxk∈Imid e(k) i /e(k) n+1), where
+Di = max(maxk∈Ilow e(k) i /Lk, maxk∈Ihigh e(k) i /Uk) is constant on the cell. Since e(k) i /e(k) n+1
+is decreasing in e(k) n+1, σi is non-increasing in each mid coordinate, and so is the q-th order
+statistic. The boundary values follow by substituting e(k) n+1 = Lk (resp. Uk) in the mid
+terms, which gives e(k) i /Lk (resp. e(k) i /Uk): the scores then match those of the corner cell
+(Ilow ∪ Imid, ∅, Ihigh) (resp. (Ilow, ∅, Imid ∪ Ihigh)). Since ˆλ is the quantile of these scores, it
+too matches the adjacent corner-cell value at each face, so the boundary of Rα is continuous
+across cell boundaries.
+Proof [Proof of Proposition 7] The test score formula follows from Lemma 5: on the cell, the
+low terms e(k) n+1/Lk ≤ 1 and the mid terms equal 1, so σn+1 = max(1, maxk∈Ihigh e(k) n+1/Uk).
+For item 1: σn+1 = 1, so σn+1 ≤ ˆλ iff ˆλ ≥ 1. The low coordinates satisfy e(k) n+1 ≤ Lk
+automatically.
+For item 2: σn+1 ≤ ˆλ iff e(k) n+1 ≤ ˆλ Uk for all k ∈ Ihigh. Combined with e(k) n+1 > Uk, this
+requires ˆλ > 1.
+Proof [Proof of Proposition 9] Base vector. From (4), b(k)(e) = clamp(e(k), Lk, Uk) is
+non-decreasing in e(k), so e′ ⪯ en+1 ⇒ b(e′) ⪯ b(en+1).
+Test score. Since x/ clamp(x, L, U ) is non-decreasing (each branch x/L, 1, x/U is non-
+decreasing), for each k: e′(k)/b(k)(e′) ≤ e(k) n+1/b(k)(en+1). Taking the max: σn+1(e′) ≤
+σn+1(en+1).
+Calibration quantile. Since b(e′) ⪯ b(en+1), each calibration score satisfies σi(e′) ≥
+σi(en+1) for all i ≤ n, so ˆλ(b(e′)) ≥ ˆλ(b(en+1)).
+Conclusion. σn+1(e′) ≤ σn+1(en+1) ≤ ˆλ(b(en+1)) ≤ ˆλ(b(e′)), where the middle inequal-
+ity uses en+1 ∈ Rα. Hence e′ ∈ Rα.
+22
+Scaling-Score CP
+Proof [Proof of Proposition 10] Since b(k) n+1 ≥ Lk, for each i ≤ n: σi(en+1) = maxk e(k) i /b(k) n+1 ≤
+maxk e(k) i /Lk = σub i . Hence ˆλ(bn+1) ≤ ˆλub. For any en+1 ∈ Rα, by definition σn+1(en+1) ≤
+ˆλ(en+1), so: σn+1(en+1) ≤ ˆλ(bn+1) ≤ ˆλub. By equation (2): e(k) n+1 ≤ ˆλubb(k) n+1 ≤ ˆλubUk for
+all k.
+Proof [Proof of Proposition 12] Inner ⊆ exact. Let e(k) n+1 ≤ ˆλlbLk for all k. Since b(k) n+1 ≥ Lk:
+σn+1(en+1) = max k
+e(k) n+1
+b(k) n+1 ≤ max k
+e(k) n+1
+Lk
+≤ ˆλlb.
+Since b(k) n+1 ≤ Uk, for each i ≤ n: σi(en+1) ≥ maxk e(k) i /Uk = σlb i . Taking the q-th order
+statistic: ˆλ(bn+1) ≥ ˆλlb. Combining: σn+1(en+1) ≤ ˆλlb ≤ ˆλ(bn+1), i.e. en+1 ∈ Rα.
+Exact ⊆ staircase. This is Proposition 11.
+This proves (10).
+Staircase ⊆ outer rectangle (under ˆλub ≥ 1). Each corner rectangle satisfies e∗(k) S ≤
+ˆλubUk: for k ∈ S, ˆλ ¯S,S ≤ ˆλub since σub i ≥ σ ¯S,S i ; for k /∈ S, Uk ≤ ˆλubUk because ˆλub ≥ 1.
+Hence the union is contained in ∏ k[0, ˆλubUk], yielding (9) together with Proposition 10. The
+hypothesis ˆλub ≥ 1 is necessary: if ˆλub < 1, then ˆλubUk < Uk = e∗(k) ∅ in every coordinate,
+so the empty-subset corner e∗ ∅ = U of the staircase already lies strictly outside the outer
+rectangle.
+Proof [Proof of Proposition 11] Let e ∈ Rα and set S = {k : e(k) > Uk}. For k /∈ S:
+e(k) ≤ Uk = e∗(k) S by definition. For k ∈ S: e belongs to a cell with Ihigh = S and
+Ilow ∪ Imid = ¯S. When Imid = ∅, Proposition 6 gives e(k) ≤ ˆλ ¯S,S Uk. When Imid ̸= ∅,
+Proposition 8 gives ˆλ(e(Imid)) ≤ ˆλ ¯S,S ; the exact-region formula for mixed cells then gives
+e(k) ≤ ˆλ(e(Imid))Uk ≤ ˆλ ¯S,S Uk. In either case e(k) ≤ ˆλ ¯S,S Uk = e∗(k) S . Hence e ⪯ e∗ S and e lies
+in the box indexed by S.
+Appendix B. Dataset Details
+Table 5: Real-world datasets used in the experiments. Split:
+60 % train / 15 % calibration / 25 % test averaged over 20
+random seeds.
+Dataset d n ntrain ncalib ntest Source
+EDM 2 154 92 23 39 Karaliˇc and Bratko (1997)
+ENB 2 768 460 115 193 Tsanas and Xifara (2012)
+ANSUR II 2 1,986 1,191 297 498 del Barrio et al. (2022)
+Births 1 2 10,000 6,000 1,500 2,500 Cevid et al. (2022)
+Wage 2 10,000 6,000 1,500 2,500 Cevid et al. (2022)
+(continued on next page)
+23
+Rousseau Messoudi
+Dataset d n ntrain ncalib ntest Source
+Blog Feedback 2 20,000 12,000 3,000 5,000 Feldman et al. (2023)
+House Prices 2 21,613 12,967 3,241 5,405 Feldman et al. (2023)
+NYC Taxi 2 30,000 18,000 4,500 7,500 Wang et al. (2022)
+Bio 2 45,730 27,438 6,859 11,433 Feldman et al. (2023)
+CalCOFI 2 50,000 30,000 7,500 12,500 del Barrio et al. (2022)
+Solar Flare 1 3 323 193 48 82 UCI ML Repository
+Jura 3 359 215 53 91 Goovaerts (1997)
+Student Perf. 3 395 237 59 99 UCI ML Repository
+Solar Flare 2 3 1,066 639 159 268 UCI ML Repository
+SCPF 3 1,137 682 170 285 Kaggle
+Stock 4 950 570 142 238 Wang et al. (2022)
+Households 4 7,207 4,324 1,081 1,802 Camehl et al. (2025)
+Births 2 4 10,000 6,000 1,500 2,500 Cevid et al. (2022)
+ATP 7D 6 296 177 44 75 Tsoumakas et al. (2011)
+ATP 1D 6 337 202 50 85 Tsoumakas et al. (2011)
+Air Quality 6 10,000 6,000 1,500 2,500 Cevid et al. (2022)
+River Flow 2 8 7,679 4,607 1,151 1,921 Tsoumakas et al. (2011)
+River Flow 1 8 9,005 5,403 1,350 2,252 Tsoumakas et al. (2011)
+Online Sales 12 556 333 83 140 Kaggle
+Water Quality 14 1,060 636 159 265 Dˇzeroski et al. (2000)
+OES 1997 16 334 200 50 84 Tsoumakas et al. (2011)
+OES 2010 16 403 241 60 102 Tsoumakas et al. (2011)
+SCM 20-day 16 8,966 5,379 1,344 2,243 Tsoumakas et al. (2011)
+SCM 1-day 16 9,803 5,881 1,470 2,452 Tsoumakas et al. (2011)
+Appendix C. Full Experimental Results
+Each figure row below corresponds to a group of datasets sharing the same number of
+targets d. The title of each panel follows the format Dataset name (d targets, ntrain train,
+ncalib calib, ntest test). The left plot shows joint coverage (dashed line: nominal 1 − α) and
+the right plot shows log10 volume, both as a function of the method. Four groups of figures
+are included: random forest with α = 0.10, random forest with α = 0.05, linear model
+with α = 0.10, and linear model with α = 0.05. Within each panel, methods are listed in
+decreasing order of performance, so the method at the top is the best performer for that
+particular dataset.
+24
+Scaling-Score CP
+Random forest, α = 0.10
+3.35 3.40
+log10  vol.
+Max
+SC2 rect
+SC2 =0.8
+SC2 =1
+TSCP
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5 6
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =1
+SC2 =0.8
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5 6
+log10  vol.
+Max
+TSCP
+CHR
+SC2 rect
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+ANSUR-II  (d=2)   1191/297/498 Bio  (d=2)   27438/6859/11433 Births-1  (d=2)   6000/1500/2500
+3.4 3.5
+log10  vol.
+TSCP
+SC2 rect
+CHR
+SC2 =0.8
+Max
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+1.0 1.2 1.4 1.6
+log10  vol.
+Max
+SC2 =1
+TSCP
+SC2 =0.8
+SC2 rect
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+0.4 0.5 0.6
+log10  vol.
+CHR
+SC2 =0.8
+Max
+SC2 =1
+TSCP
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+Blog  (d=2)   12000/3000/5000 CalCOFI  (d=2)   30000/7500/12500 EDM  (d=2)   92/23/39
+1.4 1.6
+log10  vol.
+Max
+CHR
+SC2 rect
+SC2 =0.8
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+6 8 10
+log10  vol.
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+1.640
+ 1.635
+ 1.630
+log10  vol.
+TSCP
+CHR
+SC2 rect
+Max
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+ENB  (d=2)   460/115/193 House  (d=2)   12967/3241/5405 Taxi  (d=2)   18000/4500/7500
+0.53 0.54 0.55 0.56
+log10  vol.
+TSCP
+SC2 rect
+CHR
+SC2 =1
+SC2 =0.8
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+3.5 4.0 4.5
+log10  vol.
+Max
+CHR
+SC2 rect
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+3 4 5
+log10  vol.
+Max
+SC2 =0.8
+CHR
+SC2 rect
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Wage  (d=2)   6000/1500/2500 Jura  (d=3)   215/53/91 SCPF  (d=3)   682/170/285
+1.0 1.5 2.0
+log10  vol.
+CHR
+SC2 rect
+SC2 =0.8
+SC2 =1
+Max
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+1
+ 0 1
+log10  vol.
+Max
+SC2 =1
+SC2 =0.8
+TSCP
+SC2 rect
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+3.5 3.6
+log10  vol.
+SC2 rect
+TSCP
+SC2 =0.8
+SC2 =1
+CHR
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+SF1  (d=3)   193/48/82 SF2  (d=3)   639/159/268 Student  (d=3)   237/59/99
+5 10
+log10  vol.
+Max
+SC2 =0.8
+TSCP
+CHR
+SC2 =1
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+18.0 18.5 19.0
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+2.4 2.5
+log10  vol.
+Max
+SC2 rect
+TSCP
+CHR
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Births-2  (d=4)   6000/1500/2500 Households  (d=4)   4324/1081/1802 Stock  (d=4)   570/142/238
+25
+Rousseau Messoudi
+6 8
+log10  vol.
+Max
+SC2 rect
+TSCP
+SC2 =0.8
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+15.50 15.75 16.00
+log10  vol.
+SC2 rect
+CHR
+Max
+SC2 =0.8
+SC2 =1
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+15.0 15.5 16.0
+log10  vol.
+CHR
+SC2 rect
+TSCP
+Max
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Air  (d=6)   6000/1500/2500 ATP1d  (d=6)   202/50/85 ATP7d  (d=6)   177/44/75
+4 5
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+CHR
+SC2 rect
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5 6
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+SC2 rect
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+52 54 56 58
+log10  vol.
+Max
+SC2 rect
+CHR
+SC2 =0.8
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+RF1  (d=8)   5403/1350/2252 RF2  (d=8)   4607/1151/1921 OSales  (d=12)   333/83/140
+12.5 13.0 13.5
+log10  vol.
+CHR
+SC2 =0.8
+SC2 =1
+Max
+SC2 rect
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+54 56
+log10  vol.
+Max
+SC2 rect
+CHR
+SC2 =0.8
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+56 58 60
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+WQ  (d=14)   636/159/265 OES10  (d=16)   241/60/102 OES97  (d=16)   200/50/84
+43.8 44.0 44.2
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+44.8 45.0 45.2
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+SCM1d  (d=16)   5881/1470/2452 SCM20d  (d=16)   5379/1344/2243
+Random forest, α = 0.05
+3.45 3.50 3.55
+log10  vol.
+Max
+SC2 rect
+CHR
+SC2 =1
+TSCP
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+5 6
+log10  vol.
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+5 6
+log10  vol.
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+ANSUR-II  (d=2)   1191/297/498 Bio  (d=2)   27438/6859/11433 Births-1  (d=2)   6000/1500/2500
+3.80 3.85 3.90 3.95
+log10  vol.
+SC2 =0.8
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+1.2 1.4 1.6 1.8
+log10  vol.
+Max
+SC2 rect
+TSCP
+CHR
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+0.5 0.6 0.7
+log10  vol.
+CHR
+SC2 =0.8
+TSCP
+SC2 =1
+Max
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+Blog  (d=2)   12000/3000/5000 CalCOFI  (d=2)   30000/7500/12500 EDM  (d=2)   92/23/39
+26
+Scaling-Score CP
+1.6 1.8 2.0
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+6 8 10
+log10  vol.
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+1.420
+ 1.415
+ 1.410
+log10  vol.
+CHR
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+ENB  (d=2)   460/115/193 House  (d=2)   12967/3241/5405 Taxi  (d=2)   18000/4500/7500
+0.68 0.70
+log10  vol.
+Max
+SC2 rect
+SC2 =0.8
+CHR
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5
+log10  vol.
+Max
+CHR
+SC2 =0.8
+TSCP
+SC2 =1
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5 6
+log10  vol.
+Max
+SC2 =0.8
+SC2 rect
+TSCP
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+Wage  (d=2)   6000/1500/2500 Jura  (d=3)   215/53/91 SCPF  (d=3)   682/170/285
+2.0 2.5
+log10  vol.
+CHR
+SC2 =0.8
+SC2 =1
+TSCP
+SC2 rect
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+0 1
+log10  vol.
+Max
+SC2 =0.8
+TSCP
+SC2 =1
+SC2 rect
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+3.8 3.9
+log10  vol.
+CHR
+SC2 rect
+Max
+SC2 =1
+TSCP
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+SF1  (d=3)   193/48/82 SF2  (d=3)   639/159/268 Student  (d=3)   237/59/99
+5 10
+log10  vol.
+Max
+SC2 =0.8
+TSCP
+CHR
+SC2 =1
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+18.5 19.0 19.5
+log10  vol.
+Max
+SC2 rect
+TSCP
+SC2 =0.8
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+2.8 3.0 3.2
+log10  vol.
+SC2 rect
+Max
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Births-2  (d=4)   6000/1500/2500 Households  (d=4)   4324/1081/1802 Stock  (d=4)   570/142/238
+6 8 10
+log10  vol.
+Max
+SC2 =0.8
+SC2 rect
+CHR
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+16.5 17.0
+log10  vol.
+CHR
+SC2 rect
+Max
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+16.2 16.4 16.6 16.8
+log10  vol.
+CHR
+Max
+SC2 =0.8
+SC2 =1
+SC2 rect
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+Air  (d=6)   6000/1500/2500 ATP1d  (d=6)   202/50/85 ATP7d  (d=6)   177/44/75
+5 6 7
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+6 7
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+55.0 57.5 60.0
+log10  vol.
+Max
+CHR
+SC2 rect
+SC2 =0.8
+SC2 =1
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+RF1  (d=8)   5403/1350/2252 RF2  (d=8)   4607/1151/1921 OSales  (d=12)   333/83/140
+27
+Rousseau Messoudi
+13.0 13.5 14.0
+log10  vol.
+SC2 =0.8
+CHR
+SC2 =1
+TSCP
+Max
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+57.5 60.0 62.5
+log10  vol.
+CHR
+Max
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+60 62 64
+log10  vol.
+Max
+CHR
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+WQ  (d=14)   636/159/265 OES10  (d=16)   241/60/102 OES97  (d=16)   200/50/84
+45.6 45.8 46.0
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+46.4 46.6 46.8
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+SCM1d  (d=16)   5881/1470/2452 SCM20d  (d=16)   5379/1344/2243
+Linear model, α = 0.10
+3.24 3.26 3.28 3.30
+log10  vol.
+Max
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+5 6
+log10  vol.
+Max
+TSCP
+CHR
+SC2 rect
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5 6
+log10  vol.
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+ANSUR-II  (d=2)   1191/297/498 Bio  (d=2)   27438/6859/11433 Births-1  (d=2)   6000/1500/2500
+3.8 3.9 4.0
+log10  vol.
+TSCP
+SC2 rect
+CHR
+SC2 =0.8
+SC2 =1
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+1.2 1.4 1.6 1.8
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+SC2 rect
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+0.6 0.7
+log10  vol.
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+SC2 rect
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+Blog  (d=2)   12000/3000/5000 CalCOFI  (d=2)   30000/7500/12500 EDM  (d=2)   92/23/39
+2.25 2.30
+log10  vol.
+CHR
+SC2 rect
+SC2 =0.8
+TSCP
+Max
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+6 8 10
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =1
+CHR
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+1.67
+ 1.66
+log10  vol.
+TSCP
+SC2 rect
+CHR
+Max
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+ENB  (d=2)   460/115/193 House  (d=2)   12967/3241/5405 Taxi  (d=2)   18000/4500/7500
+0.52 0.54
+log10  vol.
+SC2 rect
+TSCP
+Max
+CHR
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+3.5 4.0
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+3 4 5
+log10  vol.
+Max
+CHR
+SC2 rect
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Wage  (d=2)   6000/1500/2500 Jura  (d=3)   215/53/91 SCPF  (d=3)   682/170/285
+28
+Scaling-Score CP
+0.5 1.0 1.5
+log10  vol.
+CHR
+SC2 rect
+Max
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+0 1
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+3.55 3.60 3.65 3.70
+log10  vol.
+SC2 rect
+Max
+TSCP
+CHR
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+SF1  (d=3)   193/48/82 SF2  (d=3)   639/159/268 Student  (d=3)   237/59/99
+5 10
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+CHR
+SC2 =1
+SC2 rect
+0.7 0.8 0.9 1.0
+Joint cov.
+18.0 18.5 19.0
+log10  vol.
+Max
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+4.0 4.2
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Births-2  (d=4)   6000/1500/2500 Households  (d=4)   4324/1081/1802 Stock  (d=4)   570/142/238
+6 8
+log10  vol.
+Max
+SC2 rect
+TSCP
+CHR
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+19.5 20.0 20.5
+log10  vol.
+CHR
+SC2 rect
+Max
+SC2 =1
+TSCP
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+17.75 18.00 18.25
+log10  vol.
+SC2 rect
+CHR
+Max
+SC2 =1
+TSCP
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+Air  (d=6)   6000/1500/2500 ATP1d  (d=6)   202/50/85 ATP7d  (d=6)   177/44/75
+11.0 11.5 12.0 12.5
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+SC2 rect
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+10 11
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+62.5 65.0 67.5
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+RF1  (d=8)   5403/1350/2252 RF2  (d=8)   4607/1151/1921 OSales  (d=12)   333/83/140
+13.0 13.5 14.0
+log10  vol.
+CHR
+SC2 =1
+SC2 =0.8
+SC2 rect
+Max
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+58 60
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+60 62 64
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+WQ  (d=14)   636/159/265 OES10  (d=16)   241/60/102 OES97  (d=16)   200/50/84
+45.0 45.2 45.4
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+47.4 47.6 47.8 48.0
+log10  vol.
+Max
+SC2 rect
+SC2 =0.8
+SC2 =1
+CHR
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+SCM1d  (d=16)   5881/1470/2452 SCM20d  (d=16)   5379/1344/2243
+29
+Rousseau Messoudi
+Linear model, α = 0.05
+3.38 3.40 3.42 3.44
+log10  vol.
+Max
+SC2 rect
+CHR
+SC2 =0.8
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+5 6
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+5 6
+log10  vol.
+Max
+TSCP
+SC2 rect
+CHR
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+ANSUR-II  (d=2)   1191/297/498 Bio  (d=2)   27438/6859/11433 Births-1  (d=2)   6000/1500/2500
+4.1 4.2 4.3
+log10  vol.
+SC2 =0.8
+SC2 rect
+TSCP
+Max
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+1.4 1.6 1.8 2.0
+log10  vol.
+Max
+SC2 rect
+SC2 =0.8
+TSCP
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+0.65 0.70 0.75 0.80
+log10  vol.
+CHR
+TSCP
+SC2 rect
+SC2 =0.8
+SC2 =1
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+Blog  (d=2)   12000/3000/5000 CalCOFI  (d=2)   30000/7500/12500 EDM  (d=2)   92/23/39
+2.40 2.45 2.50
+log10  vol.
+CHR
+SC2 rect
+SC2 =0.8
+TSCP
+Max
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+6 8 10 12
+log10  vol.
+Max
+SC2 rect
+TSCP
+SC2 =0.8
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+1.46
+ 1.45
+ 1.44
+log10  vol.
+TSCP
+CHR
+SC2 rect
+SC2 =1
+SC2 =0.8
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+ENB  (d=2)   460/115/193 House  (d=2)   12967/3241/5405 Taxi  (d=2)   18000/4500/7500
+0.650 0.675 0.700
+log10  vol.
+Max
+SC2 rect
+SC2 =0.8
+CHR
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+3.5 4.0 4.5 5.0
+log10  vol.
+Max
+CHR
+SC2 rect
+SC2 =0.8
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+4 5 6
+log10  vol.
+Max
+SC2 =0.8
+SC2 rect
+TSCP
+SC2 =1
+CHR
+0.7 0.8 0.9 1.0
+Joint cov.
+Wage  (d=2)   6000/1500/2500 Jura  (d=3)   215/53/91 SCPF  (d=3)   682/170/285
+1.5 2.0
+log10  vol.
+CHR
+SC2 =0.8
+TSCP
+SC2 rect
+SC2 =1
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+0.5 1.0 1.5
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+3.8 3.9 4.0
+log10  vol.
+CHR
+SC2 rect
+Max
+SC2 =0.8
+SC2 =1
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+SF1  (d=3)   193/48/82 SF2  (d=3)   639/159/268 Student  (d=3)   237/59/99
+5 10
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+SC2 rect
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+18.5 19.0 19.5
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+4.2 4.4
+log10  vol.
+Max
+SC2 rect
+CHR
+SC2 =0.8
+TSCP
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+Births-2  (d=4)   6000/1500/2500 Households  (d=4)   4324/1081/1802 Stock  (d=4)   570/142/238
+30
+Scaling-Score CP
+6 8 10
+log10  vol.
+Max
+SC2 =0.8
+SC2 rect
+CHR
+SC2 =1
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+20.5 21.0 21.5
+log10  vol.
+CHR
+SC2 rect
+TSCP
+Max
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+18.5 19.0
+log10  vol.
+CHR
+SC2 rect
+TSCP
+Max
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+Air  (d=6)   6000/1500/2500 ATP1d  (d=6)   202/50/85 ATP7d  (d=6)   177/44/75
+12 13
+log10  vol.
+Max
+TSCP
+SC2 rect
+SC2 =0.8
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+10 11 12
+log10  vol.
+Max
+TSCP
+SC2 =0.8
+SC2 rect
+CHR
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+62.5 65.0 67.5 70.0
+log10  vol.
+Max
+SC2 rect
+CHR
+SC2 =0.8
+SC2 =1
+TSCP
+0.7 0.8 0.9 1.0
+Joint cov.
+RF1  (d=8)   5403/1350/2252 RF2  (d=8)   4607/1151/1921 OSales  (d=12)   333/83/140
+13.5 14.0 14.5
+log10  vol.
+SC2 =0.8
+CHR
+SC2 =1
+TSCP
+SC2 rect
+Max
+0.7 0.8 0.9 1.0
+Joint cov.
+62 64 66
+log10  vol.
+CHR
+Max
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+64 66 68
+log10  vol.
+Max
+CHR
+SC2 rect
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+WQ  (d=14)   636/159/265 OES10  (d=16)   241/60/102 OES97  (d=16)   200/50/84
+46.6 46.8 47.0
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =0.8
+SC2 =1
+0.7 0.8 0.9 1.0
+Joint cov.
+48.8 49.0 49.2
+log10  vol.
+Max
+SC2 rect
+CHR
+TSCP
+SC2 =1
+SC2 =0.8
+0.7 0.8 0.9 1.0
+Joint cov.
+SCM1d  (d=16)   5881/1470/2452 SCM20d  (d=16)   5379/1344/2243
+31

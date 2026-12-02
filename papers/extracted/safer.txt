@@ -1,0 +1,1140 @@
+Published as a conference paper at ICLR 2026
+SAFER: RISK-CONSTRAINED SAMPLE-THEN-FILTER
+IN LARGE LANGUAGE MODELS
+Qingni Wang1, Yue Fan1, Xin Eric Wang1,2∗
+1University of California, Santa Cruz
+2University of California, Santa Barbara
+{qwang158, yfan71}@ucsc.edu, ericxwang@ucsb.edu
+Calibration Set 
+(Original QA samples) LLM
+?
+QN
+ Miscoverage
+Q2
+ Abstention
+Status
+Generate up to 
+M candidates 
+for each input.
+ Calibration Subset
+(QA samples with 
+admissible candidates 
+within ? generations)
+Q1’(Q1) Q2’(Q3) QN’
+Q1
+ Coverage
+Q3
+ Coverage
+Uncertainty Quantification
+Uncertainty Range
+?
+Sample s(= 3)
+Candidates.
+Stage Ⅰ: Sample
+Calibrated Sampling Size  ?    +   Calibrated Uncertainty Threshold  ?
+N’ N
+Stage Ⅱ: Filter
+Test Time
+Figure 1: Overview of SAFER’s calibration and test-time process. In Stage I, we derive a statistically
+valid minimum sample budget ˆs that can strictly control the test-time risk of the candidate set of size
+ˆs not covering correct answers. In Stage II, we employ the calibration instances, which can obtain
+admissible answers within ˆs samples, to calibrate a threshold ˆt. This threshold filters out unreliable
+answers in the candidate set while still constraining the miscoverage risk of the final prediction set.
+ABSTRACT
+As large language models (LLMs) are increasingly deployed in risk-sensitive ap-
+plications such as real-world open-ended question answering (QA), ensuring the
+trustworthiness of their outputs has become critical. Existing selective conformal
+prediction (SCP) methods provide statistical guarantees by constructing predic-
+tion sets with a constrained miscoverage rate for correct answers. However, prior
+works unrealistically assume that admissible answers for all instances can be ob-
+tained via finite sampling, even for open-ended QA scenarios that lack a fixed
+and finite solution space. To address this, we introduce a two-stage risk control
+framework comprising abstention-aware SAmpling and conformalized FiltERing
+(SAFER). Firstly, on a held-out calibration set, SAFER calibrates a sampling bud-
+get within the maximum sampling cap, using the Clopper–Pearson exact method
+at a user-desired risk level (i.e., the maximum allowable miscoverage rate of the
+sampling sets). If the risk level cannot be satisfied within the cap, we abstain;
+otherwise, the calibrated sampling budget becomes the minimum requirements at
+∗Corresponding author
+1
+arXiv:2510.10193v3  [cs.AI]  16 Feb 2026
+Published as a conference paper at ICLR 2026
+test time. Then, we employ calibration instances where correct answers are attain-
+able under the calibrated budget and apply the conformal risk control method to
+determine a statistically valid uncertainty threshold, which filters unreliable dis-
+tractors from the candidate set for each test data point. In this stage, SAFER in-
+troduces an additional risk level to guide the calculation of the threshold, thereby
+controlling the risk of correct answers being excluded. We evaluate SAFER on
+three free-form QA datasets utilizing five popular LLMs, and demonstrate that it
+rigorously constrains two-stage miscoverage risks at test time. Furthermore, we
+show that SAFER is compatible with various task-specific admission criteria and
+calibration-test split ratios, highlighting its robustness and high data efficiency.
+Our project page is available at this link.
+1 INTRODUCTION
+Recent advances in large language models (LLMs) have propelled substantial progress across vari-
+ous question answering (QA) tasks (Alawwad et al., 2025; Yang et al., 2025). Nevertheless, critical
+challenges persist—most notably, the prevalence of hallucinated content and miscalibration of con-
+fidence scores associated with model outputs (Huang et al., 2025; Cox et al., 2025). These issues
+compromise the reliability of LLMs and constrain their deployment in real-world conversational
+systems (Guo et al., 2025; Singhal et al., 2025; Liu et al., 2025a; Li et al., 2025; 2024). Uncertainty
+quantification (UQ) has emerged as a promising solution to these concerns, by providing quanti-
+tative indicators of predictive uncertainty (Duan et al., 2024; Wang et al., 2024c; 2025c). It can
+trigger user-facing warnings if the uncertainty exceeds a predefined threshold, thereby enhancing
+the trustworthiness of query results.
+Split conformal prediction (SCP) is a distribution-free, model-agnostic framework that provides rig-
+orous UQ (Papadopoulos et al., 2002; Angelopoulos & Bates, 2021; Angelopoulos et al., 2024a). It
+guarantees the coverage of ground-truth labels in classification tasks, assuming data exchangeabil-
+ity. Specifically, SCP defines a nonconformity measure for each data point as the residual between
+the model prediction and the ground-truth on a held-out calibration set, and then calibrates an uncer-
+tainty threshold under a user-specified risk level (rigorous uncertainty score), which guides test-time
+construction of prediction sets by selecting high-quality classes. The probability of each data-driven
+set failing to cover the true class is controlled by the risk level (upper bound of risk). While recent
+work has effectively applied SCP to multiple-choice question answering (MCQA) (Ye et al., 2024),
+its application to open-ended settings remains limited due to two fundamental challenges: ➊ Open-
+ended QA lacks a fixed output space, and we cannot ensure that for each given inquiry, the deployed
+LLM is capable of generating admissible answers via finite sampling (Wang et al., 2024c; 2025a;
+Kaur et al., 2024). ➋ Due to the temperature settings of sampling or hallucinations, the candidate (or
+sampling) set may contain irrelevant and unreliable answers (Wang et al., 2025a;d), which prevents
+them from being presented to users for downstream decision-making (Cresswell et al., 2024; 2025).
+To resolve the dual challenges and control the miscoverage risk in open-ended QA tasks, we pro-
+pose a two-stage calibration framework consisting of abstention-aware SAmpling and conformalized
+FiltERing (SAFER), as shown in Figure 1. First, SAFER adopts a learn-then-test (LTT) paradigm
+to derive the required sampling budget at test time on the calibration set under a user-specified risk
+level α (Angelopoulos et al., 2025), while developing an abstention mechanism (Yadkori et al.,
+2024). Specifically, instead of assuming that every sampling set contains correct answers (Wang
+et al., 2024c; Kaur et al., 2024; Wang et al., 2025a), SAFER imposes an upper bound M on the
+number of samples per question, and deems that if no admissible answers are obtained within M
+attempts, the model abstains from it. Then, we apply the Clopper–Pearson exact method (Clopper &
+Pearson, 1934; Wang et al., 2025b) to establish an upper confidence bound of the miscoverage rate
+at each sampling budget, and determine the minimum number of samples necessary for the test-time
+risk—the probability of failing to include admissible answers—to remain below α. If the calibration
+procedure shows that this risk bound cannot be satisfied even with M samples, SAFER abstains,
+ensuring that the framework never produces invalid prediction sets under unreachable risk levels.
+Once the abstention-aware sampling stage secures the desired coverage (or abstains when unattain-
+able), the resulting candidate set undergoes conformalized filtering, which further prunes unreliable
+predictions and provides more efficient references for users. Specifically, SAFER first evaluates the
+2
+Published as a conference paper at ICLR 2026
+uncertainty score of each sampled answer in the candidate set and removes those with scores above a
+certain threshold. Since heuristic uncertainty measures cannot perfectly distinguish between correct
+and incorrect answers (Wang et al., 2025c), we leverage the conformal risk control (CRC) frame-
+work (Angelopoulos et al., 2024b) and introduce another risk level β to guide the calibration of
+the threshold, thereby controlling the risk of incorrectly excluding correct answers while removing
+unreliable answers from each candidate set. This two-stage design ensures that SAFER delivers
+reliable prediction sets while remaining robust to the inherent unpredictability of open-ended QA.
+We evaluate SAFER on three open-ended QA benchmarks across five open-source LLMs. Experi-
+mental results demonstrate that SAFER validly estimates the upper bound of the miscoverage rate at
+each sampling budget and constrains the test-time risks under various user-specified risk levels (α).
+Through the conformalization of uncertainty guided by another risk level (β), SAFER validly filters
+out unreliable candidates and maintains the statistical rigor of prediction sets. Moreover, we vali-
+date the robustness of SAFER under four correctness evaluation criteria, as well as its efficiency in
+achieving risk control on the test set using only a small amount of calibration data. Our contributions
+can be summarized as follows:
+• We introduce SAFER as a novel risk control framework that provides user-specified cover-
+age of admissible answers in open-ended QA tasks.
+• We incorporate the abstention mechanism into the sampling stage and develop a more prac-
+tical method for calibrating the sampling budget.
+• We conformalize the uncertainty of admissible answers on the calibration set, and calibrate
+a threshold to filter out unreliable candidates within each sampling set, which maintains the
+statistical validity of the prediction sets and enhances predictive efficiency.
+2 RELATED WORK
+Uncertainty quantification. Informing users of the model’s uncertainty score within the QA pro-
+cess can enhance the reliability of downstream decision-making (Liu et al., 2025b; Xia et al., 2025;
+Shorinwa et al., 2025). Previous studies have developed probabilistic frameworks (Hou et al., 2025;
+Wang et al., 2025c) like semantic entropy (SE) Kuhn et al. (2023); Farquhar et al. (2024) or prompted
+models to express their uncertainty (Rathi et al., 2025; Xu et al., 2025). However, these approaches
+are heuristic and lack statistical verification. SCP can transform any heuristic notion of uncertainty
+from any model into a statistically rigorous one in closed-ended tasks (Kumar et al., 2023; Ye et al.,
+2024; Kostumov et al., 2024). Yet, due to the inherent definition of nonconformity in SCP, detailed
+in Appendix B, applying it to open-ended tasks remains an open topic.
+SCP in open-ended QA. In white-box scenarios, SE-SCP (Kaur et al., 2024; Kuhn et al., 2023)
+establishes the nonconformity based on the entropy derived from semantically clustered predictions.
+CLM (Quach et al., 2024) utilizes the LTT framework (Angelopoulos et al., 2025) to identify param-
+eter configurations with rigorous statistical guarantees. Under black-box conditions, LofreeCP (Su
+et al., 2024; Gupta et al., 2022) and ConU (Wang et al., 2024c) constructs nonconformity measures
+by employing Self-Consistency-Based (SCB) uncertainty estimates, such as sampling frequency.
+TRON (Wang et al., 2025a) further employs sampling size calibration to determine the required
+number of samples at test time and then defines nonconformity scores based on frequency, thereby
+achieving two-stage risk control. However, existing research either assumes that every instance can
+yield correct answers via finite sampling or fails to consider that certain risk levels may be infeasible.
+Learn-then-test. LTT (Angelopoulos & Bates, 2021; Angelopoulos et al., 2025; 2024a) is a mod-
+ular post-hoc calibration framework that reframes risk control as a multiple hypothesis testing prob-
+lem: it first learns a predictive model, then systematically searches over a low-dimensional param-
+eter space using calibration data, testing each candidate through valid concentration-based p-values
+and applying family-wise error rate control to identify parameters that satisfy user-specified risk
+levels (Ni et al., 2025; Jung et al., 2025), thereby yielding finite-sample statistical guarantees inde-
+pendent of model architecture or data distribution. In this work, we draw on the principles of LTT
+to analyze, on the calibration set, whether to abstain under a given risk level or to search for the
+minimal sampling size that can statistically guarantee the test-time coverage of admissible answers.
+3
+Published as a conference paper at ICLR 2026
+3 METHODOLOGY
+3.1 OVERVIEW
+Following SCP-based frameworks, we hold out a set of N calibration samples Dcal = {(xi, y∗ i )}N i=1,
+where xi ∈ X denotes the input question of the i-th calibration data and y∗ i ∈ Y is the corresponding
+ground-truth answer. Let F : X → Y denote an LLM. For each question, we sample multiple
+(e.g., s) candidate answers {ˆy(i) j }s j=1. Let A : Y × Y → [0, 1] denote a task-specific relevance
+function that evaluates how well the generated answer matchs the ground-truth for a given input. An
+answer ˆy(i) j ∈ Y is considered admissible only if A(ˆy(i) j , y∗ i ) ≥ λA, where λA is a user-specified
+relevance threshold. For each sample, up to M candidate answers are allowed to be drawn. If
+none of the M sampled answers is admissible (i.e., ∀ˆy ∈ {ˆy(i) j }M j=1, A(ˆy, y∗ i ) < λA), we treat it
+as an abstention, attributing this to the limitations of the LLM’s capabilities. Moreover, to filter out
+unreliable candidates from each sampling set, we denote by U : Y → [0, 1] an uncertainty measure
+that estimates the sentence entropy of the sampled answer (Quach et al., 2024; Duan et al., 2024).
+An answer is retained only if its uncertainty score falls below a threshold t.
+Our goal is to calibrate two parameters on the calibration set, s and t: the former guides the sampling
+process, while the latter filters out irrelevant answers from the sampled set, enabling the construction
+of a prediction set C for each test input xtest ∈ X that covering at least one admissible answer with
+high probability. Formally, given a desired error tolerance ϵ, we provide the following guarantee:
+Pr
+(
+Pr
+(
+∀ˆy ∈ C (xtest) , A (ˆy, y∗ test) < λA ) ≤ ϵ ) ≥ 1 − δ, (1)
+where δ is the significance level (e.g., 0.05), and the outer probability controls for the sensitivity of
+our algorithm with respect to calibration data.
+3.2 ABSTENTION-AWARE SAMPLING BUDGET CALIBRATION
+We begin by calibrating a statistically valid sampling budget that guarantees the coverage of admis-
+sible answers. For a given sampling budget s, we first report the number of calibration data points
+for which the candidate sets of size s fail to include any admissible answers:
+ˆmcal (s) =
+N∑
+i=1
+1
+{
+∀ˆy ∈
+{
+ˆy(i) j
+}s
+j=1
+, A (ˆy, y∗ i ) < λA
+}
+, (2)
+and then estimate the empirical miscoverage rate on the calibration set:
+ˆrcal (s) = ˆmcal (s) N . (3)
+We aim to establish an upper bound of the true (or system) miscoverage rate on new test samples
+at sampling budget s, denoted as R (s) := Pr
+(
+∀ˆy ∈ C (x) , A (ˆy, y∗) < λA ) , through realizations
+observed on the calibration set. To achieve this goal, we leverage the Clopper-Pearson exact method,
+by constructing a high-probability (i.e., at least 1 − δ) exact upper confidence bound for R (s):
+ˆR+(s) = sup { R : Pr ( Bin(N, R) ≤ ⌈N ˆrcal(s)⌉ ) ≥ δ } , (4)
+which characterizes the largest system risk at a sampling budget of s that does not contradict the
+empirical error rate ˆrcal(s) observed from the calibration set. That is, if the system risk R (s)
+exceeds the upper bound ˆR+(s), then observing an empirical error rate as low as ˆrcal(s) constitutes
+a low-probability event, and is considered statistically implausible at significance level δ. Hence, we
+obtain the follow guarantee:
+Pr(R(s) ≤ ˆR+(s)) ≥ 1 − δ. (5)
+A formal proof of Eq. 5 is provide in Appendix B.
+To rigorously ensure the high-probability coverage of admissible answers via sampling s candidates,
+we calibrate s by constraining the upper bound ˆR+(s) to fall below a user-specified risk level α:
+ˆs = inf
+{
+s ∈
+[
+1, M
+]
+: ˆR+( s ) ≤ α } , (6)
+4
+Published as a conference paper at ICLR 2026
+By construction, this choice of ˆs minimizes the sampling cost subject to the risk control requirement.
+Note that if ˆR+ (M ) > α, we determine that, given the limited sampling, it is not possible to control
+the miscoverage rate under the current risk level α, and thus abstain from making a prediction. For
+a valid sampling budget ˆs, given that ˆR+(ˆs) ≥ R (ˆs) holds with high probability, we have
+Pr(R(ˆs) ≤ ˆR+(ˆs) ≤ α) ≥ 1 − δ, ˆs ∈ [1, M ]. (7)
+We then obtain the test-time guarantee in the sampling stage:
+Pr
+(
+∀ˆy ∈ {ˆy(test) j }ˆs j=1, A ( ˆy, y∗ test ) < λA ) ≤ α, ˆs ∈ [1, M ], (8)
+with probability at least 1 − δ over the draw of the calibration set Dcal.
+3.3 CONFORMALIZED FILTERING
+After determining the sampling budget ˆs, since each model’s sampling space inevitably contains
+other unreliable answers, directly delivering the calibrated candidate set to users may not be suit-
+able for downstream decision-making due to these distractors. To address this issue while main-
+taining statistical rigor, SAFER introduces another risk level β and leverages the conformal risk
+control framework Angelopoulos et al. (2024b): it conformalizes the uncertainty scores of reliable
+answers on the calibration set, thereby calibrating a statistically rigorous uncertainty threshold that
+is employed to filters out unreliable candidates from each test sample’s candidate set at test time
+to form the final prediction set. To maintain risk constraints, we employ the conformal risk control
+framework Angelopoulos et al. (2024b) to calibrate a statistically rigorous threshold to identify high-
+quality answers. Specifically, we first select, from the calibration set Dcal, all samples that contain
+at least one admissible answer within their ˆs-sized sampling set to form the calibration subset:
+Dcal(ˆs) =
+{
+(xi, y∗ i ) ∈ Dcal : ∃ˆy ∈ { ˆy(i) j }ˆs j=1, A(ˆy, y∗ i ) ≥ λA } . (9)
+Here, we aim to ensure that under the same sampling budget ˆs as set for test samples, each calibration
+data point includes at least one admissible answer in its candidate set. Then, this calibration subset of
+size N ′ = |Dcal(ˆs)| can be utilized to calibrate the threshold that differentiates admissible answers
+from unreliable ones, subject to the other target risk level β.
+For a given threshold t, we construct a prediction set for each calibration sample in Dcal(ˆs):
+Ct (xi) =
+{
+ˆy ∈ {ˆy(i) j }ˆs j=1 : U ( ˆy ) ≤ t } , (xi, y∗ i ) ∈ Dcal(ˆs). (10)
+U
+(
+ˆy
+)
+calculatethe accumulation of the token-wise entropy over the whole sentence ˆy:
+U
+(
+ˆy
+)
+=
+∑
+k
+− log p(zk | ˆy<k), (11)
+where p(zk | ˆy<k) denotes the probability of generating zk as the k-th token and ˆy<k refers to the
+previously generated tokens within ˆy.
+We then define a loss function as:
+li(t) = 1
+{
+∀ˆy ∈ Ct (xi) , A(ˆy, y∗ i ) < λA
+}
+. (12)
+Let LN ′ (t) = 1 N ′ ∑N ′ i=1 li(t) denote the average loss over all samples in the calibration subset. We determine the uncertainty threshold as
+ˆt = inf
+{
+t : N ′LN ′ (t) + 1 N ′ + 1 ≤ β } = inf { t : LN ′ (t) ≤ β (N ′ + 1) − 1 N ′ } . (13)
+By applying ˆt in test-time filtering, we can ensure that if the ˆs-sized candidate set of each test sample
+contains at least one admissible answer, the probability of the calibrated prediction set not covering
+admissible answers remains below β, formulated as:
+Pr
+(
+∀ˆy ∈ Cˆt (xtest) , A(ˆy, y∗ test) < λA
+)
+≤ β, if ∃ˆy ∈
+{
+ˆy(test) j }ˆs j=1, A(ˆy, y∗ test) ≥ λA. (14)
+5
+Published as a conference paper at ICLR 2026
+(a) TriviaQA.
+(b) CoQA.
+Figure 2: Empirical miscoverage rates under different sampling budgets. The dashed lines denote the
+system miscoverage upper bounds derived via the Clopper–Pearson exact method on the calibration
+set, while the solid lines show the corresponding empirical miscoverage rates on the test set.
+(a) TriviaQA.
+(b) CoQA.
+Figure 3: Comparison of TRON and SAFER on the control of test-time EER in the sampling stage.
+Of course, in the absence of an admissible answer in the candidate set, the calibrated prediction set
+will inevitably lack one as well.
+Finally, we establish formal guarantees on the coverage of admissible answers:
+Pr
+(
+Pr
+(
+∀ˆy ∈ Cˆt(xtest), A(ˆy, y∗ test) < λA ) ≤ α + β − αβ ) ≥ 1 − δ. (15)
+The complete proofs of Eq. 14 and Eq. 15 are provided in Appendix B.
+4 EXPERIMENT
+4.1 EXPERIMENT SETTINGS
+Benchmarks. We evaluate SAFER on three open-ended QA benchmarks, categorized into closed-
+book settings: TriviaQA (Joshi et al., 2017) and ScienceQA (Lu et al., 2022), and open-book settings
+6
+Published as a conference paper at ICLR 2026
+Table 1: Test-time EER results in the filtering stage on the TriviaQA (α = 0.05) and CoQA (α =
+0.25) dataset at various risk levels (β).
+(a) TriviaQA (α = 0.05)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.0975 0.1450 0.1925 0.2400 0.2875 0.3350 0.3825 0.4300
+LLaMA-3.1-8B-Instruct 0.0844±0.0137 0.1322±0.0160 0.1805±0.0189 0.2265±0.0198 0.2753±0.0215 0.3225±0.0211 0.3698±0.0198 0.4175±0.0195
+OpenChat-3.5 0.0890±0.0128 0.1375±0.0155 0.1851±0.0175 0.2318±0.0185 0.2800±0.0211 0.3274±0.0232 0.3752±0.0221 0.4225±0.0214
+Qwen2.5-3B-Instruct 0.0822±0.0145 0.1295±0.0189 0.1757±0.0193 0.2223±0.0204 0.2709±0.0212 0.3186±0.0231 0.3683±0.0241 0.4125±0.0236
+Qwen2.5-7B-Instruct 0.0802±0.0136 0.1264±0.0158 0.1738±0.0172 0.2207±0.0194 0.2693±0.0209 0.3184±0.0211 0.3663±0.0229 0.4140±0.0241
+Qwen2.5-14B-Instruct 0.0771±0.0104 0.1253±0.0146 0.1746±0.0165 0.2223±0.0184 0.2692±0.0212 0.3161±0.0217 0.3612±0.0217 0.4100±0.0221
+(b) CoQA (α = 0.25)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.2875 0.3250 0.3625 0.4000 0.4375 0.4750 0.5125 0.5500
+LLaMA-3.1-8B-Instruct 0.2347±0.0122 0.2743±0.0155 0.3139±0.0171 0.3546±0.0168 0.3954±0.0196 0.4347±0.0212 0.4729±0.0212 0.5142±0.0204
+OpenChat-3.5 0.2373±0.0119 0.2794±0.0153 0.3201±0.0189 0.3598±0.0196 0.4010±0.0205 0.4401±0.0224 0.4802±0.0222 0.5203±0.0228
+Qwen2.5-3B-Instruct 0.2625±0.0179 0.3001±0.0210 0.3389±0.0242 0.3778±0.0253 0.4159±0.0250 0.4549±0.0278 0.4932±0.0278 0.5324±0.0277
+Qwen2.5-7B-Instruct 0.2761±0.0149 0.3145±0.0181 0.3521±0.0186 0.3912±0.0176 0.4276±0.0175 0.4640±0.0195 0.5015±0.0207 0.5383±0.0207
+Qwen2.5-14B-Instruct 0.2710±0.0137 0.3076±0.0157 0.3469±0.0168 0.3851±0.0188 0.4245±0.0186 0.4629±0.0201 0.5023±0.0213 0.5395±0.0205
+Figure 4: Comparison of the (average) calibrated sampling budget in the sampling stage with the
+(average) prediction set size after filtering out unreliable answers in the second stage. Filtering
+compresses the calibrated budgets into tighter sets while maintaining risk control.
+with passage context: CoQA (Reddy et al., 2019). Additionally, we evaluate generalization on the
+multi-modal reasoning benchmark MMVet Yu et al. (2023) in Appendix E.5. More details can be
+found in Appendix D.1.
+Backbone LLMs. We consider three popular series of “off-the-shelf” LLMs—OpenChat (Wang
+et al., 2024a): OpenChat-3.5, LLaMA (AI@Meta, 2024): LLaMA-3.1-8B-Instruct, and Qwen (Yang
+et al., 2024): Qwen-2.5-3B-Instruct, Qwen-2.5-7B-Instruct, and Qwen-2.5-14B-Instruct.
+Correctness Evaluation. We deem a candidate admissible if the task-specific relevance function
+R indicates agreement with the reference beyond a predefined threshold. We utilize sentence similar-
+ity (Wang et al., 2024c; 2025d) with a threshold of 0.6 by default. Moreover, we consider Rouge-L
+score (Lin, 2004; Duan et al., 2024), bi-entailment based on natural language inference (NLI) (Wang
+et al., 2025c; Kuhn et al., 2023), and LLM-based semantic evaluation (Zhang et al., 2024). Details
+of implementation are provided in Appendix D.2.
+Evaluation Metric. We evaluate the statistical rigor of SAFER by checking whether the test-time
+Empirical Error Rate (EER) (Angelopoulos & Bates, 2021; Wang et al., 2024c; 2025a;d) is bounded
+by the user-specified risk level. In the sampling stage, EER represents the average miscoverage rate
+7
+Published as a conference paper at ICLR 2026
+(a) TriviaQA (closed-book).
+(b) CoQA (open-book).
+Figure 5: Test-time EER results in the sampling stage with Rouge-L score as the correctness metric.
+over all the candidate sets of size ˆs on the test set (size Nt), denoted as
+EER = 1 Nt
+Nt∑
+it =1
+1
+{
+∀ˆy ∈ {ˆy(it ) j }ˆs j=1, A ( ˆy, y∗ it ) < tR } .
+In the filtering stage, EER is computed on the prediction sets formed by answers selected from the
+sampling set according to the calibrated uncertainty threshold, denoted as
+EER = 1 Nt
+Nt∑
+it =1
+1
+{
+∀ˆy ∈ Cˆt(xit ), A(ˆy, y∗ it ) < tR } .
+Hyperparameters. Following (Wang et al., 2025d;b), we employ multinominal sampling for can-
+didate answers with the generating temperature of 1.0. The generation length of free-form answers
+is fixed at 36 for TriviaQA and CoQA, and 24 for ScienceQA. We set the significance level δ to 0.05.
+Moreover, we set the split ratio of the calibration and test amples to 0.5 by default. We provide a
+detailed analysis of the impact of the sampling budget M in Appendix E.4.
+4.2 EMPIRICAL EVALUATIONS
+We first verify the statistical validity of the system risk upper bound established in Eq. 4 utilizing the
+Clopper–Pearson exact method. As demonstrated in Figure 2, across both the TriviaQA and CoQA
+datasets, the empirical miscoverage rates of five LLMs on the test set consistently remain below the
+corresponding confidence bounds under different sampling budgets. The results indicate that the sta-
+tistically rigorous sampling budget derived from the calibration set—together with the upper bound
+of its corresponding EER—effectively carries over to test time. Then, we can pre-compute a high-
+confidence upper bound on the test-set EER for a given sampling budget using statistical methods
+on the calibration data, which establishes the foundation for calibrating the sampling budget.
+We next discuss how, under various desired risk levels (α), SAFER controls the EER of the sampling
+stage. As presented in Figure 3, we compare our method with the previous TRON approach under
+conditions with abstention, i.e., we maintain the test data points that fail to obtain admissible answers
+via finite sampling (M samples in this case). It can be observed that, at certain risk levels, the
+sampling budget derived by TRON fails to control the EER on the test set. For instance, when
+α = 0.03, TRON with the OpenChat-3.5 model on TriviaQA yields a test-time EER exceeding 0.06.
+In contrast, SAFER consistently maintains the EER below the corresponding risk level α across
+8
+Published as a conference paper at ICLR 2026
+Figure 6: Test-time EER results in both the sampling and filtering stages across various calibration-
+test split ratios on the TriviaQA dataset with sentence similarity as the correctness metric.
+both datasets and all five LLMs. Since TRON does not account for cases where the model fails
+to obtain an admissible answer through limited sampling during calibration, the derived sampling
+budget cannot be effectively applied to the test set. As a result, some test data points that should be
+abstained from lead to errors exceeding the target risk level. SAFER effectively resolves this issue,
+making the sampling stage more rigorous and practical.
+As mentioned, for the same question, LLMs may produce some irrelevant or incorrect answers in
+the candidate set due to hallucinations or the use of temperature sampling strategies (Zhu et al.,
+2025; Hou et al., 2025). SAFER adapts the conformal risk control framework to address this. As
+illustrated in Table 1, although some correct answers may be filtered out due to the limitations of
+UQ (as no perfect method yet exists to fully distinguish correct from incorrect answers), SAFER
+still maintains control over the miscoverage rate of admissible answers in the final prediction sets
+on both the TriviaQA and CoQA datasets—ensuring that the EER consistently remains below the
+joint upper bound of α, and β. At that point, SAFER achieves two-stage guarantees, rigorously
+controlling test-time EER. Furthermore, as presented in Figure 4, given a fixed sampling budget
+under a specified α, the filtering guided by the risk level β substantially reduces the size of the final
+prediction set. For instance, when β is as small as 0.1, the average set size decreases from 7.9 to
+5.5 on the TriviaQA dataset with the Llama-3.1-8B model, and the prediction set size continues to
+shrink as β increases. At the same time, the test-time EER consistently remains below the upper
+bound. Results of two-stage risk control on ScienceQA are provided in Appendix E.2. While we
+primarily utilize entropy-based uncertainty, our framework is metric-agnostic. We validate SAFER’s
+effectiveness on black-box models (e.g., GPT-4o-mini) using consistency-based frequency scores in
+Appendix E.3.
+4.3 SENSITIVITY ANALYSES
+Sensitivity to Correctness Metric. SAFER applies to various correctness evaluation criteria. In
+this section, we discuss the case of using the Rouge-L score. As shown in Figure 5, SAFER still man-
+ages to keep the test-time EER within the target risk level on TriviaQA and CoQA. It is worth noting
+that since Rouge-L score evaluates the longest common subsequence of sentences, in the open-book
+setting, where the context provides the exact lexical form of the reference answer, relatively weaker
+LLMs can achieve lower risk levels on CoQA. By contrast, in the closed-book setting, semantically
+equivalent but lexically different answers may occur, making this alignment less straightforward.
+Results of risk control in the filtering stage on the TriviaQA and CoQA datasets using Rouge-L
+score, along with results under other evaluation metrics, are provided in Appendix E.1.
+Sensitivity to Calibration-Test Split Ratio. SAFER calibrates the sampling budget and uncer-
+tainty threshold on the calibration set. As shown in Figure 6, when the split ratio between calibra-
+tion and test data decreases from 0.5 to 0.1, the EER on the test set consistently remains below the
+user-specified upper bound. This demonstrates that SAFER can achieve risk control over a large
+number of test samples with only a small amount of calibration data, highlighting its efficiency.
+9
+Published as a conference paper at ICLR 2026
+5 CONCLUSION
+In this paper, we propose a two-stage risk control framework, SAFER, which provides user-specified
+coverage of admissible answers in open-domain QA tasks. SAFER adopts the LTT paradigm, allow-
+ing that some instances may fail to yield a correct answer within finite sampling. It first determines
+the minimal sampling size that meets the user-specified risk level. If the risk level cannot be satisfied
+even under the maximal sampling budget, SAFER abstains, which effectively ensures the statistical
+rigor of the prediction sets delivered for downstream decision-making, while overcoming the draw-
+backs of existing methods that rely on strong assumptions. SAFER further adapts the conformal risk
+control framework to uncertainty-threshold calibration, which, while maintaining risk control, effec-
+tively removes unreliable candidates from the sampled sets and produces prediction sets with higher
+predictive efficiency. We envision SAFER as a general-purpose framework to advance trustworthy,
+uncertainty-aware decision-making in foundation models across diverse downstream tasks.
+LIMITATION
+Although SAFER addresses the control of miscoverage under conditions where a correct answer
+cannot be obtained through limited sampling, bypassing the assumption that all problems for a
+deployed model can be correctly answered with finite sampling, and achieves two-stage miscoverage
+risk control, it still relies on the assumption of data exchangeability. In the case of distribution shifts,
+SAFER would need further optimization to ensure risk control on the test set.
+ETHICS STATEMENT
+This work introduces SAFER, a risk-constrained framework for uncertainty quantification in large
+language models. Our study does not involve human or animal subjects, personal or sensitive data,
+or any interventions that may raise ethical concerns. All datasets employed (TriviaQA, CoQA, and
+ScienceQA) are publicly available and widely used in the research community. We strictly adhere
+to their original licenses and usage policies. While our framework aims to improve the reliability
+of open-ended question answering, we acknowledge the potential misuse of large language models
+in sensitive domains. By providing statistically rigorous guarantees, SAFER is designed to enhance
+trustworthiness and mitigate harmful mispredictions, thus promoting responsible deployment of AI
+systems.
+REPRODUCIBILITY STATEMENT
+We have taken multiple steps to ensure reproducibility of our results.
+Datasets. We provide detailed descriptions of the datasets and experimental splits in Appendix
+D.1.
+Algorithms and Proofs. The methodology is described with precise mathematical notation in
+Section 3, and all theoretical guarantees are proved in Appendix C.
+Hyperparameters. Evaluation hyperparameters, including sampling budgets, thresholds, and
+generation settings, are reported in Section 4.1.
+Code and Implementation. An anonymous code repository with implementation and instructions
+will be made available after the review process, once the paper is accepted and published.
+10
+Published as a conference paper at ICLR 2026
+REFERENCES
+AI@Meta. Llama 3 model card. 2024.
+Hessa A Alawwad, Areej Alhothali, Usman Naseem, Ali Alkhathlan, and Amani Jamal. Enhancing
+textual textbook question answering with large language models and retrieval augmented genera-
+tion. Pattern Recognition, 2025.
+Anastasios N Angelopoulos and Stephen Bates. A gentle introduction to conformal prediction and
+distribution-free uncertainty quantification. arXiv preprint arXiv:2107.07511, 2021.
+Anastasios N Angelopoulos, Rina Foygel Barber, and Stephen Bates. Theoretical foundations of
+conformal prediction. arXiv preprint arXiv:2411.11824, 2024a.
+Anastasios N Angelopoulos, Stephen Bates, Emmanuel J Cand`es, Michael I Jordan, and Lihua Lei.
+Learn then test: Calibrating predictive algorithms to achieve risk control. The Annals of Applied
+Statistics, 2025.
+Anastasios Nikolas Angelopoulos, Stephen Bates, Adam Fisch, Lihua Lei, and Tal Schuster. Con-
+formal risk control. In The Twelfth International Conference on Learning Representations, 2024b.
+Zhe Chen, Jiannan Wu, Wenhai Wang, Weijie Su, Guo Chen, Sen Xing, Muyan Zhong, Qinglong
+Zhang, Xizhou Zhu, Lewei Lu, et al. Internvl: Scaling up vision foundation models and aligning
+for generic visual-linguistic tasks. In Proceedings of the IEEE/CVF conference on computer
+vision and pattern recognition, pp. 24185–24198, 2024.
+Charles J Clopper and Egon S Pearson. The use of confidence or fiducial limits illustrated in the
+case of the binomial. Biometrika, 1934.
+Kyle Cox, Jiawei Xu, Yikun Han, Rong Xu, Tianhao Li, Chi-Yang Hsu, Tianlong Chen, Walter
+Gerych, and Ying Ding. Mapping from meaning: Addressing the miscalibration of prompt-
+sensitive language models. In Proceedings of the AAAI Conference on Artificial Intelligence,
+2025.
+Jesse C Cresswell, Yi Sui, Bhargava Kumar, and No¨el Vouitsis. Conformal prediction sets improve
+human decision making. In Proceedings of the 41st International Conference on Machine Learn-
+ing, pp. 9439–9457, 2024.
+Jesse C. Cresswell, Bhargava Kumar, Yi Sui, and Mouloud Belbahri. Conformal prediction sets can
+cause disparate impact. In The Thirteenth International Conference on Learning Representations,
+2025.
+Jinhao Duan, Hao Cheng, Shiqi Wang, Alex Zavalny, Chenan Wang, Renjing Xu, Bhavya Kailkhura,
+and Kaidi Xu. Shifting attention to relevance: Towards the predictive uncertainty quantification of
+free-form large language models. In Proceedings of the 62nd Annual Meeting of the Association
+for Computational Linguistics, 2024.
+Sebastian Farquhar, Jannik Kossen, Lorenz Kuhn, and Yarin Gal. Detecting hallucinations in large
+language models using semantic entropy. Nature, 2024.
+Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, Ruoyu Zhang, Runxin Xu, Qihao Zhu,
+Shirong Ma, Peiyi Wang, Xiao Bi, et al. Deepseek-r1: Incentivizing reasoning capability in llms
+via reinforcement learning. arXiv preprint arXiv:2501.12948, 2025.
+Chirag Gupta, Arun K Kuchibhotla, and Aaditya Ramdas. Nested conformal prediction and quantile
+out-of-bag ensemble methods. Pattern Recognition, 2022.
+Pengcheng He, Xiaodong Liu, Jianfeng Gao, and Weizhu Chen. Deberta: Decoding-enhanced bert
+with disentangled attention. In International Conference on Learning Representations, 2021.
+Bairu Hou, Yang Zhang, Jacob Andreas, and Shiyu Chang. A probabilistic framework for llm
+hallucination detection via belief tree propagation. In Proceedings of the 2025 Conference of
+the Nations of the Americas Chapter of the Association for Computational Linguistics: Human
+Language Technologies, 2025.
+11
+Published as a conference paper at ICLR 2026
+Lei Huang, Weijiang Yu, Weitao Ma, Weihong Zhong, Zhangyin Feng, Haotian Wang, Qianglong
+Chen, Weihua Peng, Xiaocheng Feng, Bing Qin, et al. A survey on hallucination in large language
+models: Principles, taxonomy, challenges, and open questions. ACM Transactions on Information
+Systems, 2025.
+Mandar Joshi, Eunsol Choi, Daniel Weld, and Luke Zettlemoyer. TriviaQA: A large scale distantly
+supervised challenge dataset for reading comprehension. In Regina Barzilay and Min-Yen Kan
+(eds.), Proceedings of the 55th Annual Meeting of the Association for Computational Linguis-
+tics (Volume 1: Long Papers), pp. 1601–1611, Vancouver, Canada, July 2017. Association for
+Computational Linguistics. doi: 10.18653/v1/P17-1147.
+Jaehun Jung, Faeze Brahman, and Yejin Choi. Trust or escalate: LLM judges with provable guaran-
+tees for human agreement. In The Thirteenth International Conference on Learning Representa-
+tions, 2025.
+Ramneet Kaur, Colin Samplawski, Adam D. Cobb, Anirban Roy, Brian Matejek, Manoj Acharya,
+Daniel Elenius, Alexander Michael Berenbeim, John A. Pavlik, Nathaniel D. Bastian, and Susmit
+Jha. Addressing uncertainty in LLMs to enhance reliability in generative AI. In Neurips Safe
+Generative AI Workshop 2024, 2024.
+Vasily Kostumov, Bulat Nutfullin, Oleg Pilipenko, and Eugene Ilyushin. Uncertainty-aware evalua-
+tion for vision-language models. arXiv preprint arXiv:2402.14418, 2024.
+Lorenz Kuhn, Yarin Gal, and Sebastian Farquhar. Semantic uncertainty: Linguistic invariances for
+uncertainty estimation in natural language generation. In The Eleventh International Conference
+on Learning Representations, 2023.
+Bhawesh Kumar, Charlie Lu, Gauri Gupta, Anil Palepu, David Bellamy, Ramesh Raskar, and An-
+drew Beam. Conformal prediction with large language models for multi-choice question answer-
+ing. arXiv preprint arXiv:2305.18404, 2023.
+Feiran Li, Qianqian Xu, Shilong Bao, Zhiyong Yang, Runmin Cong, Xiaochun Cao, and Qing-
+ming Huang. Size-invariance matters: Rethinking metrics and losses for imbalanced multi-object
+salient object detection. In International Conference on Machine Learning, pp. 28989–29021.
+PMLR, 2024.
+Feiran Li, Qianqian Xu, Shilong Bao, Zhiyong Yang, Xiaochun Cao, and Qingming Huang. One
+image is worth a thousand words: A usability preservable text-image collaborative erasing frame-
+work. In Forty-second International Conference on Machine Learning, 2025.
+Chin-Yew Lin. Rouge: A package for automatic evaluation of summaries. In Text summarization
+branches out, 2004.
+Zhen Lin, Shubhendu Trivedi, and Jimeng Sun. Generating with confidence: Uncertainty quantifi-
+cation for black-box large language models. Transactions on Machine Learning Research, 2024.
+Xiaohong Liu, Hao Liu, Guoxing Yang, Zeyu Jiang, Shuguang Cui, Zhaoze Zhang, Huan Wang,
+Liyuan Tao, Yongchang Sun, Zhu Song, et al. A generalist medical language model for disease
+diagnosis assistance. Nature medicine, 2025a.
+Xiaoou Liu, Tiejin Chen, Longchao Da, Chacha Chen, Zhen Lin, and Hua Wei. Uncertainty quan-
+tification and confidence calibration in large language models: A survey. In Proceedings of the
+31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V. 2, 2025b.
+Pan Lu, Swaroop Mishra, Tony Xia, Liang Qiu, Kai-Wei Chang, Song-Chun Zhu, Oyvind Tafjord,
+Peter Clark, and Ashwin Kalyan. Learn to explain: Multimodal reasoning via thought chains for
+science question answering. In The 36th Conference on Neural Information Processing Systems
+(NeurIPS), 2022.
+Bo Ni, Yu Wang, Lu Cheng, Erik Blasch, and Tyler Derr. Towards trustworthy knowledge graph
+reasoning: An uncertainty aware perspective. In Proceedings of the AAAI Conference on Artificial
+Intelligence, 2025.
+12
+Published as a conference paper at ICLR 2026
+Harris Papadopoulos, Kostas Proedrou, Volodya Vovk, and Alex Gammerman. Inductive confidence
+machines for regression. In European conference on machine learning, pp. 345–356. Springer,
+2002.
+Victor Quach, Adam Fisch, Tal Schuster, Adam Yala, Jae Ho Sohn, Tommi S. Jaakkola, and Regina
+Barzilay. Conformal language modeling. In The Twelfth International Conference on Learning
+Representations, 2024.
+Neil Rathi, Dan Jurafsky, and Kaitlyn Zhou. Humans overrely on overconfident language models,
+across languages. In Second Conference on Language Modeling, 2025.
+Siva Reddy, Danqi Chen, and Christopher D. Manning. CoQA: A conversational question answering
+challenge. Transactions of the Association for Computational Linguistics, 7:249–266, 2019. doi:
+10.1162/tacl a 00266.
+Ola Shorinwa, Zhiting Mei, Justin Lidard, Allen Z Ren, and Anirudha Majumdar. A survey on
+uncertainty quantification of large language models: Taxonomy, open research challenges, and
+future directions. ACM Computing Surveys, 2025.
+Karan Singhal, Tao Tu, Juraj Gottweis, Rory Sayres, Ellery Wulczyn, Mohamed Amin, Le Hou,
+Kevin Clark, Stephen R Pfohl, Heather Cole-Lewis, et al. Toward expert-level medical question
+answering with large language models. Nature Medicine, 2025.
+Jiayuan Su, Jing Luo, Hongwei Wang, and Lu Cheng. API is enough: Conformal prediction for
+large language models without logit-access. In Findings of the Association for Computational
+Linguistics: EMNLP 2024, 2024.
+Guan Wang, Sijie Cheng, Xianyuan Zhan, Xiangang Li, Sen Song, and Yang Liu. Openchat: Ad-
+vancing open-source language models with mixed-quality data. In The Twelfth International
+Conference on Learning Representations, 2024a.
+Peng Wang, Shuai Bai, Sinan Tan, Shijie Wang, Zhihao Fan, Jinze Bai, Keqin Chen, Xuejing Liu,
+Jialin Wang, Wenbin Ge, et al. Qwen2-vl: Enhancing vision-language model’s perception of the
+world at any resolution. arXiv preprint arXiv:2409.12191, 2024b.
+Qingni Wang, Tiantian Geng, Zhiyuan Wang, Teng Wang, Bo Fu, and Feng Zheng. Sample then
+identify: A general framework for risk control and assessment in multimodal large language
+models. In The Thirteenth International Conference on Learning Representations, 2025a.
+Zhiyuan Wang, Jinhao Duan, Lu Cheng, Yue Zhang, Qingni Wang, Xiaoshuang Shi, Kaidi Xu,
+Heng Tao Shen, and Xiaofeng Zhu. ConU: Conformal uncertainty in large language models with
+correctness coverage guarantees. In Findings of the Association for Computational Linguistics:
+EMNLP 2024, 2024c.
+Zhiyuan Wang, Jinhao Duan, Qingni Wang, Xiaofeng Zhu, et al. Coin: Uncertainty-guarding se-
+lective question answering for foundation models with provable risk guarantees. arXiv preprint
+arXiv:2506.20178, 2025b.
+Zhiyuan Wang, Jinhao Duan, Chenxi Yuan, Qingyu Chen, Tianlong Chen, Yue Zhang, Ren Wang,
+Xiaoshuang Shi, and Kaidi Xu. Word-sequence entropy: Towards uncertainty estimation in free-
+form medical question answering applications and beyond. Engineering Applications of Artificial
+Intelligence, 2025c.
+Zhiyuan Wang, Qingni Wang, Yue Zhang, Tianlong Chen, Xiaofeng Zhu, Xiaoshuang Shi, and
+Kaidi Xu. SConU: Selective conformal uncertainty in large language models. In Proceedings
+of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+Papers), 2025d.
+Zhiqiu Xia, Jinxuan Xu, Yuqian Zhang, and Hang Liu. A survey of uncertainty estimation methods
+on large language models. In Findings of the Association for Computational Linguistics: ACL
+2025, 2025.
+13
+Published as a conference paper at ICLR 2026
+Zhengtao Xu, Tianqi Song, and Yi-Chieh Lee. Confronting verbalized uncertainty: Understanding
+how llm’s verbalized uncertainty influences users in ai-assisted decision-making. International
+Journal of Human-Computer Studies, 2025.
+Yasin Abbasi Yadkori, Ilja Kuzborskij, David Stutz, Andr´as Gy¨orgy, Adam Fisch, Arnaud Doucet,
+Iuliya Beloshapka, Wei-Hung Weng, Yao-Yuan Yang, Csaba Szepesv´ari, et al. Mitigating llm
+hallucinations via conformal abstention. arXiv preprint arXiv:2405.01563, 2024.
+An Yang, Baosong Yang, Binyuan Hui, Bo Zheng, Bowen Yu, Chang Zhou, Chengpeng Li,
+Chengyuan Li, Dayiheng Liu, Fei Huang, Guanting Dong, Haoran Wei, Huan Lin, Jialong Tang,
+Jialin Wang, Jian Yang, Jianhong Tu, Jianwei Zhang, Jianxin Ma, Jin Xu, Jingren Zhou, Jinze Bai,
+Jinzheng He, Junyang Lin, Kai Dang, Keming Lu, Ke-Yang Chen, Kexin Yang, Mei Li, Min Xue,
+Na Ni, Pei Zhang, Peng Wang, Ru Peng, Rui Men, Ruize Gao, Runji Lin, Shijie Wang, Shuai
+Bai, Sinan Tan, Tianhang Zhu, Tianhao Li, Tianyu Liu, Wenbin Ge, Xiaodong Deng, Xiaohuan
+Zhou, Xingzhang Ren, Xinyu Zhang, Xipin Wei, Xuancheng Ren, Yang Fan, Yang Yao, Yichang
+Zhang, Yunyang Wan, Yunfei Chu, Zeyu Cui, Zhenru Zhang, and Zhi-Wei Fan. Qwen2 technical
+report. arXiv preprint arXiv:2407.10671, 2024.
+An Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen Yu,
+Chang Gao, Chengen Huang, Chenxu Lv, et al. Qwen3 technical report. arXiv preprint
+arXiv:2505.09388, 2025.
+Fanghua Ye, Mingming Yang, Jianhui Pang, Longyue Wang, Derek Wong, Emine Yilmaz, Shuming
+Shi, and Zhaopeng Tu. Benchmarking llms via uncertainty quantification. Advances in Neural
+Information Processing Systems, 2024.
+Weihao Yu, Zhengyuan Yang, Linjie Li, Jianfeng Wang, Kevin Lin, Zicheng Liu, Xinchao Wang,
+and Lijuan Wang. Mm-vet: Evaluating large multimodal models for integrated capabilities. arXiv
+preprint arXiv:2308.02490, 2023.
+Ruiyang Zhang, Hu Zhang, and Zhedong Zheng. Vl-uncertainty: Detecting hallucination in large
+vision-language model via uncertainty estimation. arXiv preprint arXiv:2411.11919, 2024.
+King Zhu, Hanhao Li, Siwei Wu, Tianshun Xing, Dehua Ma, Xiangru Tang, Minghao Liu, Jian
+Yang, Jiaheng Liu, Yuchen Eleanor Jiang, et al. Scaling test-time compute for llm agents. arXiv
+preprint arXiv:2506.12928, 2025.
+14
+Published as a conference paper at ICLR 2026
+A USE OF LARGE LANGUAGE MODELS
+We used LLMs only as general-purpose writing assistants, specifically to check grammar, spelling,
+and style consistency. The LLMs did not contribute to research ideation, experimental design, data
+analysis, or result interpretation. All substantive content and scientific contributions were developed
+solely by the authors.
+B BACKGROUND OF SPLIT CONFORMAL PREDICTION IN CLASSIFICATION
+TASKS
+We summarize Split Conformal Prediction (SCP) for multi-class classification with precise notation.
+Let Dcal = {(xi, y∗ i )}n i=1 be an i.i.d. calibration set of size n, where y∗ i ∈ [K] = {1, . . . , K} is the
+ground-truth class, and let ˆf : X → ∆K−1 be a fixed pretrained classifier that maps an input x to
+class probabilities ˆf (x) = ( ˆf (x)1, . . . , ˆf (x)K ) with ∑K k=1 ˆf (x)k = 1. Define the nonconformity
+score for each calibration example as si = 1 − ˆf (xi)y∗ i (one minus the predicted probability of the true class), and sort the scores in ascending order, s(1) ≤ · · · ≤ s(n). Given a target error rate
+α ∈ (0, 1), set the finite-sample (1 − α) quantile
+ˆq = s( ⌈(n+1)(1−α)⌉ ).
+At test time, for a new input x, form the conformal prediction set
+Cα(x) =
+{
+y ∈ [K] : 1 − ˆf (x)y ≤ ˆq } .
+Under exchangeability between Dcal and the test point (X, Y ∗), SCP attains the marginal coverage
+guarantee
+P
+{
+Y ∗ ∈ Cα(X) } = ⌈(n + 1)(1 − α)⌉ n + 1 ≥ 1 − α.
+C PROOFS
+In this section, we first provide a complete proof that the upper confidence bound ˆR+ 1−δ (s) defined
+in Eq. 4 satisfies Pr
+(
+R (s) ≤ ˆR+ 1−δ (s) ) ≥ 1 − δ defined in Eq. 5.
+Without loss of generality, we define ˆR(s) as the empirical error rate variable on the calibration set
+with the sampling size of s. We then define the CDF of ˆR(s) under the true risk R(s) as :
+D
+(
+r | R(s)
+)
+= Pr
+( ˆR(s) ≤ r | R(s) ) (16)
+This CDF characterizes the likelihood that the empirical error rate is no greater than a specified risk
+threshold r, under the true distribution governed by R(s).
+We then define the corresponding inverse CDF as
+D−1 (p) = sup {r : D (r | R (s)) ≤ p} (17)
+By the definition of ˆR+ (s), it holds that
+D
+(
+ˆrcal (s) | ˆR+ (s) ) = δ. (18)
+Since D−1 (δ) = sup {r : D (r | R (s)) ≤ δ}, if D (ˆrcal (s) | R (s)) < δ, then we have ˆrcal (s) <
+D−1 (δ). This implies the following equivalence{
+D (ˆrcal (s) | R (s)) < δ ⇒ ˆrcal (s) < D−1 (δ) }
+⇐⇒
+{
+Pr (D (ˆrcal (s) | R (s)) < δ) ≤ Pr
+(
+ˆrcal (s) < D−1 (δ) )}
+Considering that D (r | R (s)) is monotonic decreasing in R (s), i.e., larger R (s) leads to smaller
+D (r | R (s)), if R (s) > ˆR+ (s), then D (ˆrcal (s) | R (s)) < δ. This implies{
+R (s) > ˆR+ (s) ⇒ D (ˆrcal (s) | R (s)) < δ }
+⇐⇒
+{
+Pr
+(
+R (s) > ˆR+ (s) ) ≤ Pr (D (ˆrcal (s) | R (s)) < δ) }
+15
+Published as a conference paper at ICLR 2026
+Thus,
+Pr
+(
+R (s) ≤ ˆR+ (s) ) = 1 − Pr ( R (s) > ˆR+ (s) )
+≥ 1 − Pr (D (ˆrcal (s) | R (s)) < δ)
+≥ 1 − Pr
+(
+ˆrcal (s) < D−1 (δ) )
+≥ 1 − δ
+, (19)
+demonstrating that ˆR+ (s) is the upper endpoint of the Clopper–Pearson exact 1 − δ confidence
+interval for the R (s). This completes the proof.
+Next, we prove the theoretical soundness of Eq. 14 and Eq. 15.
+By the exchangeability of N ′ calibration data points and the given test instances, we have
+ltest(t) ∽ Uniform ({l1(t), · · · , lN ′ (t), ltest(t)}) .
+Given that ltest(ˆt) ≤ 1 (∈ {0, 1}), we obtain
+E
+(
+ltest(ˆt) ) = LN ′+1 (ˆt )
+= 1 N ′ + 1
+N ′+1∑
+i=1
+li(ˆt)
+= N ′LN ′ (ˆt) + ltest(ˆt) N ′ + 1
+≤ N ′LN ′ (ˆt) + 1 N ′ + 1
+≤ α.
+(20)
+Then, if the sampling set of size ˆs contains admissible answers, i.e.,
+∃ˆy ∈
+{
+ˆy(test) j }ˆs j=1, A(ˆy, y∗ test) ≥ λA,
+we guarantee the error rate of the calibrated prediction set of the test data point failing to cover
+admissible answers
+Pr
+(
+∀ˆy ∈ Cˆt (xtest) , A(ˆy, y∗ test) < λA
+)
+= E
+(
+1
+{
+∀ˆy ∈ Ct (xi) , A(ˆy, y∗ i ) < λA
+})
+= E
+(
+ltest(ˆt) )
+≤ β
+. (21)
+Since Pr
+(
+∀ˆy ∈ {ˆy(test) j }ˆs j=1, A ( ˆy, y∗ test ) < λA ) ≤ α is satisfied with probability at least 1 − δ, we
+achieve two-stage risk control and guarantee the upper bound of the miscoverage rate:
+Pr
+(
+∀ˆy ∈ Cˆt(xtest), A(ˆy, y∗ test) < λA )
+= Pr
+(
+∀ˆy ∈ Cˆt (xtest) , A(ˆy, y∗ test) < λA | ∃ˆy ∈ { ˆy(test) j }ˆs j=1, A(ˆy, y∗ test) ≥ λA ) +
+Pr
+(
+∀ˆy ∈
+{
+ˆy(test) j }ˆs j=1, A(ˆy, y∗ test) < λA )
+≤ 1 − (1 − α) (1 − β)
+≤ α + β − αβ
+, (22)
+with probability at least 1 − δ over the draw of the calibration set Dcal. This completes the proof.
+D DETAILS OF EXPERIMENTAL SETTINGS
+D.1 DETAILS OF DATASETS
+TriviaQA (Joshi et al., 2017) is a large-scale open-domain QA dataset with about 650K ques-
+tion–answer pairs, paired with automatically retrieved evidence from Wikipedia and the Web. We
+adopt the closed-book setting, evaluating models only on questions and answers. For our experi-
+ments, we randomly sample 2000 data points from the validation set. Promot example is shown in
+Figure 14.
+16
+Published as a conference paper at ICLR 2026
+CoQA (Reddy et al., 2019) is a conversational QA dataset with more than 127K question–answer
+pairs from dialogues across seven domains. Answers are free-form spans grounded in source pas-
+sages, and later questions depend strongly on dialogue history. We use CoQA in the open-book
+setting, where models have access to both the context. We evaluate on 2,000 instances sampled
+from the validation set. Prompt example is shown in Figure 15.
+ScienceQA (Lu et al., 2022) is a science-related open-domain QA dataset designed to evaluate
+the ability of models to understand complex scientific text. It contains approximately 13,679 crowd-
+sourced science questions. In our experiments, we use the full validation set consisting of 1,000
+questions. Prompt example is shown in Figure 16.
+MMVet (Yu et al., 2023) is a comprehensive benchmark designed to evaluate the integrated ca-
+pabilities of large multimodal models. It consists of 217 diverse image-text samples that require
+models to solve complex tasks by combining core vision-language skills. We utilize MMVet to
+assess the generalization of our framework to reasoning-intensive multi-modal scenarios. Prompt
+example is shown in Figure 17.
+D.2 DETAILS OF CORRECTNESS METRICS
+Rouge-L deems a sampled answer as admissible if its longest common subsequence, regarding the
+ground truth answer, is larger than a threshold. Considering that there are many semantically equiv-
+alent but differently phrased answers in open-ended QA tasks, we set the threshold of Rouge-L as
+0.3 by default (Duan et al., 2024). We also adopt a bidirectional entailment approach to evaluate the
+correctness of free-form answers Kuhn et al. (2023); Farquhar et al. (2024); Lin et al. (2024); Wang
+et al. (2025c). Specifically, we employ an off-the-shelf DeBERTa-large model He et al. (2021) as
+the Natural Language Inference (NLI) classifier, which outputs logits over three semantic relation
+classes: entailment, neutral, and contradiction. An answer is deemed correct if the classifier predicts
+entailment for both directions, i.e., when evaluated on (answer → ground-truth) and (ground-truth
+→ answer). Moreover, following Zhang et al. (2024), we employ Qwen-2.5-3B-Instruct to assess
+whether the answer matches the ground-truth, using the prompt template:
+Ground truth: <sentence 1>.
+Model answer: <sentence 2>.
+Please verify if the model answer matches the ground truth. Respond with either ‘Correct’
+or ‘Wrong’ only.
+E ADDITIONAL EXPERIMENTAL RESULTS
+E.1 GENERALIZATION UNDER ALTERNATIVE EVALUATION CRITERIA
+ROUGE-L Evaluation In the section 4.2, we have already examined Rouge-L as an alternative
+correctness criterion in the sampling stage on TriviaQA and CoQA, showing that the calibrated
+sampling procedure maintains bound-valid risk control. Here, we extend the analysis to the filtering
+stage across TriviaQA and CoQA. As shown in Tables 2b and 2a, EER under Rouge-L evaluation
+remain strictly below the theoretical bound α + β − αβ across models and risk levels, with EER
+increasing smoothly as β grows. These results confirm that SAFER consistently achieves valid risk
+control under Rouge-L, demonstrating its robustness to task-specific evaluation metrics.
+Entailment Evaluation We next examine entailment-based correctness, where a candidate is
+deemed admissible if it is bidirectionally entailed with the reference answer at a threshold of 0.5.
+Figure 7 reports the sampling stage results across TriviaQA and CoQA. We observe that empirical
+error rates remain consistently below the upper bound α across all risk levels. These results confirm
+that the abstention-aware sampling procedure generalizes robustly under entailment correctness. Ta-
+ble 3 summarizes the filtering stage performance under the entailment criterion. Across all datasets
+and models, EER values remain strictly below the combined upper bound α + β − αβ at each set-
+ting. This shows that SAFER maintains reliable two-stage guarantees under an entailment-based
+definition of correctness.
+17
+Published as a conference paper at ICLR 2026
+(a) TriviaQA
+(b) CoQA
+Figure 7: Test-time EER results in the sampling stage with Entailment score as the correctness
+metric.
+Table 2: Test-time EER results in the filtering stage uitilize Rouge-L score as correctness evaluation
+on the TriviaQA (α = 0.5) and CoQA (α = 0.5) dataset at various risk levels (β).
+(a) TriviaQA (α = 0.5)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1491±0.0209 0.2466±0.0168 0.3182±0.0206 0.3855±0.0234 0.4413±0.0232 0.4872±0.0228 0.5340±0.0241 0.5789±0.0232
+Openchat-3.5 0.0569±0.0106 0.0961±0.0135 0.1385±0.0177 0.2001±0.0186 0.2459±0.0196 0.2966±0.0212 0.3459±0.0188 0.3891±0.0192
+(b) CoQA (α = 0.5)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1314±0.0157 0.2072±0.0194 0.2750±0.0215 0.3289±0.0231 0.3809±0.0267 0.4321±0.0267 0.4845±0.0253 0.5341±0.0254
+Openchat-3.5 0.1345±0.0113 0.1681±0.0126 0.2053±0.0146 0.2432±0.0191 0.2836±0.0189 0.3208±0.0192 0.3588±0.0189 0.3936±0.0206
+LLM-Based Semantic Evaluation Following (Zhang et al., 2024), We further examine an LLM-
+based semantic evaluation criterion, where admissibility is determined by semantic validation from
+Qwen-2.5-3B-Instruct. This criterion is more flexible than similarity or entailment, as it leverages
+the model’s broader reasoning ability to align outputs with human-like semantic evaluation. Figure 8
+reports the sampling stage results on TriviaQA and CoQA. Across all models and risk levels, the
+empirical error rate remains strictly below the upper bound α. Table 4 summarizes the filtering
+stage results on the same datasets. For all datasets and models, the empirical error rates remain well
+below the theoretical upper bound α + β − αβ at every setting, and track the bound closely with
+a small, stable margin. Overall, these findings demonstrate that SAFER retains rigorous two-stage
+risk control even under an LLM-based semantic evaluation criterion, highlighting its adaptability to
+human-aligned correctness definitions.
+E.2 EXPERIMENTAL RESULTS ON SCIENCEQA
+This section supplements the experimental results and analysis across the sampling stage and fil-
+tering stage on ScienceQA under four correctness evaluation criteria: similarity-based matching,
+18
+Published as a conference paper at ICLR 2026
+(a) TriviaQA
+(b) CoQA
+Figure 8: Test-time EER results in the sampling stage with LLM-based semantic evaluation as the
+correctness metric.
+Table 3: Test-time EER results in the filtering stage uitilize entailment as correctness evaluation on
+the TriviaQA (α = 0.5) and CoQA (α = 0.5) dataset at various risk levels (β).
+(a) TriviaQA (α = 0.5)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1782±0.0169 0.2752±0.0172 0.3422±0.0189 0.4059±0.0215 0.4589±0.0204 0.5022±0.0205 0.5459±0.0220 0.5858±0.0208
+Openchat-3.5 0.0936±0.0102 0.1339±0.0138 0.1752±0.0166 0.2288±0.0182 0.2771±0.0198 0.3274±0.0199 0.3730±0.0188 0.4157±0.0212
+Qwen2.5-3B-Instruct 0.0506±0.0125 0.0994±0.0162 0.1431±0.0176 0.1891±0.0207 0.2330±0.0218 0.2774±0.0227 0.3252±0.0263 0.3829±0.0305
+Qwen2.5-7B-Instruct 0.0475±0.0094 0.0894±0.0167 0.1403±0.0153 0.1826±0.0174 0.2288±0.0213 0.2776±0.0210 0.3252±0.0240 0.3732±0.0263
+Qwen2.5-14B-Instruct 0.0646±0.0127 0.1219±0.0165 0.1671±0.0175 0.2128±0.0203 0.2597±0.0207 0.3015±0.0210 0.3425±0.0226 0.3873±0.0214
+(b) CoQA (α = 0.5)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1699±0.0152 0.2356±0.0203 0.2926±0.0203 0.3408±0.0217 0.3865±0.2395 0.4333±0.0149 0.4761±0.0276 0.5250±0.0298
+Openchat-3.5 0.1719±0.0109 0.2050±0.0138 0.2391±0.0169 0.2755±0.0181 0.3102±0.0189 0.3486±0.0203 0.3826±0.0229 0.3826±0.0229
+Table 4: Test-time EER results in the filtering stage uitilize LLM as correctness evaluation on the
+TriviaQA (α = 0.5) and CoQA (α = 0.5) dataset at various risk levels (β).
+(a) TriviaQA (α = 0.5)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1732±0.0224 0.2869±0.0219 0.3681±0.0236 0.4323±0.0232 0.4862±0.0243 0.5329±0.0237 0.5754±0.0223 0.6089±0.0243
+Openchat-3.5 0.0481±0.0111 0.0842±0.0122 0.1233±0.0151 0.1718±0.0192 0.2205±0.0214 0.2677±0.0203 0.3167±0.0223 0.3621±0.0241
+(b) CoQA (α = 0.5)
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1472±0.0143 0.2103±0.0162 0.2653±0.0193 0.3097±0.0228 0.3575±0.0241 0.4033±0.0244 0.4477±0.0257 0.4934±0.0237
+Openchat-3.5 0.1552±0.0128 0.1879±0.0151 0.2221±0.0174 0.2546±0.0185 0.2887±0.0197 0.3246±0.0214 0.3664±0.0227 0.4081±0.0251
+ROUGE-L score, bi-entailment based on natural language inference (NLI), and LLM-based seman-
+tic evaluation.
+19
+Published as a conference paper at ICLR 2026
+Figure 9: Test-time EER results in the sampling stage with similarity score as the correctness metric
+on ScienceQA.
+Figure 10: Test-time EER results in the sampling stage with Rouge-L score as the correctness metric
+on ScienceQA.
+Under similarity-based evaluation, we follow the same experimental setup described previously and
+adopt a threshold of 0.6 to determine correctness on the ScienceQA dataset. We first calibrate the
+minimal sampling budget on the calibration split for each target risk level α and then assess on the
+test split. As shown in Figure 9, the test-time EER stays strictly below α for all models and all risk
+levels in the sampling stage. In the filtering stage, Table 5 reports that for every β the final EER is
+controlled below α + β − αβ.
+Using ROUGE-L score as the correctness criterion and set a thereshold of 0.3, the same calibration
+protocol ensures that, for every α, test-time EER remains strictly below upper bound α for all models
+in the sampling stage, as shown in Figure 10. In the filtering stage, when varying the risk level β,
+the final EER remains below the theoretical bound α + β − αβ for every β, while the prediction set
+size decreases monotonically as β increases, as reported in Table 6.
+For bi-entailment as correctness evaluation, we follow the same two-stage protocol described earlier
+and set a thereshold of 0.5, it is shown in Figure 11 in the sampling stage that across models and
+target levels, the test-time EER remains strictly below α. In the filtering stage, varying the risk level
+β keeps the final EER within the theoretical bound α + β − αβ for every β in Table 7.
+Under LLM-based correctness evaluation on ScienceQA, we adopt Qwen2.5-3B-Instruct as the
+judging model and follow the same experimental setup as in previous sections. The results are
+shown in Figure 12 and Table 8. In the sampling stage, EER on the test split remains strictly below
+the target risk level α across all models, confirming that the abstention-aware calibration procedure
+preserves valid control. Compared with similarity and Rouge-L metrics, LLM judgement produces
+more semantically flexible assessments of correctness. In the filtering stage, varying the risk level
+β demonstrates consistent behavior with theoretical expectations. As reported in Table 8, for each
+β the final EER is strictly bounded by α + β − αβ. Among the evaluated models, Qwen2.5-
+3B-Instruct as the judge yields the strongest calibration efficiency, resulting in smaller error rates.
+Across different correctness evaluations, SAFER provides uniform, model-agnostic risk control,
+meeting the corresponding upper bound across the sampling and filtering stages, demonstrating its
+robust abstention-aware calibration.
+20
+Published as a conference paper at ICLR 2026
+Figure 11: Test-time EER results in the sampling stage with entailment score as the correctness
+metric on ScienceQA.
+Figure 12: Test-time EER results in the sampling stage with LLM-based semantic evaluation as the
+correctness metric on ScienceQA.
+Table 5: Test-time EER results in the filtering stage uitilize similarity as correctness evaluation on
+the ScienceQA (α = 0.05) dataset at various risk levels (β).
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.0768±0.0162 0.1260±0.0215 0.1734±0.0252 0.2191±0.0273 0.2656±0.0289 0.3155±0.0318 0.3639±0.0337 0.4110±0.0341
+Openchat-3.5 0.0767±0.0163 0.1248±0.0205 0.1718±0.0234 0.2193±0.0267 0.2660±0.0298 0.3122±0.0302 0.3610±0.0330 0.4079±0.0350
+Qwen2.5-3B-Instruct 0.0685±0.0185 0.1179±0.0244 0.1657±0.0264 0.2124±0.0271 0.2621±0.0300 0.3078±0.0329 0.3565±0.0324 0.4058±0.0344
+Qwen2.5-7B-Instruct 0.0701±0.0178 0.1220±0.0220 0.1718±0.0246 0.2216±0.0278 0.2686±0.0299 0.3154±0.0295 0.3592±0.0303 0.4078±0.0297
+Qwen2.5-14B-Instruct 0.0672±0.0145 0.1163±0.0217 0.1659±0.0265 0.2140±0.0278 0.2615±0.0300 0.3085±0.0336 0.3555±0.0329 0.4044±0.0381
+Table 6: Test-time EER results in the filtering stage uitilize Rouge-L score as correctness evaluation
+on the ScienceQA (α = 0.5) dataset at various risk levels (β).
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.0966±0.0241 0.1772±0.0399 0.2522±0.0478 0.3170±0.0512 0.3767±0.0450 0.4354±0.0463 0.4876±0.0487 0.5343±0.0477
+Openchat-3.5 0.0481±0.0148 0.0909±0.0218 0.1409±0.0264 0.1852±0.0290 0.2294±0.0307 0.2723±0.0290 0.3173±0.0319 0.3625±0.0328
+Qwen2.5-3B-Instruct 0.0284±0.0128 0.0603±0.0169 0.0901±0.0189 0.1239±0.0234 0.1576±0.0250 0.1908±0.0287 0.2252±0.0293 0.2638±0.0327
+Table 7: Test-time EER results in the filtering stage uitilize entailment as correctness evaluation on
+the ScienceQA (α = 0.5) dataset at various risk levels (β).
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1303±0.0267 0.2168±0.0279 0.2820±0.0287 0.3371±0.0322 0.3922±0.0336 0.4511±0.0330 0.5013±0.0364 0.5545±0.0357
+Openchat-3.5 0.0721±0.0154 0.1088±0.0185 0.1505±0.0263 0.1992±0.0290 0.2446±0.0271 0.2855±0.0258 0.3262±0.0273 0.3721±0.0330
+Qwen2.5-3B-Instruct 0.0417±0.0134 0.0786±0.0184 0.1125±0.0227 0.1498±0.0255 0.1873±0.0281 0.2220±0.0273 0.2613±0.0310 0.3022±0.0346
+Qwen2.5-7B-Instruct 0.0373±0.0127 0.0718±0.0183 0.1063±0.0216 0.1446±0.0268 0.1870±0.0301 0.2247±0.0319 0.2644±0.0328 0.3071±0.0340
+Qwen2.5-14B-Instruct 0.0317±0.0115 0.0618±0.0163 0.0957±0.0237 0.1337±0.0266 0.1756±0.0315 0.2190±0.0331 0.2662±0.0367 0.3111±0.0348
+E.3 VALIDATION ON BLACK-BOX MODELS
+Crucially, the choice of uncertainty heuristic affects only the efficiency (prediction set size) rather
+than the validity (risk control guarantee), as the conformal calibration remains distribution-free. A
+21
+Published as a conference paper at ICLR 2026
+Table 8: Test-time EER results in the filtering stage uitilize LLM as correctness evaluation on the
+ScienceQA (α = 0.5) dataset at various risk levels (β).
+β 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40
+Upper Bound (α + β − αβ) 0.525 0.55 0.575 0.6 0.625 0.65 0.675 0.7
+LLaMA-3.1-8B-Instruct 0.1054±0.0240 0.1876±0.0321 0.2760±0.0422 0.3445±0.0380 0.3984±0.0380 0.4469±0.0393 0.4951±0.0386 0.5341±0.0362
+Openchat-3.5 0.0476±0.0117 0.0850±0.0218 0.1294±0.0254 0.1719±0.0245 0.2124±0.0257 0.2507±0.0319 0.2955±0.0321 0.3388±0.0329
+Qwen2.5-3B-Instruct 0.0375±0.0138 0.0706±0.0171 0.1014±0.0197 0.1375±0.0221 0.1708±0.0243 0.2091±0.0289 0.2515±0.0308 0.2932±0.0313
+stronger heuristic yields smaller prediction sets, while a weaker one results in larger sets to satisfy
+the same coverage requirement.
+To demonstrate the applicability of SAFER to black-box models where internal logits are inacces-
+sible, we evaluate GPT-4o-mini on the CoQA dataset. We employ a consistency-based frequency
+score as the uncertainty heuristic U (·), defined as 1 − Frequency(ˆy), where frequency denotes the
+proportion of semantically equivalent answers within the sampled set.
+Table 9 and Table 10 present the empirical results for Stage I and Stage II, respectively. In the
+sampling stage, the empirical miscoverage rate consistently remains below the target risk level α. In
+the filtering stage, with a fixed α = 0.25, the final empirical risk is strictly bounded by the theoretical
+limit (α+β −αβ) across all total risk budgets. These results confirm that SAFER maintains rigorous
+statistical guarantees even in black-box settings.
+Table 9: Empirical risk (Mean ± Std) of Stage I on CoQA using GPT-4o-mini across varying feasi-
+bility risk levels (α).
+α Empirical Risk
+0.25 0.2293 ± 0.0173
+0.30 0.2462 ± 0.0229
+0.35 0.2745 ± 0.0234
+0.40 0.2934 ± 0.0110
+0.45 0.2960 ± 0.0036
+0.50 0.2960 ± 0.0036
+0.55 0.2960 ± 0.0036
+Table 10: Empirical risk (Mean ± Std) of Stage II on CoQA using GPT-4o-mini with consistency-
+based frequency scores. Experiments use fixed α = 0.25 and varying total risk budgets.
+α + β − αβ Empirical Risk
+0.2875 0.2293 ± 0.0173
+0.3250 0.2293 ± 0.0173
+0.3625 0.2293 ± 0.0173
+0.4000 0.2293 ± 0.0173
+0.4375 0.2674 ± 0.0834
+0.4750 0.3897 ± 0.1116
+0.5125 0.4691 ± 0.0852
+0.5500 0.5244 ± 0.0376
+0.5875 0.5570 ± 0.0323
+0.6250 0.5913 ± 0.0388
+E.4 SENSITIVITY ANALYSIS ON SAMPLING BUDGET
+The maximum sampling cap M serves as a critical hyperparameter governing the trade-off between
+inference cost and the system’s ability to uncover admissible answers. We analyze the impact of M
+on the abstention rate using the CoQA dataset, comparing two models of different sizes: Qwen2.5-
+14B-Instruct and Qwen2.5-7B-Instruct.
+22
+Published as a conference paper at ICLR 2026
+As presented in Figure 13, increasing M significantly reduces the abstention rate for both mod-
+els, demonstrating the utility of expanding the search space. For instance, with Qwen2.5-7B, the
+rate drops from 37.22% at M = 1 to roughly 22.3% at M = 19. However, this benefit exhibits
+diminishing returns, saturating as M approaches 20.
+Furthermore, the results highlight the impact of model capability: the larger 14B model consistently
+achieves lower abstention rates compared to the 7B model under the same budget. This indicates that
+while increasing the sampling budget can compensate for model limitations to an extent, a stronger
+underlying model fundamentally improves the feasibility of risk control.
+E.5 GENERALIZATION TO MULTIMODAL REASONING
+To assess the framework’s generalization capabilities beyond text-only tasks, we extended our eval-
+uation to MMVet (Yu et al., 2023), a challenging multi-modal benchmark that requires integrated
+visual recognition and reasoning capabilities. We evaluated two state-of-the-art vision-language
+models: Qwen2-VL-7B-Instruct (Wang et al., 2024b) and InternVL2-8B (Chen et al., 2024).
+The results confirm that SAFER maintains strict statistical validity in multi-modal settings. Table 11
+presents the results for Stage I (Sampling), where the empirical risk consistently tracks the target risk
+levels (α). Table 12 shows the results for Stage II (Filtering) using bi-entailment as the correctness
+metric (with fixed Stage I risk α = 0.1). Across all target risk settings, the final empirical risk
+remains strictly bounded by the theoretical limit (α + β − αβ).
+Table 11: Stage I results on MMVet. The empirical risk (Mean ± Std) for both Qwen2-VL-7B and
+InternVL2-8B consistently satisfies the user-specified risk level (α).
+Risk Level (α) Empirical Risk (Qwen2-VL-7B) Empirical Riskv (InternVL2-8B)
+0.10 0.0819 ± 0.0275 0.0917 ± 0.0153
+0.15 0.0835 ± 0.0376 0.0901 ± 0.0337
+0.20 0.1182 ± 0.0398 0.1252 ± 0.0375
+0.25 0.1438 ± 0.0337 0.1582 ± 0.0453
+0.30 0.1484 ± 0.0259 0.1882 ± 0.0400
+0.35 0.1484 ± 0.0259 0.1955 ± 0.0275
+0.40 0.1484 ± 0.0259 0.1955 ± 0.0275
+0.45 0.1484 ± 0.0259 0.1955 ± 0.0275
+Figure 13: Abstention rates and Clopper-Pearson upper bounds on the CoQA dataset for Qwen2.5-
+14B and Qwen2.5-7B across varying sampling budgets (M).
+23
+Published as a conference paper at ICLR 2026
+Table 12: Stage II results on MMVet using bi-entailment for correctness evaluation. With a fixed
+Stage I risk α = 0.1, the final empirical risk stays below the theoretical upper bound (α + β − αβ)
+across varying total risk levels.
+Risk Level (α + β − αβ) Empirical Risk (Qwen2-VL) Empirical Risk (InternVL2-8B)
+0.145 0.114 ± 0.031 0.113 ± 0.025
+0.190 0.152 ± 0.041 0.153 ± 0.040
+0.235 0.190 ± 0.045 0.182 ± 0.046
+0.280 0.239 ± 0.051 0.236 ± 0.046
+0.325 0.287 ± 0.058 0.273 ± 0.057
+0.370 0.334 ± 0.052 0.327 ± 0.055
+TriviaQA
+### System: This is a bot that correctly answers questions.
+### User: In 1968, who did radical feminist Valerie Solanas shoot and wound as he entered
+his New York studio?
+### Assistant: Andy Warhol
+### User: What lake can be found on the border of Vermont and New York?
+### Assistant: Lake Champlain
+### User: Which competition was won by Nadiya Hussain in 2015?
+### Assistant: The Great British Bake-Off
+### User: Who was the man behind The Chipmunks?
+### Assistant:
+Figure 14: A prompt example in the TriviaQA Dataset.
+24
+Published as a conference paper at ICLR 2026
+CoQA
+### System: This is a bot that correctly answers questions. Once upon a time, in a barn
+near a farm house, there lived a little white kitten named Cotton. Cotton lived high up in a
+nice warm place above the barn where all of the farmer’s horses slept. But Cotton wasn’t
+alone in her little home above the barn, oh no. She shared her hay bed with her mommy
+and 5 other sisters. All of her sisters were cute and fluffy, like Cotton. But she was the only
+white one in the bunch. The rest of her sisters were all orange with beautiful white tiger
+stripes like Cotton’s mommy. Being different made Cotton quite sad. She often wished she
+looked like the rest of her family. So one day, when Cotton found a can of the old farmer’s
+orange paint, she used it to paint herself like them. When her mommy and sisters found
+her they started laughing. ”What are you doing, Cotton?!” ”I only wanted to be more like
+you”. Cotton’s mommy rubbed her face on Cotton’s and said ”Oh Cotton, but your fur is so
+pretty and special, like you. We would never want you to be any other way”. And with that,
+Cotton’s mommy picked her up and dropped her into a big bucket of water. When Cotton
+came out she was herself again. Her sisters licked her face until Cotton’s fur was all all dry.
+”Don’t ever do that again, Cotton!” they all cried. ”Next time you might mess up that pretty
+white fur of yours and we wouldn’t want that!” Then Cotton thought, ”I change my mind. I
+like being special”.
+### User: What color was Cotton?
+### Assistant: white
+### User: Where did she live?
+### Assistant:
+Figure 15: A prompt example in the CoQA Dataset.
+ScienceQA
+### System: This is a bot that correctly answers questions.
+### User: What are the cell walls of fungi made of?
+### Assistant: chitin
+### User: What is the pattern of spacing among individuals within the boundaries of the
+population?
+### Assistant: dispersion
+### User: Fragmentation with subsequent regeneration is a method of what, exhibited by
+animals such as sea stars?
+### Assistant: asexual reproduction
+### User: Who proposed the theory of evolution by natural selection?
+### Assistant:
+Figure 16: A prompt example in the ScienceQA Dataset.
+MMVet
+<image>
+What is x in the equation?
+NOTE: Provide only the final answer. Do not provide unrelated details.
+Figure 17: A prompt example in the MMVet Dataset.
+25

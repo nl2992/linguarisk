@@ -1,0 +1,1867 @@
+Semiparametric conformal prediction
+Ji Won Park Kyunghyun Cho
+Prescient Design, Genentech Prescient Design, Genentech
+Center for Data Science, New York University
+Abstract
+Many risk-sensitive applications require well-
+calibrated prediction sets over multiple,
+potentially correlated target variables, for
+which the prediction algorithm may report
+correlated errors. In this work, we aim to
+construct the conformal prediction set ac-
+counting for the joint correlation structure
+of the vector-valued non-conformity scores.
+Drawing from the rich literature on multivari-
+ate quantiles and semiparametric statistics,
+we propose an algorithm to estimate the 1−α
+quantile of the scores, where α is the user-
+specified miscoverage rate. In particular, we
+flexibly estimate the joint cumulative distri-
+bution function (CDF) of the scores using
+nonparametric vine copulas and improve the
+asymptotic efficiency of the quantile estimate
+using its influence function. The vine decom-
+position allows our method to scale well to
+a large number of targets. As well as guar-
+anteeing asymptotically exact coverage, our
+method yields desired coverage and competi-
+tive efficiency on a range of real-world regres-
+sion problems, including those with missing-
+at-random labels in the calibration set.
+1 INTRODUCTION
+Many problems in industrial and pharmaceutical ap-
+plications can be framed as multi-target regression,
+where the goal is to predict a vector target taking
+values in Rd from some input features. In early-
+stage drug discovery, for example, it is necessary to
+jointly characterize the ADME (absorption, distribu-
+tion, metabolism, and excretion) properties of a candi-
+Proceedings of the 27th International Conference on Artifi-
+cial Intelligence and Statistics (AISTATS) 2024, Valencia,
+Spain. PMLR: Volume TBD. Copyright 2024 by the au-
+thor(s).
+0 2 4
+Residual
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Density
+(a)
+5 10
+Label
+2.5
+5.0
+7.5
+10.0
+12.5
+Prediction
+(b)
+initial pred
+conf. interval
+0 100 200
+Residual (target 1)
+0
+2
+4
+6Residual (target 2) (c)
+0 200
+Target 1
+0
+5
+10
+15Target 2
+(d)
+label
+label
+conf. region
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+ECDF
+Figure 1: Top: Single-target split CP. Green dashed line
+in (a) marks the 1−α quantile of calibration scores, setting
+the confidence interval around test predictions in (b). Bot-
+tom: Independent split CP for two targets, with √1 − α
+quantiles marked by green dashed lines in (c). Large pre-
+diction sets for two test instances shown in (d).
+date molecule. The complex biophysical processes gov-
+erning these properties manifest as correlations in their
+measurements, often pronounced in the tails (Jain
+et al., 2017; Niepel et al., 2019; Du et al., 2023).
+We often require prediction sets capturing uncertain-
+ties, rather than point estimates (Eklund et al., 2015;
+Cortes-Ciriano and Bender, 2020). The medicinal
+chemists may use the uncertainties on a given molecule
+to decide whether to test it in the wet lab. One way
+to express uncertainties is as confidence at a speci-
+fied coverage level. Conformal prediction (CP) stands
+out as a powerful framework that can wrap around
+any underlying prediction algorithm to produce valid
+confidence sets for any data distribution (Gammer-
+man et al., 1998; Saunders et al., 1999; Vovk et al.,
+2005). A confidence set at the 1 − α level for a ran-
+dom variable Y , denoted Γ1−α, is valid if it contains
+the true value of Y at least 1 − α of the time, that is,
+P[Y ∈ Γ1−α] ≥ 1 − α.
+Central to the CP algorithm is the concept of ranks
+Semiparametric conformal prediction
+and quantiles (Kuchibhotla, 2020). The confidence set
+at level 1 − α is constructed by extracting the 1 − α
+quantile of the non-conformity score quantifying how
+much a prediction deviates from the labels. In the
+context of split CP (Papadopoulos et al., 2002; Lei
+et al., 2015) for single-target regression, for instance,
+one may define the score as the absolute error and rank
+the scores evaluated on the calibration set to obtain
+the 1 − α quantile, as illustrated in Figure 1(a, b).
+CP can be applied independently for each target,
+not accounting for the correlation in the scores (Pa-
+padopoulos et al., 2002). Ranking then proceeds like
+the single-target case at a marginal level 1−αj > 1−α
+for each target j that would satisfy the desired global
+coverage level of 1 − α. By treating the scores as inde-
+pendent, however, we miss out on potential gains in ef-
+ficiency, or the tightness of the prediction (Neeven and
+Smirnov, 2018). Figure 1(c, d) illustrates independent
+CP for two-target regression. Setting 1 − αj = √1 − α
+marginally results in large confidence sets. In general,
+the calibration set may not be large enough to accom-
+modate extreme 1 − αj levels, forced to be closer to 1
+as d increases.
+We instead model the targets jointly by viewing the
+target-wise scores as random vectors S that take val-
+ues in Rd. The key question then is how to define the
+1 − α quantile of observed S. While ranks and quan-
+tiles in R form the basis of nonparametric statistics
+(Lehmann et al., 1975), a canonical ordering does not
+exist in Rd for d > 1. Several notions of multivariate
+quantiles have been proposed, including ones based on
+statistical depth (Liu, 1990; Zuo, 2003) and geometry
+(Chaudhuri, 1996; Hallin et al., 2010). We build on
+the work of Messoudi et al. (2021) that proposed us-
+ing the copula, a statistical tool for modeling the de-
+pendence structure of multivariate random variables
+Nelsen (2006). Copulas can be used to estimate the
+joint cumulative distribution function (CDF) of the
+scores, F (s) = P[S1 ≤ s1, . . . , Sd ≤ sd], where s ∈ Rd.
+The quantile is its generalized inverse, or the p-level
+curve F −1(p) = {s ∈ Rd : F (s) = p}. Figure 2 de-
+picts the level curves of the copula (colored contours)
+fit on correlated scores (gray dots). For 1 − α = 0.9,
+the 0.9-level line contains quantiles with smaller norms
+compared to the independent target approach (green
+dot), indicating that joint modeling can yield more ef-
+ficient prediction sets.
+The main novelty of our approach lies in viewing the
+task of determining F −1(1 − α) as a semiparametric
+inference problem. Our goal is to flexibly estimate
+F using a nonparametric model while ensuring that
+inference remains robust and precise for a particular
+estimand of interest, namely the quantile F −1(1 − α).
+0.2
+0.4
+0.6
+0.8
+ECDF (target 1)
+(a)
+0.25 0.50 0.75
+(c)
+0.5 0.6
+0.7
+0.8
+0.9
+10 20
+Residual (target 1)
+0.5
+1.0
+1.5
+2.0
+2.5
+Residual (target 2)
+(b)
+0.5
+0.6
+0.7 0.8
+0.9
+0.00 0.25 0.50 0.75 1.00
+ECDF (target 2)
+(d)
+√1 − α quantile
+Figure 2: Scores with an upper tail correlation and long-
+tailed marginals. The joint 0.9-quantile of the scores can
+yield more efficient prediction sets than the independent√
+0.9 quantiles of the scores (green dot). (a, d): Marginal
+empirical CDF of the scores, from which the
+√
+0.9 quantiles
+are extracted. (b): Scores overlaid with level curves of the
+joint CDF, with the black curve representing the 0.9 level.
+(c): Version of (b) viewed in the copula space.
+As an update to prior work, we estimate F using vine
+copulas (Bedford and Cooke, 2002), specifically the
+nonparametric variant (Nagler et al., 2017) for addi-
+tional expressibility. Vine copulas can scale well to
+many targets, as they factorize high-dimensional den-
+sities into a product of bivariate densities. Applica-
+tions of copulas for CP have previously been limited to
+the empirical copula or a small set of parametric fami-
+lies, which can be biased when observations are sparse
+or the model misspecified (Messoudi et al., 2021; Sun
+and Yu, 2024). We also demonstrate that a particular
+copula model allows working with missing-at-random
+(MAR) target labels in the calibration set.
+Having inferred F , rather than simply using the plug-
+in estimate of the quantile, we tailor our analysis to
+this specific functional by computing the one-step es-
+timator (Le Cam, 1956) based on its influence func-
+tion (Hampel, 1974), best understood as a generalized
+gradient of the functional with respect to small per-
+turbations of F . This debiased estimator specifically
+targets the quantile estimand of interest and carries
+better theoretical properties like √n-consistency and
+asymptotic normality (Hines et al., 2022).
+Contributions: (1) We propose the use of nonpara-
+metric vine copulas for flexibly estimating the joint
+distribution of the non-conformity scores in multivari-
+ate conformal calibration (Section 5.1). (2) We pro-
+pose the semiparametric one-step estimator for debi-
+Ji Won Park, Kyunghyun Cho
+asing the 1−α score quantile used to construct the
+prediction sets (Section 5.2). (3) We prove that our
+method produces prediction sets with asymptotically
+exact coverage and present a variant with finite-sample
+distribution-free validity. (4) We empirically demon-
+strate the validity and efficiency of our method on var-
+ious real-world regression problems (Section 6.2).
+2 RELATED WORK
+A large body of work aims at extending conformal-
+ized quantile regression (Romano et al., 2019) to mul-
+tiple targets (Kong and Mizera, 2012; Paindaveine and
+ˇSiman, 2011; Feldman et al., 2023). There are parallel
+efforts to make full CP more computationally efficient
+for some classes of multi-target predictors (Johnstone
+and Ndiaye, 2022; Nouretdinov et al., 2001). Our focus
+is to improve the calibration step without additional
+assumptions on the underlying algorithm.
+When there are multiple response variables, a common
+approach is to design a single scalar score, such as the
+L2 distance between the vector-valued prediction and
+the label (Kuleshov et al., 2018; Johnstone and Cox,
+2021; Messoudi et al., 2022; Feldman et al., 2023). This
+implies choosing a target aggregation scheme, however,
+and the resulting score is sensitive to the relative scales
+in the predictions and labels across targets. Moreover,
+the labels for all d targets need to be observed for score
+evaluation, which may be impractical for large d.
+Another approach is to conformalize the predictions
+for each individual target (Neeven and Smirnov, 2018).
+Non-conformity scores are evaluated target-wise and
+the score at the 1 − αj quantile extracted for each tar-
+get j such that ∏ j (1−αj ) = 1−α. If all targets are to
+be treated equally, we set 1−αj = (1−α)1/d > 1−α for
+all j. Note that as d increases, (1 − α)1/d approaches
+1, leading to inefficient prediction sets. Such extreme
+levels also require the calibration dataset to be suffi-
+ciently large.
+If the scores are highly correlated, we can exploit the
+dependence structure to improve efficiency. Messoudi
+et al. (2021) pioneered the use of copulas for jointly
+modeling the distribution of vector scores. Sun and Yu
+(2024) applied this idea to multi-step time series fore-
+casting. The empirical copulas used in previous work
+can be unstable with sparse observations, especially in
+the upper tails near the quantile level of interest. Mes-
+soudi et al. (2021) also uses simple parametric copulas
+like Gumbel and Gaussian, which offer a smoother fit
+but can suffer from model misspecification. Copulas
+are reviewed in Section 4.
+3 Problem setup
+Consider a multivariate regression task given a dataset
+{(X (i), Y (i))}i∈I of input features X (i) ∈ X and
+vector-valued labels Y (i) ∈ Rd. The dataset can
+be viewed as |I| exchangeable samples drawn from
+the joint distribution PXY = PX × PY |X . Given
+a new test point X ∗ and a prespecified miscoverage
+level α ∈ [0, 1), we would like to determine the set
+Γ1−α(X ∗) ⊂ Rd that has valid coverage.
+Definition 1 (Marginal validity). A set Γ1−α is
+marginally valid 1 at level 1 − α if it contains the re-
+sponse Y ∗ with probability at least 1 − α:
+P[Y ∗ ∈ Γ1−α(X ∗)] ≥ 1 − α. (1)
+Suppose an algorithm ˆf : X → Rd predicts the multi-
+ple responses from the input. Our goal is to equip this
+model, henceforward referred to as the “underlying”
+algorithm, with valid confidence sets. We assume ˆf
+to be a point predictor throughout the main text, and
+Section 17 includes results for a conditional density es-
+timator ˆf : X → Rd × Rd + that outputs the mean and
+variance of the Gaussian predictive distribution.
+4 BACKGROUND
+Conformal prediction (CP) constructs prediction
+sets without any assumptions on the data distribution
+PXY (Vovk et al., 2005). The set is guaranteed to
+be marginally valid for finite samples as long as the
+data are exchangeable. CP was originally formulated
+in the transductive setting (Gammerman et al., 1998;
+Saunders et al., 1999; Vovk et al., 2005). Here we
+focus on split (inductive) CP (Papadopoulos et al.,
+2002; Lei et al., 2018), where the labeled dataset
+{(X (i), Y (i))}i∈I with index set I is split into the
+proper training data Itrain, used to fit the underly-
+ing algorithm ˆf , and the calibration data Ical, used to
+conformalize it.2
+Calibration involves the non-conformity score, denoted
+V (X, Y, ˆf ), that measures the extent to which a query
+point (X, Y ) deviates from the patterns learned by ˆf
+from the training set. Higher values indicate more
+disagreement.
+Let us first consider the d = 1 regression case and de-
+fine the score as the absolute error, V (X (i), Y (i), ˆf ) =
+| ˆf (X (i)) − Y (i)| =: S(i) ∈ R+. Given a miscoverage
+1This is a weaker condition than conditional validity,
+P[Y ∗ ∈ Γ1−α(X ∗)|X ∗] ≥ 1 − α.
+2We present our framework in terms of split CP for
+clarity, but it applies to full (transductive) (Vovk et al.,
+2005) and CV (Vovk, 2015), jackknife (Barber et al., 2021)
+variants as well.
+Semiparametric conformal prediction
+rate α ∈ [0, 1] and a test input X ∗ ∈ X , the conformal
+set gathers outcomes yielding the smallest scores:
+Γ1−α(X ∗) = { Y ∈ R : V (X ∗, Y, ˆf ) ≤ Q1−α } , (2)
+where Q1−α is the ⌈(1 − α)(n + 1)⌉-th smallest of the
+scores evaluated on the calibration set, {S(i)}, which
+is of size n = |Ical|. Equivalently,
+ˆF (Q1−α) = ⌈(1 − α)(n + 1)⌉ n + 1 , (3)
+where ˆF (s) = 1 n ∑ i∈Ical 1[S(i) ≤ s] is the empirical CDF. Applying Equation 2 yields the confidence inter-
+val [ ˆf (X ∗) − Q1−α, ˆf (X ∗) + Q1−α]. We refer readers
+to (Shafer and Vovk, 2008; Angelopoulos and Bates,
+2021) for more details.
+For d > 1, we may adopt the target-wise absolute error
+as the score:
+V (X (i), Y (i), ˆf )j = | ˆf (X (i) j ) − Y (i) j | =: S(i) j , (4)
+where the superscript i ∈ Ical indexes the instances as
+before and subscript j ∈ [d] indexes the target dimen-
+sions. The resulting multivariate score can be written:
+S(i) = [S(i) 1 , . . . , S(i) j ] ∈ Rd +. (5)
+We then redefine the ≤ operator in Equation 2 in terms
+of the vector partial ordering ≼:
+Γ1−α(X ∗) = { Y ∈ Rd : V (X ∗, Y, ˆf ) ≼ Q1−α } , (6)
+where v ≼ w for v, w ∈ Rd if v1 ≤ w1 . . . , vd ≤ wd. To
+address the remaining question of modeling the CDF ˆF
+of the score vectors in Equation 3, we turn to copulas.
+Copulas are statistical tools well suited for model-
+ing the dependence structure of multivariate random
+variables.
+Definition 2 (Copula). Given a random vector S =
+[S1, . . . , Sd], denote the marginal CDF for each com-
+ponent variable Sj , j ∈ [d], as Fj (sj ) = P[Sj ≤ sj ].
+The copula C : [0, 1]d → [0, 1] of S is the joint CDF of
+U = [F1(S1), . . . , Fd(Sd)]:
+C(u1, . . . , ud) = P[F (S) ≼ u]. (7)
+Note that each Fj (Sj ) is the probability integral trans-
+form (PIT) of Sj and follows a uniform distribution on
+the interval [0, 1]. Thus the copula function joins (cou-
+ples) random variables, capturing their dependence
+structure, after all the complexities in their marginal
+distributions have been removed. The following theo-
+rem establishes its existence and uniqueness.
+Theorem 1 (Sklar’s theorem (Sklar, 1959)). If ran-
+dom vector S has a a joint CDF F and marginal
+CDFs F1, . . . , Fd, there exists a copula C : [0, 1]d →
+[0, 1] such that F (s1, . . . , sd) = C(F1(s1), . . . , Fd(sd)).
+The copula is unique if F1, . . . , Fd are continuous.
+The associated copula density is f (u1, . . . , ud) =
+c(F1(s1), . . . , Fd(sd))f1(s1) · · · fd(sd), where f1, . . . , fd
+are the marginal densities of S.
+Estimation of F therefore decomposes into estimating
+(1) the marginal distributions F1, . . . , Fd and (2) the
+copula function C. Kernel density estimation (KDE)
+and the empirical CDF enable nonparametric model-
+ing of (1). For (2), we can choose a parametric copula
+family such as the Gaussian, Gumbel, and Clayton
+based on the observed correlation structure and esti-
+mate the parameters with maximum likelihood or mo-
+ment matching. The parametric approach, however, is
+prone to model misspecification.
+The vine copula, or the pair copula construction, can
+accommodate dependencies of arbitrary complexity
+when a single standard copula model is inadequate.
+It is a hierarchical model composed of bivariate cop-
+ula blocks organized in a sequence of nested trees, also
+called regular (R-) vines or simply vines Joe (1994).
+The main idea is to factorize a d-dimensional copula
+density into a product of d(d − 1)/2 bivariate condi-
+tional copula densities. Fitting a vine then boils down
+to choosing the bivariate copula models and the vine
+structure. The bivariate copulas can be estimated in a
+nonparametric manner (Chen and Huang, 2007; Gee-
+nens et al., 2017; Nagler et al., 2017). See Section 9 for
+more details on nonparametric vine copula estimation.
+While nonparametric vine copulas enable flexible es-
+timation of F , in the context of CP, we are only in-
+terested in its quantile functional, F −1(1 − α). Semi-
+parametric methods help tailor our inference for this
+particular objective.
+Semiparametric inference refers to the inference
+of nonparametric estimands, or functionals of the true
+data distribution P . Also called targeted or debi-
+ased learning, this approach has emerged as a major
+paradigm in recent years (Van der Laan et al., 2011). If
+the target functional of interest is “smooth” (in ways
+we will make concrete below), it is sometimes possi-
+ble to endow estimators with parametric properties
+like √n-consistency and asymptotic normality, even if
+our estimate of P converges at a slower rate (Murphy
+and Van der Vaart, 2000; Van der Laan et al., 2011;
+Kennedy, 2022; Hines et al., 2022).
+Suppose P belongs to a set of probability measures P
+on a Polish sample space (Z, A). The target estimand
+is Ψ(P ), where Ψ : P → R is a measurable functional.
+Ji Won Park, Kyunghyun Cho
+We begin with the following key concept.
+Definition 3 (Efficient influence function). Consider
+the following mixture model,
+Pt = (1 − t)P + t ˜P , (8)
+called the parametric submodel, constructed by mixing
+P and an arbitrary ˜P ∈ P with parameter t ∈ [0, 1].
+The pathwise derivative of Ψ at P toward ˜P is:
+lim
+t→0
+Ψ(Pt) − Ψ(P )
+t = dΨ(Pt) dt ⏐⏐⏐⏐ t=0 . (9)
+By the Riesz representation theorem, if this derivative
+exists, we can find a unique representer ψP : Z → R
+with finite variance under P such that
+dΨ(Pt)
+dt
+⏐⏐⏐⏐
+t=0
+= E ˜P −P [ψP (Z)] = E ˜P [ψP (Z)]. (10)
+The second equality follows from restricting ourselves
+to mean-zero functions for ψP , as the middle expres-
+sion is insensitive to constant shifts in ψP . When
+Equation 10 exists and is finite for any “regular” para-
+metric submodel (for which the score ˜P (Z)/P (Z) − 1
+has finite variance), ψP is called the efficient influence
+function (EIF) and Ψ is said to be pathwise differen-
+tiable (Van Der Vaart, 1991). The EIF serves as a
+first-order distributional derivative that characterizes
+how sensitive Ψ(P ) is to changes in P (Robins et al.,
+2017; Kennedy, 2022).
+Suppose we observe n data points Z (i) i.i.d. ∼ P with
+i ∈ [n]. We may use the observations to obtain ˆP ,
+an estimate of P . This induces the plug-in estimator
+Ψ( ˆP ). Now let Pn denote the empirical distribution of
+the observations with associated density 1 n ∑n i=1 δZ(i) .
+The following procedure corrects Ψ( ˆP ) with an addi-
+tive term based on the EIF.
+Definition 4. The one-step estimator (Le Cam, 1956;
+Pfanzagl and Pfanzagl, 1982; Newey et al., 1998) is
+Ψ19step( ˆP ) = Ψ( ˆP ) + EPn [ψ ˆP (Z (i))]. (11)
+To see why this improves on the plug-in estimator,
+consider the distributional Taylor expansion,
+Ψ(P ) = Ψ( ˆP ) + dΨ(Pt) dt ⏐⏐⏐⏐ t=1 (0 − 1) + r2(P, ˆP ),
+where r2 is the remainder term (Yiu et al., 2023). Ap-
+plying the Riesz representation theorem as in Equa-
+tion 10 gives
+dΨ(Pt)
+dt
+⏐⏐⏐⏐
+t=1
+= −EP [ψ ˆP (Z)],
+0.0 0.2 0.4 0.6 0.8 1.0
+t
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+Bias
+Ψ(Pt)
+Tangent at t = 1
+Ψ1−step( ˆP )
+Figure 3: One-step corrections visualized as linear pro-
+jections. With the true target estimand being Ψ(P ), the
+green solid curve is the bias Ψ(Pt) − Ψ(P ), with Pt defined
+in Equation 8. The one-step estimator (purple solid line)
+can be viewed as approximating the slope of its tangent at
+t = 1 (green dotted line) using the empirical distribution.
+so we have
+Ψ(P ) = Ψ( ˆP ) + EP [ψ ˆP ] + r2(P, ˆP ).
+Denoting the estimation error of ˆP as ε, we might ex-
+pect r2 ∼ O(ε2). This suggests Ψ( ˆP ) + EP [ψ ˆP ] would
+be better than the plug-in estimator Ψ( ˆP ). But P is
+unknown, of course, so we take the expectation over
+Pn. Figure 3 helps interpret one-step correction as a
+linear projection Fisher and Kennedy (2021). See Sec-
+tion 11 for an introduction to one-step estimation.
+5 SEMIPARAMETRIC CP
+As described in Section 3, choosing an underlying pre-
+diction algorithm ˆf : X → R and a target-wise non-
+conformity score function V (Xj , Yj , ˆf ) induces score
+vectors in Rd evaluated on the calibration set, defined
+in Equation 4 and Equation 5. We robustly estimate
+their 1−α quantile by estimating the score distribution
+in a flexible non-parametric manner (Section 5.1) and
+applying the one-step correction to the plug-in quan-
+tile of the estimated distribution (Section 5.2). See
+Algorithm 1 for the full algorithm.
+5.1 Nonparametric density estimation
+Motivated by recent developments in nonparametric
+estimation of copulas (Chen and Huang, 2007), we pro-
+pose the use of nonparametric vine copulas described
+in Section 4 to model the distribution F of score vec-
+tors. First, we obtain the empirical marginal CDF:
+ˆFj (s) = 1 n + 1 ∑ i∈Ical ∪{∞} 1[S(i) j ≤ s], (12)
+where S(∞) j ≡ ∞ and again n = |Ical|. Recall we index
+instances using superscripts i ∈ [n] and index vector
+Semiparametric conformal prediction
+components using subscripts j ∈ [d]. The resulting
+vector of uniform marginals can then be written
+U (i) := [ ˆF1(S(i) 1 ), . . . , ˆFd(S(i) d )] ∈ [0, 1]d. (13)
+For the bivariate copulas serving as building blocks
+for the vine, we opt for the transformation local likeli-
+hood kernel estimator (TLL), which allows KDE to be
+applied on the [0, 1]2 constrained copula space (Gee-
+nens, 2014). The resulting nonparametric vine copula
+ˆC : [0, 1]d → [0, 1] yields the final estimated CDF
+ˆF (s) = ˆC
+(
+ˆF1(s1), . . . , ˆFd(sd)
+)
+. (14)
+Parameters of the copula density, including the ker-
+nel bandwidth and vine structure, are fit using the
+Akaike information criterion (AIC), a consistent model
+selection criterion for nonparametric models (Akaike,
+1974). The CDF can then be obtained by pairwise
+Monte-Carlo (MC) integration of the density. We use
+the pyvinecopulib library (Vatter and Nagler, 2024)
+for fitting and model selection.
+5.2 Semiparametric correction
+Having obtained ˆF , we first compute the plug-in quan-
+tile:
+Ψ( ˆF ) = {s ∈ Rd : ˆF (s) ≥ 1 − α}. (15)
+This represents the (1 − α)-level curve of ˆF illustrated
+in Figure 2. Note that the quantile is not unique;
+any quantile on the (1 − α)-level curve will do. The
+choice of which quantile to use for calibration depends
+on our preferences on the relative efficiency across the
+multiple targets. Suppose we would like a quantile
+with the smallest L1 norm. We can obtain this point
+on the level curve by running optimization to find the
+quantile in the copula space and mapping it back to
+the score space via the inverse PIT:
+U ∗ = arg min
+U ∈[0,1]d
+||U ||1 s.t. ˆC(U ) ≥ 1 − α (16)
+Ψ( ˆF ) = Q1−α(U ∗) = [ ˆF −1 1 (U ∗ 1 ), . . . , ˆF −1 d (U ∗ d )]. (17)
+We use the CMA-ES algorithm (Hansen et al., 2003)
+to optimize the copula in Equation 16.
+We apply the one-step correction to U ∗ rather than
+Ψ( ˆF ). The EIF for the generalized 1 − α quantile is
+ψ ˆC (˜u) = (1 − α) − 1[˜u ≼ U ∗] |∇ ˆC(U ∗)|2 ∇ ˆC(U ∗), (18)
+where 1[b] is the indicator function that evaluates to 1
+if b is true and 0 otherwise. The derivation is provided
+in Section 10. The one-step estimator of U ∗ is thus
+U19step = U ∗ + 1 n
+n∑
+i=1
+ψ ˆC (U (i)). (19)
+−4 −2 0 2 4
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Empirical CDF Pn
+True CDF P
+KDE CDF ˆP
+Ψ(Pn)
+Ψ(P )
+Ψ( ˆP )
+Ψ1−step( ˆP )
+Figure 4: Predicting the 0.9 quantile of a distribution
+based on 20 samples. Standard CP uses the empirical es-
+timate (dashed black). Compared to the plug-in estimate
+from KDE (dashed purple), the one-step corrected estimate
+(solid purple) is closer to the true quantile (dashed green).
+We can then use Equation 17 again to map U19step to
+the score space and obtain Ψ19step( ˆF ).
+Figure 4 illustrates one-step estimation in the single-
+target case where we seek to estimate the 1 − α = 0.9
+quantile (green dashed line) of the true score distri-
+bution (green curve) based on n=20 samples. Stan-
+dard CP takes the empirical CDF (black curve) and
+extracts the ⌈(n + 1)(1 − α)⌉/(n + 1) quantile (dashed
+black line). Our approach is to “augment” the scores
+by fitting a nonparametric model for the CDF (pur-
+ple curve). Here, the plug-in quantile (dashed purple
+line) lies very close to the empirical one and both over-
+estimate the quantile, whereas the corrected estimate
+(solid purple line) offers a better approximation.
+The final prediction set for our method is given in
+Equation 6. As with Messoudi et al. (2021), it takes
+hyperrectangular shapes. For V (X, Y, ˆf )j = |Yj −
+ˆf (Xj )|, for example, the target-wise intervals are
+Γ1−α(X ∗)j = {y ∈ R : |y − ˆf (X ∗)j | ≤ Q1−α,j }, (20)
+where Q1−α can be Ψ( ˆF ) or Ψ19step( ˆF ).
+5.3 Theoretical results
+We informally state the theoretical guarantees of our
+method below. The coverage of Algorithm 1 is asymp-
+totically exact by Theorem 2 and is approximately
+valid by Theorem 3. Complete proofs can be found
+in Section 13. We assume the following:
+• The true distribution F ∗ over the score vectors S
+is absolutely continuous.
+• The nonparametric copula estimator ˆF is uni-
+formly consistent (i.e. sups∈Rd
+⏐⏐⏐ ˆF (s) − F ∗(s) ⏐⏐⏐ p → 0
+as n → ∞.) under the standard smoothness and
+bandwidth conditions.
+Ji Won Park, Kyunghyun Cho
+Theorem 2 (Asymptotic consistency). Under the
+stated regularity conditions, prediction set Γ1−α from
+Algorithm 1 constructed using the one-step correction
+U ∗ satisfies
+P[Y ∗ ∈ Γ1−α(X ∗) → 1 − α as n → ∞,
+for a test point (X ∗, Y ∗). That is, its coverage is
+asymptotically exact.
+The statement follows from the uniform consistency of
+the copula estimator ˆF , which implies consistency of
+its quantile, and asymptotic normality of the one-step
+estimator.
+Theorem 3 (Approximate validity). Suppose that
+the total variation (TV) distance between the true
+distribution F ∗ and the estimated distribution ˆF is
+bounded by ϵ. That is,
+sup
+S
+|F ∗(S) − ˆF (S)| ≤ ϵ.
+Then the resulting prediction set Γ1−α from Algo-
+rithm 1 constructed either from the plug-in quantile
+U or the one-step corrected quantile U ∗ is marginally
+valid at the 1 − α − ϵ level:
+P[Y ∗ ∈ Γ1−α(X ∗)] ≥ 1 − α − ϵ.
+The proof proceeds as follows. By the data processing
+inequality, the TV distance between F ∗ and ˆF upper-
+bounds the TV distance between their corresponding
+quantiles. The same holds between the quantile of ˆF
+and the one-step corrected quantile, as the correction
+term does not add additional information.
+Finite-sample validity. In Section 12, we also in-
+troduce Algorithm 2, a variant of Algorithm 1 that
+further splits the calibration set into Ical,1 and Ical,2.
+The set Ical,1 is used to build the empirical CDF
+ˆFj , ∀j ∈ [d] and the set Ical,2 with n′ = |Ical,2| is
+used to fit the empirical copula ˆC, from which the
+⌈(1 − α)(n′ + 1)/(n′ + 1)⌉ quantile is extracted. The
+extra split provides finite-sample validity by Theorem
+5, because it makes the vector marginals U between
+Ical,2 and the test set exchangeable.
+6 EXPERIMENTS
+Setup. We investigate split conformal calibration
+schemes for regression with d real-valued targets. The
+underlying algorithm ˆf fit on Itrain is a multi-task
+Lasso point predictor (Tibshirani, 1996). For calibra-
+tion schemes that operate on vector scores, including
+ours, we choose the L1 non-conformity score in Equa-
+tion 4. Scores are evaluated on the same calibration
+set of size n = |Ical|. We fix 1 − α = 0.9 and randomly
+split the data into training, calibration, and test sets.
+Algorithm 1 Semiparametric conformal prediction
+1: Input: Labeled data I, test inputs Itest, target
+coverage level 1 − α
+2: Output: Prediction sets Γ1−α(X (i)) for i ∈ Itest
+3: Split I into Itrain and Ical
+4: Train the underlying algorithm ˆf on Itrain
+5: for i ∈ Ical do
+6: for j ∈ [d] do
+7: S(i) j ← V (X (i) j , Y (i) j , ˆf )
+8: end for
+9: end for
+10: for i ∈ Ical do
+11: for j ∈ [d] do
+12: ˆFj (s) ← Equation 12 ▷ Marginal ECDF
+13: U (i) j ← ˆFj (S(i) j ) ▷ Uniform marginals
+14: end for
+15: end for
+16: Fit the copula ˆC on {U (i)}i∈Ical
+17: U ∗ ← Equation 16
+18: Q1−α ← Q1−α(U ∗) from Equation 17
+19: if correction is True then
+20: U ∗ ← U19step from Equation 19
+21: Q1−α ← Q1−α(U ∗) from Equation 17
+22: end if
+23: for i ∈ Itest do
+24: Γ1−α(X (i)) ← Equation 6
+25: end for
+26: return Γ1−α(X (i)), ∀i ∈ Itest
+Baselines. We compare calibration schemes that
+vary in the score definition and ˆF estimation. Table 3
+provides a detailed comparison of all the schemes.
+• univariate calibration applied independently for
+each target at the (1 −α)1/d level (independent)
+• calibration applied to a scalar score defined as
+the L2 norm3 of the prediction error, V (X, Y, ˆf ) =
+||Y − ˆf (X)||2 (Feldman et al., 2023)
+• empirical copula fit on vector scores with the
+constraint U ∗ 1 = · · · = U ∗ d Messoudi et al. (2021)
+• TLL R-vine fit on vector scores (ours, plug-in)
+• one-step correction applied to the above (ours,
+corrected)
+Evaluation metrics. We evaluate coverage and ef-
+ficiency for each calibration scheme. Coverage is cal-
+culated as the empirical coverage on the test set Itest:
+Coverage = 1 |Itest| ∑ i∈Itest 1[Y (i) ∈ Γ1−α(X (i))]. (21)
+3This score definition yields prediction sets shaped as
+d-dimensional balls. The L1 norm would yield cross-
+polytopes (d-dimensional generalization of diamonds). The
+L∞ norm would yield hypercubes.
+Semiparametric conformal prediction
+The closer this value is to the target coverage rate 1−α,
+the better. Note that uninformatively large prediction
+sets will satisfy validity by overcovering (e.g., Γ1−α =
+Rd yields Coverage = 1 ≥ 1 − α). We prefer valid
+prediction sets that are efficient, or have small sizes,
+so we also report their (hyper)volumes:
+Efficiency = 1 |Itest| ∑ i∈Itest log Vol ( Γ1−α(X (i)) ) . (22)
+6.1 Synthetic example
+We generate data using the penicillin production simu-
+lator from (Liang and Lai, 2021). This function takes
+in seven input parameters controlling penicillin pro-
+duction and outputs three real-valued targets (d=3),
+namely penicillin yield, production time, and carbon
+dioxide emission. To simulate measurement errors,
+we add random Gaussian errors with scale equal to
+10% of the noiseless function output, so that Y =
+f0(X) + ε where f0 is the test function and ε ∼
+N (0, (f0(X)/10)2). More details are in Section 15.1.
+As reported in Table 1, our corrected method achieves
+coverage closest to the nominal level of 0.9 and is the
+most efficient among the valid schemes. The one-step
+correction improves on the plug-in in terms of both
+coverage and efficiency. Figure 5 shows that the cover-
+age improvement applies for all target levels. The level
+curves of the true, estimated, and empirical distribu-
+tions for two penicillin targets are shown in Figure 6.
+On the other hand, the independent scheme is forced
+to extract an empirical marginal quantile at the
+⌈(0.9)1/d(n + 1)⌉/(n + 1) ≈ 0.97 level from only
+n≈100 calibration instances, so become overconserva-
+tive (Messoudi et al., 2021). It cannot take advantage
+of the correlation in the residuals, particularly in the
+tails, that arise due to (tail) correlations in the target
+quantities, as visualized in Figure 8 and Figure 9.
+The scalar score suffers even more from inefficiency,
+because the L1 score aggregates residuals from targets
+with drastically different distributions. In this exam-
+ple, the residuals for CO2 emissions have a long upper
+tail relative to those for penicillin yield (see Figure 8).
+Thus the scores are dominated by CO2 residuals and
+the resulting quantile takes a large value.
+Section 14 includes a complete set of experiments in-
+cluding our Algorithm 2 as well as other types of scalar
+scores (L2 and L∞ norms) and a “split” scalar-score
+method that further splits the calibration set for nor-
+malizing the scores prior to scalarization.
+Table 1: Metrics on the penicillin data (d = 3, n = 96).
+We report mean ± standard error across ten seeds. Target
+coverage is 0.9. For efficiency, lower is better.
+Method Coverage Efficiency ↓
+Independent 0.96 ± 0.00 4.1 ± 0.1
+Scalar score 0.93 ± 0.01 4.5 ± 0.1
+Empirical copula 0.93 ± 0.01 3.7 ± 0.1
+Plug-in (ours) 0.91 ± 0.01 3.7 ± 0.2
+Corrected (ours) 0.90 ± 0.00 3.5 ± 0.1
+Plug-in, split (ours) 0.92 ± 0.02 3.6 ± 0.3
+Corrected, split (ours) 0.90 ± 0.03 3.5 ± 0.4
+0.90.80.70.60.50.40.30.20.1
+Nominal coverage, 1 - α
+0.9
+0.8
+0.7
+0.6
+0.5
+0.4
+0.3
+0.2
+0.1 Empirical coverage
+Exact coverage
+Plug-in (ours)
+Corrected (ours)
+Figure 5: One-step correction improves the coverage of
+the plug-in estimate at all target levels for the penicillin
+dataset. Error bars are stddev across ten random seeds.
+0.7 0.8 0.9 1.0
+Pseudo obs. of score (yield)
+0.65
+0.70
+0.75
+0.80
+0.85
+0.90
+0.95
+1.00
+Pseudo obs. of score (time)
+0.65
+0.70
+0.75 0.80
+0.85 0.90
+Figure 6: Estimated (dashed) and true (solid) level curves
+at various quantile levels in the copula space. At the 0.9
+level, the estimated curve (dashed black) falls between the
+true curve (solid black) and empirical (solid gray) curve
+computed from 96 points, some shown in gray dots.
+Ji Won Park, Kyunghyun Cho
+Table 2: Metrics on the real data. We report mean ± standard error across five seeds. Target coverage is 0.9. For
+efficiency, lower is better.
+Method Stock (d = 6, n = 63) Caco2+ (d = 6, n = 137) rf1 (d = 8, n = 225)
+Coverage Efficiency ↓ Coverage Efficiency ↓ Coverage Efficiency ↓
+Independent 0.90 ± 0.01 −2.4 ± 0.2 0.95 ± 0.01 12.2 ± 0.1 0.96 ± 0.01 29.2 ± 0.5
+Scalar score 0.90 ± 0.01 −1.8 ± 0.3 0.92 ± 0.01 28.3 ± 0.1 0.92 ± 0.00 27.7 ± 0.3
+Empirical copula 0.50 ± 0.05 −4.7 ± 0.5 0.42 ± 0.08 8.4 ± 0.4 0.42 ± 0.12 21.2 ± 2.6
+Plug-in (ours) 0.87 ± 0.02 −2.9 ± 0.2 0.90 ± 0.01 11.0 ± 0.1 0.91 ± 0.01 25.0 ± 0.2
+Corrected (ours) 0.90 ± 0.02 −2.8 ± 0.2 0.93 ± 0.01 11.5 ± 0.2 0.91 ± 0.01 25.1 ± 0.3
+Method rf2 (d = 8, n = 225) scm1d (d = 16, n = 448) scm20d (d = 16, n = 448)
+Coverage Efficiency ↓ Coverage Efficiency ↓ Coverage Efficiency ↓
+Independent 0.96 ± 0.01 29.2 ± 0.5 0.96 ± 0.01 114.1 ± 0.4 0.96 ± 0.01 114.1 ± 0.4
+Scalar score 0.92 ± 0.01 27.7 ± 0.3 0.89 ± 0.01 109.0 ± 0.3 0.89 ± 0.01 109.0 ± 0.3
+Empirical copula 0.42 ± 0.12 21.2 ± 2.6 0.75 ± 0.05 108.5 ± 0.8 0.75 ± 0.05 108.5 ± 0.8
+Plug-in (ours) 0.90 ± 0.01 25.0 ± 0.2 0.92 ± 0.01 111.4 ± 0.1 0.92 ± 0.01 111.4 ± 0.2
+Corrected (ours) 0.91 ± 0.01 25.1 ± 0.3 0.91 ± 0.01 110.7 ± 0.2 0.90 ± 0.01 110.6 ± 0.2
+6.2 Real datasets
+We report performance on a variety of real-world
+datasets with 6, 8, or 16 targets and a range of
+calibration-set sizes in Table 2. In all of these prob-
+lems, our corrected scheme is valid and has empirical
+coverage closest to 0.9. It is also the most efficient
+among the valid schemes. For Stock (Liu and Yeh,
+2017), Caco2+ (Wang et al., 2016; Park et al., 2024),
+and rf2 (Spyromitros-Xioufis et al., 2016), the correc-
+tion is instrumental in making the plug-in estimate
+valid (above 0.9 coverage). At the same time, it does
+not significantly hurt efficiency.
+With the other calibration schemes, we observe similar
+patterns as in the synthetic example. The independent
+method tends to overcover, and gives infinitely large
+prediction sets for the Stock dataset where we only
+have n=63 instances from which to extract the empir-
+ical ⌈(0.9)1/6 × 64⌉/64≈0.98 quantile. The scalar score
+overcovers even more and leads to very large predic-
+tion sets. The empirical copula exhibits high variance
+due to limited samples in the upper tails close to the
+target quantile. Its coverage falls substantially below
+the nominal level as well.
+7 LIMITATIONS
+Just like the algorithm of Messoudi et al. (2021), our
+algorithm only guarantees approximate finite-sample
+validity. Loss of coverage can occur if the estimated
+copula ˆC of the scores, constructed with n data points,
+deviates significantly from the “true” copula in the
+n → ∞ limit. The parametric copula families con-
+sidered in Messoudi et al. (2021) is prone to model
+misspecification bias; we aim at minimizing this using
+nonparametric vines.
+In our work, we used CMA-ES (Hansen et al., 2003), a
+gradient-free evolutionary algorithm, to optimize the
+copula. This step can be made more efficient, partic-
+ularly for large d, by using gradient-based algorithms.
+Unlike empirical copulas and some classes of paramet-
+ric copulas, which lend themselves to gradient descent
+algorithms (Sun and Yu, 2024), nonparametric vines
+are more complicated for gradient computation. We
+leave this to future work.
+8 CONCLUSION
+We improve on conformal calibration for the multi-
+target regression setting. When there are many tar-
+gets relative to the size of the calibration set, empir-
+ical quantile extraction suffers from curse of dimen-
+sionality and can exhibit high variance due to limited
+samples in the upper extreme of the non-conformity
+scores. Previous approaches to learn the joint score
+distribution and exploit its smoothness have been lim-
+ited to parametric copula families, which are prone to
+model misspecification. Our method instead specifies
+a nonparametric model for full flexibility, but controls
+the plug-in bias on the quantile estimand of interest
+by way of the one-step semiparametric correction. We
+have demonstrated that our method yields prediction
+sets with desired coverage and competitive efficiency
+on a range of high-dimensional regression problems.
+Because it makes no assumptions about the form of
+the underlying algorithm or score function, it can be
+plugged in easily at the calibration step.
+An interesting avenue for future work may be to spec-
+ify the structure of the vine based on domain knowl-
+edge about the target dependence structure. We may
+use C-vines for when one target variable dominates or
+D-vines for temporal variables considered in (Sun and
+Yu, 2024).
+Semiparametric conformal prediction
+Acknowledgements
+We thank Robert Tibshirani and Anastasios An-
+gelopoulos for the insightful feedback.
+References
+Akaike, H. (1974). A new look at the statistical model
+identification. IEEE transactions on automatic con-
+trol, 19(6):716–723.
+Angelopoulos, A. N. and Bates, S. (2021). A gentle in-
+troduction to conformal prediction and distribution-
+free uncertainty quantification. arXiv preprint
+arXiv:2107.07511.
+Barber, R. F., Cand`es, E. J., Ramdas, A., and Tib-
+shirani, R. J. (2021). Predictive inference with the
+jackknife+. Annals of Statistics, 49(1):486–507.
+Bedford, T. and Cooke, R. M. (2001). Probability den-
+sity decomposition for conditionally dependent ran-
+dom variables modeled by vines. Annals of Mathe-
+matics and Artificial intelligence, 32:245–268.
+Bedford, T. and Cooke, R. M. (2002). Vines–a new
+graphical model for dependent random variables.
+The Annals of Statistics, 30(4):1031–1068.
+Chaudhuri, P. (1996). On a geometric notion of quan-
+tiles for multivariate data. Journal of the American
+statistical association, 91(434):862–872.
+Chen, S. X. and Huang, T.-M. (2007). Nonparametric
+estimation of copula functions for dependence mod-
+elling. Canadian Journal of Statistics, 35(2):265–
+282.
+Chernozhukov, V., Chetverikov, D., Demirer, M., Du-
+flo, E., Hansen, C., Newey, W., and Robins, J.
+(2018). Double/debiased machine learning for treat-
+ment and structural parameters.
+Cortes-Ciriano, I. and Bender, A. (2020). Concepts
+and applications of conformal prediction in com-
+putational drug discovery. In Artificial Intelligence
+in Drug Discovery, pages 63–101. Royal Society of
+Chemistry.
+Czado, C. and Nagler, T. (2022). Vine copula based
+modeling. Annual Review of Statistics and Its Ap-
+plication, 9(1):453–477.
+Dissmann, J., Brechmann, E. C., Czado, C., and
+Kurowicka, D. (2013). Selecting and estimating reg-
+ular vine copulae and application to financial re-
+turns. Computational Statistics & Data Analysis,
+59:52–69.
+Du, B.-X., Xu, Y., Yiu, S.-M., Yu, H., and Shi, J.-
+Y. (2023). Admet property prediction via multi-
+task graph learning under adaptive auxiliary task
+selection. Iscience, 26(11).
+Eklund, M., Norinder, U., Boyer, S., and Carlsson, L.
+(2015). The application of conformal prediction to
+the drug discovery process. Annals of Mathematics
+and Artificial Intelligence, 74:117–132.
+Feldman, J. and Kowal, D. R. (2024). Nonparamet-
+ric copula models for multivariate, mixed, and miss-
+ing data. Journal of Machine Learning Research,
+25(164):1–50.
+Feldman, S., Bates, S., and Romano, Y. (2023). Cali-
+brated multiple-output quantile regression with rep-
+resentation learning. Journal of Machine Learning
+Research, 24(24):1–48.
+Fisher, A. and Kennedy, E. H. (2021). Visually com-
+municating and teaching intuition for influence func-
+tions. The American Statistician, 75(2):162–172.
+Gammerman, A., Vovk, V., and Vapnik, V. (1998).
+Learning by transduction, vol uai’98.
+Geenens, G. (2014). Probit transformation for kernel
+density estimation on the unit interval. Journal of
+the American Statistical Association, 109(505):346–
+358.
+Geenens, G., Charpentier, A., and Paindaveine, D.
+(2017). Probit transformation for nonparametric
+kernel estimation of the copula density. Bernoulli,
+23(3):1848–1873.
+Genest, C., Ghoudi, K., and Rivest, L.-P. (1995). A
+semiparametric estimation procedure of dependence
+parameters in multivariate families of distributions.
+Biometrika, 82(3):543–552.
+Hallin, M., Paindaveine, D., ˇSiman, M., Wei, Y., Ser-
+fling, R., Zuo, Y., Kong, L., and Mizera, I. (2010).
+Multivariate quantiles and multiple-output regres-
+sion quantiles: From l1 optimization to halfspace
+depth [with discussion and rejoinder]. The Annals
+of Statistics, pages 635–703.
+Hampel, F. R. (1974). The influence curve and its
+role in robust estimation. Journal of the american
+statistical association, 69(346):383–393.
+Hansen, N., M¨uller, S. D., and Koumoutsakos, P.
+(2003). Reducing the time complexity of the de-
+randomized evolution strategy with covariance ma-
+trix adaptation (cma-es). Evolutionary computation,
+11(1):1–18.
+Hines, O., Dukes, O., Diaz-Ordaz, K., and Vanstee-
+landt, S. (2022). Demystifying statistical learning
+based on efficient influence functions. The Ameri-
+can Statistician, 76(3):292–304.
+Jain, T., Sun, T., Durand, S., Hall, A., Houston, N. R.,
+Nett, J. H., Sharkey, B., Bobrowicz, B., Caffry, I.,
+Yu, Y., et al. (2017). Biophysical properties of the
+clinical-stage antibody landscape. Proceedings of the
+National Academy of Sciences, 114(5):944–949.
+Ji Won Park, Kyunghyun Cho
+Joe, H. (1994). Multivariate extreme-value distri-
+butions with applications to environmental data.
+Canadian Journal of Statistics, 22(1):47–64.
+Joe, H. (2005). Asymptotic efficiency of the two-stage
+estimation method for copula-based models. Journal
+of multivariate Analysis, 94(2):401–419.
+Johnstone, C. and Cox, B. (2021). Conformal uncer-
+tainty sets for robust optimization. In Conformal
+and Probabilistic Prediction and Applications, pages
+72–90. PMLR.
+Johnstone, C. and Ndiaye, E. (2022). Exact and ap-
+proximate conformal inference in multiple dimen-
+sions. arXiv preprint arXiv:2210.17405.
+Kennedy, E. H. (2022). Semiparametric doubly robust
+targeted double machine learning: a review. arXiv
+preprint arXiv:2203.06469.
+Koenker, R. and Bassett Jr, G. (1978). Regression
+quantiles. Econometrica: journal of the Economet-
+ric Society, pages 33–50.
+Kong, L. and Mizera, I. (2012). Quantile tomography:
+using quantiles with multivariate data. Statistica
+Sinica, pages 1589–1610.
+Kuchibhotla, A. K. (2020). Exchangeability, con-
+formal prediction, and rank tests. arXiv preprint
+arXiv:2005.06095.
+Kuleshov, A., Bernstein, A., and Burnaev, E. (2018).
+Conformal prediction in manifold learning. In Con-
+formal and Probabilistic Prediction and Applica-
+tions, pages 234–253. PMLR.
+Le Cam, L. (1956). On the asymptotic theory of esti-
+mation and testing hypotheses. In Proceedings of the
+Third Berkeley Symposium on Mathematical Statis-
+tics and Probability, Volume 1: Contributions to the
+Theory of Statistics, volume 3, pages 129–157. Uni-
+versity of California Press.
+Lehmann, E. L. et al. (1975). Statistical methods
+based on ranks. Nonparametrics. San Francisco,
+CA, Holden-Day, 2.
+Lei, J., G’Sell, M., Rinaldo, A., Tibshirani, R. J., and
+Wasserman, L. (2018). Distribution-free predictive
+inference for regression. Journal of the American
+Statistical Association, 113(523):1094–1111.
+Lei, J., Rinaldo, A., and Wasserman, L. (2015). A
+conformal prediction approach to explore functional
+data. Annals of Mathematics and Artificial Intelli-
+gence, 74:29–43.
+Lei, J. and Wasserman, L. (2014). Distribution-
+free prediction bands for non-parametric regression.
+Journal of the Royal Statistical Society Series B:
+Statistical Methodology, 76(1):71–96.
+Liang, Q. and Lai, L. (2021). Scalable bayesian op-
+timization accelerates process optimization of peni-
+cillin production. In NeurIPS 2021 AI for Science
+Workshop.
+Liu, R. Y. (1990). On a notion of data depth based on
+random simplices. The Annals of Statistics, pages
+405–414.
+Liu, Y.-C. and Yeh, I.-C. (2017). Using mixture de-
+sign and neural networks to build stock selection
+decision support systems. Neural Computing and
+Applications, 28:521–535.
+Messoudi, S., Destercke, S., and Rousseau, S. (2021).
+Copula-based conformal prediction for multi-target
+regression. Pattern Recognition, 120:108101.
+Messoudi, S., Destercke, S., and Rousseau, S. (2022).
+Ellipsoidal conformal inference for multi-target re-
+gression. In Conformal and Probabilistic Prediction
+with Applications, pages 294–306. PMLR.
+Murphy, S. A. and Van der Vaart, A. W. (2000). On
+profile likelihood. Journal of the American Statisti-
+cal Association, 95(450):449–465.
+Nagler, T., Schellhase, C., and Czado, C. (2017).
+Nonparametric estimation of simplified vine copula
+models: comparison of methods. Dependence Mod-
+eling, 5(1):99–120.
+Napoles, O. M., Cooke, R., and Kurowicka, D. (2010).
+About the number of vines and regular vines on n
+nodes.
+Neeven, J. and Smirnov, E. (2018). Conformal stacked
+weather forecasting. In Conformal and Probabilistic
+Prediction and Applications, pages 220–233. PMLR.
+Nelsen, R. B. (2006). An introduction to copulas.
+Springer.
+Newey, W. K., Hsieh, F., and Robins, J. (1998). Un-
+dersmoothing and bias corrected functional estima-
+tion. Working Paper.
+Niepel, M., Hafner, M., Mills, C. E., Subramanian,
+K., Williams, E. H., Chung, M., Gaudio, B., Bar-
+rette, A. M., Stern, A. D., Hu, B., et al. (2019). A
+multi-center study on the reproducibility of drug-
+response assays in mammalian cell lines. Cell sys-
+tems, 9(1):35–48.
+Nouretdinov, I., Melluish, T., and Vovk, V. (2001).
+Ridge regression confidence machine. In ICML,
+pages 385–392. Citeseer.
+Paindaveine, D. and ˇSiman, M. (2011). On directional
+multiple-output quantile regression. Journal of Mul-
+tivariate Analysis, 102(2):193–212.
+Papadopoulos, H., Proedrou, K., Vovk, V., and Gam-
+merman, A. (2002). Inductive confidence machines
+for regression. In Elomaa, T., Mannila, H., and
+Semiparametric conformal prediction
+Toivonen, H., editors, Machine Learning: ECML
+2002, pages 345–356. Springer Berlin Heidelberg.
+Park, J. W., Tagasovska, N., Maser, M., Ra, S., and
+Cho, K. (2024). Botied: Multi-objective bayesian
+optimization with tied multivariate ranks. ICML.
+Pfanzagl, J. and Pfanzagl, J. (1982). Existence of
+asymptotically efficient estimators for functionals.
+Contributions to a General Asymptotic Statistical
+Theory, pages 196–210.
+Robins, J. M., Li, L., Mukherjee, R., Tchetgen, E. T.,
+and van der Vaart, A. (2017). Minimax estima-
+tion of a functional on a structured high-dimensional
+model. The Annals of Statistics, 45(5):1951–1987.
+Romano, Y., Patterson, E., and Candes, E. (2019).
+Conformalized quantile regression. Advances in neu-
+ral information processing systems, 32.
+Rubin, D. B. (1976). Inference and missing data.
+Biometrika, 63(3):581–592.
+Saunders, C., Gammerman, A., and Vovk, V. (1999).
+Transduction with confidence and credibility. In
+Proceedings of the Sixteenth International Joint
+Conference on Artificial Intelligence, pages 722–726.
+Morgan Kaufmann Publishers Inc.
+Shafer, G. and Vovk, V. (2008). A tutorial on confor-
+mal prediction. Journal of Machine Learning Re-
+search, 9(3).
+Sklar, M. (1959). Fonctions de r´epartition `a n dimen-
+sions et leurs marges. In Annales de l’ISUP, vol-
+ume 8, pages 229–231.
+Spyromitros-Xioufis, E., Tsoumakas, G., Groves, W.,
+and Vlahavas, I. (2016). Multi-target regression via
+input space expansion: treating targets as inputs.
+Machine Learning, 104:55–98.
+Sun, S. H. and Yu, R. (2024). Copula conformal pre-
+diction for multi-step time series prediction. In The
+Twelfth International Conference on Learning Rep-
+resentations.
+Tibshirani, R. (1996). Regression shrinkage and selec-
+tion via the lasso. Journal of the Royal Statistical
+Society Series B: Statistical Methodology, 58(1):267–
+288.
+Van der Laan, M. J., Rose, S., et al. (2011). Targeted
+learning: causal inference for observational and ex-
+perimental data, volume 4. Springer.
+Van Der Vaart, A. (1991). On differentiable function-
+als. The Annals of Statistics, pages 178–204.
+Vatter, T. and Nagler, T. (2024). pyvinecopulib. Zen-
+odo, DOI: 10.5281/zenodo.10435751.
+Vovk, V. (2015). Cross-conformal predictors. Annals
+of Mathematics and Artificial Intelligence, 74(1-
+2):9–28.
+Vovk, V., Gammerman, A., and Shafer, G. (2005).
+Algorithmic learning in a random world, volume 29.
+Springer.
+Wang, N.-N., Dong, J., Deng, Y.-H., Zhu, M.-F., Wen,
+M., Yao, Z.-J., Lu, A.-P., Wang, J.-B., and Cao, D.-
+S. (2016). Adme properties evaluation in drug dis-
+covery: prediction of caco-2 cell permeability using
+a combination of nsga-ii and boosting. Journal of
+chemical information and modeling, 56(4):763–773.
+Yiu, A., Fong, E., Holmes, C., and Rousseau, J.
+(2023). Semiparametric posterior corrections. arXiv
+preprint arXiv:2306.06059.
+Zuo, Y. (2003). Projection-based depth functions
+and associated medians. The Annals of Statistics,
+31(5):1460–1490.
+Checklist
+1. For all models and algorithms presented, check if
+you include:
+(a) A clear description of the mathematical set-
+ting, assumptions, algorithm, and/or model.
+[Yes]
+(b) An analysis of the properties and complexity
+(time, space, sample size) of any algorithm.
+[Yes]
+(c) (Optional) Anonymized source code, with
+specification of all dependencies, including
+external libraries. [Yes]
+2. For any theoretical claim, check if you include:
+(a) Statements of the full set of assumptions of
+all theoretical results. [Yes]
+(b) Complete proofs of all theoretical results.
+[Yes]
+(c) Clear explanations of any assumptions. [Yes]
+3. For all figures and tables that present empirical
+results, check if you include:
+(a) The code, data, and instructions needed to
+reproduce the main experimental results (ei-
+ther in the supplemental material or as a
+URL). [Yes]
+(b) All the training details (e.g., data splits, hy-
+perparameters, how they were chosen). [Yes]
+(c) A clear definition of the specific measure or
+statistics and error bars (e.g., with respect to
+the random seed after running experiments
+multiple times). [Yes]
+(d) A description of the computing infrastructure
+used. (e.g., type of GPUs, internal cluster, or
+cloud provider). [Yes]
+4. If you are using existing assets (e.g., code, data,
+models) or curating/releasing new assets, check if
+you include:
+Ji Won Park, Kyunghyun Cho
+(a) Citations of the creator If your work uses ex-
+isting assets. [Yes]
+(b) The license information of the assets, if ap-
+plicable. [Not Applicable]
+(c) New assets either in the supplemental mate-
+rial or as a URL, if applicable. [Yes]
+(d) Information about consent from data
+providers/curators. [Not Applicable]
+(e) Discussion of sensible content if applicable,
+e.g., personally identifiable information or of-
+fensive content. [Not Applicable]
+5. If you used crowdsourcing or conducted research
+with human subjects, check if you include:
+(a) The full text of instructions given to partici-
+pants and screenshots. [Not Applicable]
+(b) Descriptions of potential participant risks,
+with links to Institutional Review Board
+(IRB) approvals if applicable. [Not Appli-
+cable]
+(c) The estimated hourly wage paid to partici-
+pants and the total amount spent on partic-
+ipant compensation. [Not Applicable]
+Semiparametric conformal prediction
+Semiparametric Conformal Prediction:
+Supplementary Materials
+9 NONPARAMETRIC VINE COPULAS
+This section describes the estimation and model selection procedure for nonparametric vine copulas. We start
+with a brief introduction to the concepts underlying copulas and vine copulas.
+9.1 Copulas
+Let S = [S1, . . . , Sd] be a d-dimensional continuous random vector with joint distribution function F , joint
+density function f , marginal distribution functions Fj , and marginal density functions fj for j ∈ [d]. Sklar’s
+theorem (Theorem 1) guarantees the existence of a copula C : [0, 1]d → [0, 1] such that
+F (s1, . . . , sd) = C(F1(s1), . . . , Fd(sd)). (23)
+For absolutely continuous distributions, C is unique. The marginals uj := Fj (sj ), j ∈ [d], are uniformly dis-
+tributed, being the result of the probability integral transform (PIT). This follows because
+P[Fj (Sj ) ≤ ui] = P[Sj ≤ F −1 j (uj )] = Fj ( F −1 j (uj ) ) = uj , ∀j ∈ [d].
+Thus C is a distribution function on the uniformly distributed marginals.
+By partial differentiation of Equation 23, we obtain the copula density c : [0, 1]d → [0, 1]:
+f (s1, . . . , sd) = ∂dF (s1, . . . , sd) ∂s1 · · · ∂sd = ∂dC(u1, . . . , ud) ∂u1 · · · ∂ud| {z }
+=:c(u1 ,...,ud )
+d∏
+i=1
+dFi(si)
+dsi
+= c(u1, . . . , ud)
+d∏
+i=1
+fi(si). (24)
+To model the joint distribution based on a dataset {(s(i) 1 , . . . , s(i) d )}n i=1, we can specify marginal models for each
+variable separately and join (couple) them with a copula model in a two-step process. In the first step, we apply
+the PIT to obtain the pseudo observations, which are approximately uniform:
+u(i) = ( F1(s(i) 1 ), . . . , Fd(s(i) d ) ) , ∀i ∈ [d].
+Using parametric marginal models for Fj , ∀j ∈ [d] amounts to an inference for margins (IFM) approach (Joe,
+2005). In this work, we use the empirical marginal distribution (Genest et al., 1995).
+In the second step, we specify the copula model and estimate its parameters by maximum likelihood estimation
+or moment matching. Parametric copula families such as the elliptical family (including the Gaussian and t-
+copulas) and Archimedean family (including the Gumbel, Clayton, and Frank copulas) can be restrictive in their
+assumptions about symmetry and tail dependence. Choosing a single parametric copula would imply that every
+pair of variables follows the same type of tail dependence, which may not be the case in practical applications.
+9.2 Vine copulas
+Vine copulas are flexible models composed of bivariate building blocks. We will illustrate the pair copula
+decomposition for d = 3, closely following the treatment in Czado and Nagler (2022). We can factorize the joint
+density as follows:
+f (s1, s2, s3) = f3|12(s3 | s1, s2)f2|1(s2 | s1)f1(s1). (25)
+Ji Won Park, Kyunghyun Cho
+We use the notation Fj|k,...,l and fj|k,...,l for the conditional distribution and density, respectively, of Sj given
+Sk, . . . , Sl. We also use cij;k(·, ·; sk) for the conditional copula density associated with the conditional density of
+Si, Sj given Sk = sk, also called the pair copula. From Theorem 1, we have
+f3|12(s3 | s1, s2) = f13|2(s1, s3 | s2) f1|2(s1 | s2) = c13;2(F1|2(s1 | s2), F3|2(s3 | s2); s2)f1|2(s1 | s2)f3|2(s3 | s2) f1|2(s1 | s2) . (26)
+The conditional density f2|1 and distribution F2|1 can be written
+f2|1(s2 | s1) = c12(F1(s1), F2(s2))f2(s2), (27)
+and, similarly,
+f3|2(s3 | s2) = c23(F2(s2), F3(s3))f3(s3). (28)
+Substituting Equations 26, 27, and 28 into Equation 25, we have
+f (s1, s2, s3) = c13;2(F1|2(s1 | s2), F3|2(s3 | s2); s2) c23(F2(s2), F3(s3)) c12(F1(s1), F2(s2))f3(s3)f2(s2)f1(s1). (29)
+There exist two alternative decompositions of the joint density:
+f (s1, s2, s3) = c23;1(F2|1(s2 | s1), F3|1(s3 | s1); s1) c13(F1(s1), F3(s3)) c12(F1(s1), F2(s2))f3(s3)f2(s2)f1(s1),
+f (s1, s2, s3) = c12;3(F1|3(s1 | s3), F2|1(s2 | s1); s3) c13(F1(s1), F3(s3)) c23(F2(s2), F3(s3))f3(s3)f2(s2)f1(s1).
+All three decompositions have pair copula terms of the form cij:k(·, ·; sk). Typically, we make the simplifying
+assumption and ignore the explicit dependence on sk such that the arguments stand in for capturing the de-
+pendence. The simplified pair copula construction (PCC), no longer an exact decomposition, for Equation 29
+is
+f (s1, s2, s3; θ) = c13;2(F1|2(s1 | s2), F3|2(s3 | s2); θ13;2) c23(F2(s2), F3(s3); θ23)
+c12(F1(s1), F2(s2), θ12)f3(s3)f2(s2)f1(s1), (30)
+where θ = (θ13;2, θ23, θ12) is the vector of parameters for the parametric copula densities c13;2, c23, and c12. For
+estimating θ from a dataset {(s(i) 1 , s(i) 2 , s(i) 3 )}n i=1, we can follow the two-step process outlined in Section 9.1, first
+generating the pseudo observations {u(i)}n i=1 = {(u(i) 1 , u(i) 2 , u(i) 3 )}n i=1 and estimating θ via, for instance, maximum
+likelihood estimation:
+θ∗ = argmaxθ ℓ ( {u(i)}n i=1; θ )
+ℓ
+(
+{u(i)}n i=1; θ ) = n∏
+i=1
+c13;2(C1|2(u(i) 1 | u(i) 2 ; θ12), C3|2(u(i) 1 | u(i) 2 ; θ23); θ13;2) c23(u(i) 2 , u(i) 3 ; θ23) c12(u(i) 1 , u(i) 2 ; θ12).
+If parametric copula families are insufficient for fitting the pseudo observations, nonparametric approaches offer
+a more flexible fit. Transformation local likelihood kernel estimators (TLL) perform well (Geenens, 2014; Nagler
+et al., 2017). We opt for the vine copula with TLL building blocks in this work.
+The PCC described above generalizes to general d. The regular vine (R-vine) tree structure provides a framework
+for defining valid factorizations (Bedford and Cooke, 2001, 2002). A regular vine takes the form of a linked
+tree sequence, where the edges in one tree turn into the nodes of the next tree. Formally, a set of graphs
+V = (T1, . . . , Td−1) is a regular vine on d elements if it satisfies the following:
+1. T1 is a tree with nodes N1 = {1, . . . , d} and edges E1.
+2. For j ≥ 2, Tj is a tree with nodes Nj = Ej−1 and edges Ej .
+3. (Proximity condition) For j ≥ 2 and {a, b} ∈ Ej , it holds that |a ∩ b| = 1. That is, if two nodes in Tj have
+an edge between them, the corresponding edges in Tj−1 share a common node.
+Semiparametric conformal prediction
+Each edge is associated with a pair copula. The example in Equation 30 has the vine structure N1 =
+{1, 2, 3}, E1 = {{1, 2}, {2, 3}}, N2 = {{1, 2}, {2, 3}}, and E2 = {1, 3; 2}, for which Figure 7 provides a graphical
+representation. To simplify the notation for the node and edge sets, let us define the complete union associated
+with a given edge e ∈ Ek:
+Ae := {k ∈ N1 | ∃e1 ∈ E1, . . . , ek−1 ∈ Ek−1 s.t. j ∈ e1 ∈ . . . ∈ ek−1 ∈ e}.
+An edge e = {a, b} corresponds to the pair copula ca,b;De , for which the conditioning set De of e is De = Aa ∩ Ab
+and the conditioned sets Ce,a, Ce,b are Ce,a = Aa\De, Ce,b = Ab\De. If a = {1, 2} and b = {2, 3} for an edge
+e = {a, b}, for instance, then Aa = {1, 2}, Ab = {2, 3}, and De = {2}. Then the conditioned sets are Ce,a = {1}
+and Ce,b = {3}.
+1 2 3
+1,2 2,3
+1,2 2,31,3;2
+Figure 7: Graphical diagram of the vine structure corresponding to the PCC in Equation 30.
+In summary, one can model the d-variate joint distribution for a random vector S = (S1, . . . , Sd) with a regular
+vine distribution specified by the tuple (F , V, B), where the F = (F1, . . . , Fd) is the tuple of the marginal
+distribution functions, V is the vine structure, and B = {Ce|e ∈ E|; j ∈ [d − 1]}, the set of bivariate copulas Ce
+associated with the conditional distribution of SCe,a and SCe,a given SDe .
+Theorem 4 (Existence of a regular vine distribution (Bedford and Cooke, 2002)). Given the tuple (F , V, B),
+then there exists a valid d-dimensional distribution F with density
+f1,...,d(s1, . . . , sd) = f1(s1) × · · · × fd(sd) ×
+d−1∏
+i=1
+∏
+e∈Ei
+cce,a ,ce,b ;De
+(
+Fce,a |De (sce,a | sDe ), Fce,b |De (sce,b | sDe )
+)
+,
+such that
+Fce,a ,ce,b |De (sce,a , sce,b | sDe ) = Ce
+(
+Fce,a |De (sce,a | sDe ), Fce,b |De (sce,b | sDe )
+)
+.
+The parameters of the bivariate copulas can be estimated via maximum likelihood. While the number of valid
+vine structures grows super-exponentially with d, as d! × 2(d−2)(d−3)/2−1 (Napoles et al., 2010), the greedy
+selection algorithm by Dissmann et al. (2013) enables efficient exploration.
+10 EFFICIENT INFLUENCE FUNCTION
+In this section, we provide derivations of the efficient influence function (EIF) of quantile estimands. We follow
+the point-mass contamination method. It works by perturbing the estimand in the direction of a point mass at
+a single observation ˜s to obtain the mixture parametric submodel in Equation 8 with ˜P = δ˜s:
+Pt = (1 − t)P + tδ˜s. (31)
+We then take
+ψP (˜s) = dΨ(Pt) dt ⏐⏐⏐⏐ t=0 , (32)
+also called the Gˆateaux derivative.
+Ji Won Park, Kyunghyun Cho
+10.1 Univariate quantile
+The derivation here closely follows the presentation in Hines et al. (2022). The estimand of interest is Ψ1−α(P ) =
+F −1(1 − α). The quantile can be implicitly written
+∫ Ψ1−α (P )
+−∞
+f (s)ds = 1 − α,
+where f is the density function.
+In terms of the parametric submodel, we have
+∫ Ψ1−α (Pt )
+−∞
+ft(s)ds = 1 − α,
+with ft(s) = (1 − t)f (s) + tδ˜s(s).
+Differentiating both sides with respect to t using the Leibniz integral rule,
+ft (Ψ1−α(Pt)) dΨ1−α(Pt) dt + ∫ Ψ1−α (Pt ) −∞ dft(s) dt ds = 0.
+With Ft(s) = (1 − t)F (s) + t1[˜s ≤ s],
+dΨ1−α(Pt)
+dt = −1 ft (Ψ1−α(Pt)) ∫ Ψ1−α (Pt ) −∞ dft(s) dt ds
+= 1 ft (Ψ1−α(Pt)) ∫ Ψ1−α (Pt ) −∞ (f (s) − δ˜s(s)) ds
+= F (F −1 t (1 − α)) − 1[˜s ≤ Ψ1−α(Pt)] ft (Ψ1−α(Pt)) .
+Evaluating at t = 0, we then have
+ψP (˜s) = 1 − α − 1[˜s ≤ Ψ1−α(P )] f (Ψ1−α(P ))
+= 1[Ψ1−α(P ) ≤ ˜s] − α f (Ψ1−α(P )) .
+The pinball loss used for quantile regression is l1−α(x) = x(1[x ≥ 0] − α) (Koenker and Bassett Jr, 1978).
+In the numerator of the last expression, one may recognize its derivative l′ 1−α(x) = 1[x ≥ 0] − α, namely
+l′ 1−α(˜s − Ψ1−α(P )).
+10.2 Multivariate quantile
+For d > 1, the parametric submodel is Ft(s) = (1 − t)F (s) + t1[˜s1 ≤ s1, . . . , ˜sd ≤ sd], with s = [s1, . . . , sd].
+We proceed similarly as before, but directly in terms of the CDF to avoid dealing with multiple integrals. To
+simplify notation, let us first define Ψ1−α(Pt) := g(t) and Ψ1−α(P ) := g.
+The quantile under the parametric submodel satisfies
+(1 − t)F (g(t)) + t1[˜s1 ≤ g(t)1, . . . , ˜sd ≤ g(t)d| {z }
+˜s≼g(t)
+] = 1 − α.
+Semiparametric conformal prediction
+Differentiating both sides with respect to t and setting t = 0,
+− F (g) + ∂F ∂s1
+⏐⏐⏐⏐
+s=g
+dg1
+dt + · · · + ∂F ∂sd
+⏐⏐⏐⏐
+s=g
+dgd
+dt + 1[˜s ≼ g] = 0
+=⇒ −(1 − α) + ∂F ∂s1
+⏐⏐⏐⏐
+s=g
+dg1
+dt + · · · + ∂F ∂sd
+⏐⏐⏐⏐
+s=g
+dgd
+dt + 1[˜s ≼ g] = 0
+=⇒ ∂F ∂s1
+⏐⏐⏐⏐
+s=g
+dg1
+dt + · · · + ∂F ∂sd
+⏐⏐⏐⏐
+s=g
+dgd
+dt = (1 − α) − 1[˜s ≼ g]. (33)
+Recall the EIF is
+ψP (˜s) =
+( dg1
+dt , . . . , dgd dt ) .
+We define the gradient ∇F =
+(
+∂F
+∂s1 , . . . , ∂F ∂sd
+)
+and assume that ψP (˜s) is proportional to ∇F (g):
+ψP (˜s) = λ∇F (g). (34)
+We can then rewrite Equation 33 as
+∇F (g) · (λ∇F (g)) = (1 − α) − 1[˜s ≼ g]
+=⇒ λ|∇F (g)|2 = (1 − α) − 1[˜s ≼ g]
+=⇒ λ = (1 − α) − 1[˜s ≼ g] |∇F (g)|2 , (35)
+where | · |2 is the L2 norm. Thus Equation 34 and Equation 35 together give
+ψP (˜s) = (1 − α) − 1[˜s ≼ g] |∇F (g)|2 ∇F (g).
+Note that, for d = 1, this reduces to
+ψP (˜s) = (1 − α) − 1[˜s ≤ g] f (g)2 f (g) = (1 − α) − 1[˜s ≤ g] f (g) = (1 − α) − (1 − 1[g ≤ ˜s]) f (g) = 1[g ≤ ˜s] − α f (g) ,
+recovering the result from Section 10.1.
+11 PATHWISE DIFFERENTIABLE ESTIMANDS
+This section provides an introduction to one-step estimation in the context of shrinking the plug-in bias. Based on
+a decomposition of the plug-in bias, we will show that nonparametric estimation followed by one-step correction
+helps us control for the leading terms contributing to the bias. Once again, denote the true data-generating
+distribution as P and our estimand of interest as Ψ(P ). Suppose we have obtained ˆP , our data-adaptive
+estimate of P . Define the parametric submodel:
+Pt = (1 − t)P + t ˆP .
+The distributional Taylor expansion, also called the von Mises expansion, of Ψ(P ) about t = 1 can be written:
+Ψ(P ) = Ψ( ˆP ) + dΨ(Pt) dt ⏐⏐⏐⏐ t=1 (0 − 1) + r2(P, ˆP ) = Ψ( ˆP ) + EP [ψ ˆP ] + r2(P, ˆP ), (36)
+Ji Won Park, Kyunghyun Cho
+where r2 is the remainder term. In what follows, we will use the notation EP [·] = P [·]. Let us now consider the
+scaled plug-in bias:
+√n ( Ψ( ˆP ) − Ψ(P ) ) = −√nP [ψ ˆP ] − √nr2(P, ˆP ) (37)
+= √n (Pn − P ) [ψP ] + √nPn[ψ ˆP ] − √n (Pn − P ) [ψP ] − √nPn[ψ ˆP ] − √nP [ψ ˆP ] − √nr2(P, ˆP ) (38)
+= √n (Pn − P ) [ψP ] + √n (Pn − P ) [ψ ˆP − ψP ] − √nP [ψ ˆP ] − √nr2(P, ˆP ) (39)
+= √nPn[ψP ]| {z }
+(a)
+− √nP [ψP ]| {z }
+(b)
++ √n (Pn − P ) [ψ ˆP − ψP ]| {z }
+(c)
+− √nP [ψ ˆP ]| {z }
+(d)
+− √nr2(P, ˆP )| {z }
+(e)
+. (40)
+Term (b) = 0 as the influence function satisfies P [ψP ] = 0, and term (a) asymptotically converges to a normal
+around zero by the central limit theorem. As discussed in (Hines et al., 2022), the term (c) and (e) can be shown
+to converge to zero under certain conditions as well.
+The drift term (d), however, persists and may even diverge in some cases. Notably, it would not even converge
+to zero if ψP were used in place of ψ ˆP . We would like to remove this term,
+(d) = √nP [ψ ˆP ] ≈ √nPn[ψ ˆP ] = 1√n n∑ i=1 ψ ˆP (S(i)).
+The one-step estimator simply adjusts the plug-in estimator such that the bias due to this term is zero:
+Ψ19step( ˆP ) = Ψ( ˆP ) + 1 n
+n∑
+i=1
+ψ ˆP (S(i)). (41)
+It is difficult to reason about the asymptotic behavior of term (c), the empirical process term, because the data-
+adaptive estimate ˆP is involved. For the sake of analysis, let us assume that ˆP is fit on an independent dataset
+from the dataset over which the expectation of EIF is taken, so that we can condition on ˆP . By Chebyshev’s
+inequality, then,
+P [
+(
+ψ ˆP − ψP
+)2
+| ˆP ] = op(1) =⇒ (c) := √n (Pn − P ) [ψ ˆP − ψP ] = op(1). (42)
+In turn, a sufficient condition for P [
+(
+ψ ˆP − ψP
+)2
+| ˆP ] = op(1) is that ˆP converges to P in probability. Withholding
+an independent subset of the data for fitting ˆP thus helps shrink term (c). See (Van der Laan et al., 2011) and
+(Chernozhukov et al., 2018) for analyses of K-fold cross validation. Empirically, we find that the effect of term
+(c) is small, and choose to use as much of the data for one-time copula fitting as possible rather than use K-fold
+splits (which would increase the computational overhead of our method) or holding out a split (which would hurt
+the copula fit).
+12 SPLIT ALGORITHM
+We present Algorithm 2, a variant of Algorithm 1 that uses an extra split of the calibration set. Differences from
+Algorithm 1 are indicated in orange. One split of the calibration set is used to compute the marginal ECDFs
+and the other to fit the copula. This variant guarantees finite-sample distribution-free validity by Theorem 5.
+Semiparametric conformal prediction
+Algorithm 2 Semiparametric conformal prediction, split version
+1: Input: Labeled data I, test inputs Itest, target coverage level 1 − α
+2: Output: Prediction sets Γ1−α(X (i)) for i ∈ Itest
+3: Split I into Itrain, Ical,1, and Ical,2
+4: Train the underlying algorithm ˆf on Itrain
+5: for i ∈ Ical do
+6: for j ∈ [d] do
+7: S(i) j ← V (X (i) j , Y (i) j , ˆf )
+8: end for
+9: end for
+10: for i ∈ Ical,1 do
+11: for j ∈ [d] do
+12: ˆFj (s) ← Equation 12 ▷ Marginal ECDF
+13: U (i) j ← ˆFj (S(i) j ) ▷ Uniform marginals
+14: end for
+15: end for
+16: Fit the copula ˆC on {U (i)}i∈Ical,2
+17: U ∗ ← Equation 16
+18: Q1−α ← Q1−α(U ∗) from Equation 17
+19: if correction is True then
+20: U ∗ ← U19step from Equation 19
+21: Q1−α ← Q1−α(U ∗) from Equation 17
+22: end if
+23: for i ∈ Itest do
+24: Γ1−α(X (i)) ← Equation 6
+25: end for
+26: return Γ1−α(X (i)), ∀i ∈ Itest
+13 THEORETICAL RESULTS
+Theorem 2.
+Proof. Define the (1 − α)-quantile of F ∗ as
+Q1−α = inf s {||s||1 : F ∗(s) = 1 − α},
+and let ˆQ1−α be the plug-in estimator obtained from ˆF . Since the quantile functional Ψ : F ↦→ Q1−α is Hadamard
+differentiable under the stated regularity conditions, we have
+√n ( ˆQ1−α − Q1−α ) = 1√n n∑ i=1 ψ(S(i)) + op(1),
+where ψ : Rd → Rd is the EIF for the quantile functional. The one-step corrected estimator is defined by
+ˆQ1-step 1−α = ˆQ1−α + 1 n
+n∑
+i=1
+ψ(S(i)).
+It then follows that √n ( ˆQ1-step 1−α − Q1−α ) = op(1),
+so that ˆQ1-step 1−α is a √n-consistent estimator of Q1−α.
+Now consider a test point (X ∗, Y ∗) with associated nonconformity score S∗ = V (X ∗, Y ∗, ˆf ). Since the prediction
+set is defined by
+Γ1−α(X ∗) = {Y ∈ Rd : V (X ∗, Y, ˆf ) ⪯ ˆQ1-step 1−α },
+Ji Won Park, Kyunghyun Cho
+we have
+P
+(
+Y ∗ ∈ Γ1−α(X ∗) ) = P ( S∗ ⪯ ˆQ1-step 1−α ) .
+By the definition of ˆF and using the uniform consistency of ˆF together with the continuity of F ∗, it holds that
+ˆF ( ˆQ1-step 1−α ) p → F ∗( Q1−α ) = 1 − α.
+Thus, as n → ∞,
+P
+(
+S∗ ⪯ ˆQ1-step 1−α ) = ˆF ( ˆQ1-step 1−α ) → 1 − α.
+Theorem 3.
+Proof. We assumed that
+sup
+S
+⏐⏐⏐F ∗(S) − ˆF (S) ⏐⏐⏐ ≤ ϵ.
+Let ˆQ1−α be defined as the (1 − α)-quantile of ˆF , i.e.,
+ˆF ( ˆQ1−α) = 1 − α.
+Recall that the prediction set using the plug-in quantile is defined as
+Γ1−α(X ∗) = {Y ∈ Rd : V (X ∗, Y, ˆf ) ≼ ˆQ1−α}.
+Note that the mapping from the distribution F to the quantile is Lipschitz continuous under the TV distance.
+More precisely, by the data processing inequality, which states that for any measurable function g,
+dTV
+(
+P ◦ g−1, Q ◦ g−1) ≤ dTV(P, Q),
+we have for the quantile
+A(F ′) = inf
+s
+{||s||1 : F ′ = 1 − α},
+that ⏐⏐⏐A(F ) − A( ˆF ) ⏐⏐⏐ ≤ sup
+S
+⏐⏐⏐F ∗(S) − ˆF (S) ⏐⏐⏐ ≤ ϵ.
+Since ˆF ( ˆQ1−α) = 1 − α, it follows that
+F ∗( ˆQ1−α) ≥ 1 − α − ϵ.
+Now the coverage is
+P
+[
+Y ∗ ∈ Γ1−α(X ∗) ] = P [ V (X ∗, Y ∗, ˆf ) ≤ ˆQ1−α ] = F ∗( ˆQ1−α) ≥ 1 − α − ϵ.
+as desired. If instead we use the one-step corrected quantile to form the prediction set Γ1-step 1−α , then by design the
+correction term does not introduce additional error beyond the estimation error of ˆF . Hence, the same argument
+applies, and we again obtain
+P
+[
+Y ∗ ∈ Γ1-step 1−α (X ∗) ] ≥ 1 − α − ϵ.
+Theorem 5 (Finite-sample validity of Algorithm 2). Assume that the full dataset (including calibration data
+and the test point) is exchangeable, and that the calibration set is split into two disjoint subsets,
+Ical = Ical,1 ∪ Ical,2,
+where the set Ical,1 is used to construct the marginal empirical CDFs and to fit the copula, and the set Ical,2
+(with n′ ≡ |Ical,2|) is used to construct the empirical copula, from which the ⌈(1 − α)(n′ + 1)⌉/(n′ + 1)-quantile
+is extracted. Then the prediction set
+Γ1−α(X ∗) = {y ∈ Rd : V (X ∗, y, ˆf ) ⪯ Q1−α},
+Semiparametric conformal prediction
+Table 3: Various conformal calibration schemes.
+Method Description Vector scores? ˆF estimation Optimization?
+Independent
+univariate calibration applied
+independently for each target
+at the (1 − α)1/d level
+Y ECDF N
+Scalar score calibration applied to a scalar score defined as the L1-norm N ECDF N
+Empirical
+copula
+empirical copula fit on vector
+scores Messoudi et al. (2021) Y ECDF marginals, empirical copula Y
+Plug-in (ours) TLL R-vine fit on vector scores Y ECDF marginals, TLL R-vine Y
+Corrected (ours) One-step correction applied to the above Y ECDF marginals, TLL R-vine Y
+constructed with the quantile Q1−α from Ical,2 satisfies
+P
+(
+Y ∗ ∈ Γ1−α(X ∗) ) ≥ 1 − α.
+Proof. Since the data are exchangeable, the procedure of splitting the calibration set into Ical,1 and Ical,2 guaran-
+tees that the scores computed on Ical,2 are independent of the marginal and copula estimates that were obtained
+from Ical,1. Denote by
+S1, S2, . . . , Sn′
+the scores computed on the samples in Ical,2, and let S∗ be the score computed on the test point (X ∗, Y ∗). By
+construction, the scores S1, . . . , Sn′ and S∗ are exchangeable.
+Let Q1−α be the ⌈(1 − α)(n′ + 1)⌉-th order statistic of the n′ calibration scores. By the standard conformal
+prediction argument (see, e.g., Vovk et al. (2005); Lei and Wasserman (2014)), the rank of S∗ among the n′ + 1
+scores is uniformly distributed. We thus have
+P
+(
+S∗ ⪯ Q1−α
+)
+≥ ⌈(n′ + 1)(1 − α)⌉ n′ + 1 ≥ 1 − α.
+Since the prediction set is defined as
+Γ1−α(X ∗) = {y ∈ Rd : V (X ∗, y, ˆf ) ⪯ Q1−α},
+it follows that
+P
+(
+Y ∗ ∈ Γ1−α(X ∗) ) = P ( S∗ ⪯ Q1−α ) ≥ 1 − α.
+14 CALIBRATION SCHEMES
+Table 3 summarizes the various calibration schemes in our experiments.
+Table 4 includes a full set of experiments for the penicillin data (d = 3) with a bigger calibration set (n = 200),
+to accommodate methods requiring an extra split of the calibration set. Too few calibration points for the second
+split Ical,2 will result in infinitely large prediction sets. These methods are labeled “split.”
+For scalar score methods using an extra split, the first split Ical,1 is used to compute the mean and standard
+deviation of the per-target scores with which to standardize the scores of Ical,2, for usual ranking. This method
+can be viewed as using a “fitted target aggregation scheme,” but still carries the fundamental limitation of
+scalar scores, of not accounting for the joint correlation structure. Moreover, using the calibration split only to
+standardize the scores directly may be a waste when the labels can be standardized everywhere, as was done
+already, at no cost. We observe that the split scalar scores still overcover, as they do not perform joint ranking.
+Ji Won Park, Kyunghyun Cho
+Table 4: Metrics on the penicillin data (d = 3, n = 200). We report mean ± standard error across ten seeds.
+Target coverage is 0.9. For efficiency, lower is better.
+Method Coverage Efficiency ↓
+Independent 0.95 ± 0.00 4.0 ± 0.1
+Scalar score (L2) 0.92 ± 0.00 4.3 ± 0.1
+Scalar score (L1) 0.92 ± 0.00 4.6 ± 0.1
+Scalar score (L∞) 0.92 ± 0.00 4.0 ± 0.1
+Empirical copula 0.91 ± 0.01 3.6 ± 0.1
+Scalar score (L2), split 0.93 ± 0.01 4.4 ± 0.1
+Scalar score (L1), split 0.93 ± 0.01 4.8 ± 0.2
+Scalar score (L∞), split 0.93 ± 0.01 4.0 ± 0.1
+Plug-in (ours) 0.92 ± 0.00 3.6 ± 0.2
+Corrected (ours) 0.90 ± 0.00 3.6 ± 0.1
+Plug-in, split (ours) 0.92 ± 0.03 3.8 ± 0.2
+Corrected, split (ours) 0.92 ± 0.03 3.8 ± 0.2
+15 ADDITIONAL EXPERIMENTAL DETAILS
+15.1 Synthetic example
+The penicillin production simulator (Liang and Lai, 2021) is a numerical test function that takes in seven input
+parameters that control penicillin production—culture volume, biomass, concentration, temperature, glucose
+concentration, substrate feed rate, substrate feed concentration, and proton concentration—and outputs three
+real-valued target labels: the penicillin yield, production time, and the amount of carbon dioxide byproduct
+emitted. As shown in Figure 8, the target quantities are highly correlated, which lead to correlated residuals in
+Figure 9. The residuals also have upper tails as they most likely contain the 10% experimental errors.
+−10 00.0
+0.1
+0.2
+Density
+−10 0
+0
+25
+50
+75Time
+0 500.00
+0.01
+0.02
+0.03
+−10 0
+Yield
+0
+200
+400Byproduct
+0 50
+Time
+0
+200
+400
+0 200 400
+Byproduct
+0.000
+0.005
+0.010
+Figure 8: Highly correlated target quantities.
+0 50.0
+0.2
+0.4
+Density
+0 5
+0
+20
+40Residual (Time)
+0 20 400.00
+0.05
+0.10
+0 5
+Residual (Yield)
+0
+100
+200Residual (Byproduct)
+0 20 40
+Residual (Time)
+0
+100
+200
+0 100 200
+Residual (Byproduct)
+0.000
+0.005
+0.010
+0.015 Figure 9: Highly correlated residuals.
+Figure 10 plots the mean and standard deviation in coverage for all the methods across ten random seeds as
+the number of calibration points n increases. Our corrected method consistently yields valid coverage at the
+0.91-0.92 level for a target coverage of 0.9. At small n, our ”plug-in” method has mean coverage of 0.91 with
+high std (0.1) across ten random seeds, but one-step correction appropriately adjusts the coverage upward. For
+all n, the variances of coverage for our methods are similar to the those of “independent” and “scalar score”
+Semiparametric conformal prediction
+22917211457
+Calibration set size n
+0.90
+0.91
+0.92
+0.93
+0.94
+0.95
+0.96
+Empirical coverage
+Target level
+Independent
+Scalar score (L2)
+Scalar score (L1)
+Scalar score (L∞)
+Empirical copula
+Plug-in (ours)
+Corrected (ours)
+Figure 10: One-step correction improves the coverage of the plug-in estimate at all calibration-set sizes n for the penicillin
+(d = 3) dataset. Error bars are stddev across ten random seeds.
+baselines for all and shrink to 0.04 at n ∼ 200.
+15.2 Real-world data
+We plot the calibration coverage for varying α for the rf1 dataset (d = 6, n = 225) in Figure 11. In line with the
+observations in Section 6.2, the empirical copula carries high variance due to limited samples in the upper tails
+close to the target quantile. Its coverage falls substantially below 1 − α for 1 − α ≥ 0.4.
+16 MISSING-AT-RANDOM DATA
+As d grows, in many practical settings, there may not be many datapoints with all d target variables observed.
+Using the first two targets (d = 2) of the penicillin production data, we simulate a missing-at-random (MAR)
+scenario (Rubin, 1976) in which we only observe one target if the observations for another target exceeds a certain
+threshold. Specifically, we generate the data {(X (i), Y (i))}420 i=1 and simulate the missingness variable {Z (i) 1 }420 i=1
+with Z1 = 1 if Y1 is observed and 0 otherwise. If Y1 is missing, then the score S1 also cannot be evaluated.
+Variable Y2, on the other hand, is always observed. We define the missingness as follows:
+Z (i) 1 = 1[Y (i) 2 ≤ 50],
+such that approximately 40% of Y1 is missing. We split the 420 datapoints into 300 training and 120 calibration
+instances. The underlying model is a univariate Lasso regressor trained independently on only the observed
+labels for each target (Tibshirani, 1996). Additionally, we also simulate 500 fully observed test instances.
+Only using the calibration instances for which both target labels are observed results in a biased quantile
+estimate, as illustrated in Figure 12. To include the calibration instances with Y1 missing, we fit a Gaussian
+copula with missingness imputation Feldman and Kowal (2024) using the EM algorithm. As Table 5 shows, all
+the methods without imputation overcover due to the bias introduced by missingness, whereas our methods with
+the imputation copula achieve the desired coverage of 0.9 and yield the most efficient prediction sets.
+17 ALTERNATIVE UNDERLYING ALGORITHMS
+We include experiments where the underlying model is a conditional density estimator ˆf : X → Rd × Rd + that
+outputs the mean and variance of the factorized Gaussian predictive distribution. We report results on the
+penicillin data in Table 6. The model is a two-layer multi-layer perceptron (MLP) with a hidden dimension of
+Ji Won Park, Kyunghyun Cho
+0.90.80.70.60.50.40.30.20.1
+Nominal coverage, 1 - α
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Empirical coverage
+Independent
+Scalar score
+Empirical copula
+Plug-in (ours)
+Corrected (ours)
+Figure 11: One-step correction improves the coverage of the plug-in estimate at all target levels for the rf1 (d = 8)
+dataset. Error bars are stddev across five random seeds.
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Empirical CDF
+True
+Observed (MAR)
+0.9
+10−1 100 101
+Score (target 1)
+100
+101
+Score (target 2)
+Target 1 observed
+Target 2 observed
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Estimated joint CDF
+Figure 12: A scenario in which the target labels are missing at random, such that the labels for target 1 are only observed
+when target 2 observations exceed a certain value. The empirical CDF of target 1 based on the observations differs from
+the true CDF of target 1, so only using the fully observed calibration instances results in a biased quantile estimate.
+Semiparametric conformal prediction
+Table 5: Metrics on the penicillin data with missing-at-random labels in the training and calibration sets. We
+report mean ± standard error across five random seeds. Target coverage is 0.9. For efficiency, lower is better.
+Method Coverage Efficiency ↓
+Independent 0.96 ± 0.01 6.7 ± 0.0
+Scalar score 0.94 ± 0.01 7.2 ± 0.2
+Empirical copula 0.94 ± 0.01 6.4 ± 0.1
+Plug-in (ours) 0.92 ± 0.01 6.2 ± 0.1
+Corrected (ours) 0.92 ± 0.01 6.2 ± 0.1
+Plug-in with imputation (ours) 0.90 ± 0.00 6.0 ± 0.0
+Corrected with imputation (ours) 0.91 ± 0.00 6.1 ± 0.0
+Table 6: Metrics on the penicillin data (d = 3) with the Gaussian conditional density estimator as the underlying
+model. We report mean ± standard error across five random seeds. Target coverage is 0.9. For efficiency, lower
+is better.
+Method Coverage Efficiency ↓
+Independent 0.96 ± 0.01 7.9 ± 0.2
+Scalar score 0.95 ± 0.01 6.9 ± 0.1
+Empirical copula 0.95 ± 0.01 7.9 ± 0.3
+Plug-in (ours) 0.94 ± 0.02 7.7 ± 0.6
+Corrected (ours) 0.92 ± 0.01 7.0 ± 0.2
+32, trained to minimize the Gaussian log likelihood,
+L(θ) =
+ntrain∑
+i=1
+d∑
+j=1
+log σj +
+(
+Y (i) j − µj
+)2
+2σ2 j ,
+where µj = µj (X (i); θ) and σj = σj (X (i); θ) are the learned mean and standard deviation, respectively, for target
+j of the Gaussian predictive distribution parameterized by the MLP parameters θ and ntrain is the size of the
+training set. We parameterize σj as log σ2 j for numerical stability.

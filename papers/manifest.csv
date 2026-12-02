@@ -1,0 +1,10 @@
+key,title,url,pdf_url,status,sha256_16
+semiparametric_cp,Semiparametric Conformal Prediction,https://proceedings.mlr.press/v258/park25c.html,https://raw.githubusercontent.com/mlresearch/v258/main/assets/park25c/park25c.pdf,FULLTEXT_DOWNLOADED,cc09249634c8b5da
+scaling_score_cp,Scaling-Score Conformal Prediction,https://proceedings.mlr.press/v329/rousseau26a.html,https://raw.githubusercontent.com/mlresearch/v329/main/assets/rousseau26a/rousseau26a.pdf,FULLTEXT_DOWNLOADED,6884e86707b18666
+mubench,MuBench,https://aclanthology.org/2026.findings-acl.794/,https://aclanthology.org/2026.findings-acl.794.pdf,FULLTEXT_DOWNLOADED,607be651e7494799
+belebele,Belebele,https://aclanthology.org/2024.acl-long.44/,https://aclanthology.org/2024.acl-long.44.pdf,FULLTEXT_DOWNLOADED,76f88fe6c393137e
+multi_crosslingual_unc,Multi- and Crosslingual Uncertainty Estimation,https://aclanthology.org/2026.findings-emnlp.865/,https://aclanthology.org/2026.findings-emnlp.865.pdf,FULLTEXT_DOWNLOADED,2efab3fb38be0708
+cp_for_nlp,Conformal Prediction for NLP,https://aclanthology.org/2024.tacl-1.82/,https://aclanthology.org/2024.tacl-1.82.pdf,FULLTEXT_DOWNLOADED,79aeda9315b2bcd8
+conformal_risk_control,Conformal Risk Control,https://arxiv.org/abs/2208.02814,https://arxiv.org/pdf/2208.02814,FULLTEXT_DOWNLOADED,32c3b9689cb69dbe
+learn_then_test,Learn then Test,https://arxiv.org/abs/2110.01052,https://arxiv.org/pdf/2110.01052,FULLTEXT_DOWNLOADED,a43d0f089add075e
+safer,SAFER,https://arxiv.org/abs/2510.10193,https://arxiv.org/pdf/2510.10193,FULLTEXT_DOWNLOADED,91bc5870bb24e8a9
