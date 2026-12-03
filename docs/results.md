@@ -30,3 +30,109 @@ Mean total set size over the 36 scenarios (all methods keep joint coverage withi
 Reading (not pre-declared for the last row): M2 has a small, steady edge once the labelled budget is large enough to pay for its dev split (N=800: about 1.3% below the best normaliser, never worse), is penalised when the budget is small or the dev share is small (N=200: 6 losses; dev 25%: 10 losses), and in the post-hoc more-informative-model regime it is about 4.7% below CL and 6% below B4 on average, winning 17 of 36 scenarios and losing 7. Under the original rule's wording (wins >= 12 and losses <= 6) that row would just miss on losses (7 > 6). The post-hoc run was chosen after seeing that the base grid showed little room, so it is a hypothesis for a confirmatory test, not a result.
 
 Consequence: the equal-budget claim is **regime-dependent, not absent**. The base protocol's verdict stands (no efficiency claim at N=400 with base-strength models), and there is a specific, testable regime (informative models, enough labelled items) where M2 may matter. Real logits decide whether that regime is where Belebele models live.
+
+## EB-v2 real-logit result (Qwen2.5-3B-Instruct on Belebele, 8 languages; protocol docs/protocol_equalbudget_v2.md)
+Real per-language top-1 accuracy (900 items): eng 0.886, zho 0.843, fra 0.850, spa 0.824, arb 0.796, tha 0.766, hin 0.592, swh 0.414. This is a much wider skill spread than most of the synthetic grid. Logit pass: 7,200 calls, one model, uncalibrated softmax at temperature 1.
+
+Primary cells (alpha 0.10, N=400, 200 passage-level replicates; sizes are mean total set size over languages; every method kept joint test coverage 0.899-0.929 except where noted conservative):
+
+| cell | B3 | B4 | B6 | B8-SCO | CL | M2 | M2 vs best of {B6,SCO,CL} | M2 vs B4 |
+|---|---|---|---|---|---|---|---|---|
+| L=8 | 25.67 | 24.67 | 28.16 | 29.12 | 27.26 | **22.88** | -15.7% (vs CL), win | -7.2% |
+| L=4 (eng, fra, hin, swh) | 11.75 | 11.93 | 12.20 | 13.12 | 12.46 | **10.92** | -9.8% (vs B6), win | -8.5% |
+
+M2 joint coverage 0.900-0.902. Secondary cells: N=200 wins both (-7.2% L=4, -12.9% L=8); alpha 0.20 N=400 L=8 wins (-15.0%), L=4 equivalent. Split-half replication on disjoint passage halves (N=200, alpha .10): wins in all four half x L cells (-8.2% to -12.6%), M2 coverage 0.902-0.905.
+
+Reading: under the pre-declared rule M2 wins both primary cells, so it earns a conditional efficiency claim on this model and benchmark. The advantage is larger than anything in the synthetic grid (EB-v1 primary: 1 win in 36), consistent with the post-hoc lead that a wide spread of per-language skill is the regime where learned scales pay. Plain max-score B4 is the strongest simple baseline (not in the protocol's comparator set by design); M2 is still 7-8% below it. Learned-scale rivals B6, SCO and CL were worse than plain max-score here, which is itself informative: their dev-stage cost or conservativeness outweighs any gain.
+Limits: one model, one benchmark, one prompt; bootstrap CIs across replicates only reflect split randomness (the replicates re-partition the same 488 passages), so the split-half replication is the honest robustness check and is smaller in scale; CL and SCO are adaptations of the cited methods; sets of size about 23 total across 8 languages (about 2.9 of 4 options per language) are not useful sets at 0.90 joint coverage, so the practical value is relative, not that these sets are good. The joint-coverage deterioration of per-language calibration with L is not yet shown on real logits.
+Not yet done: a second model (a weaker or more uniform one, to see where the advantage disappears), per-language calibration check on real logits, and the claim against the exact Cleaveland et al. implementation.
+
+## Joint-coverage deterioration on real logits (scripts/run_perlang_real.py; Qwen2.5-3B, N=400, alpha 0.10, 200 passage-level replicates)
+Per-language marginal calibration gives joint coverage 0.900 (L=1), 0.851 (L=2), 0.719 (L=4), 0.675 (L=6), 0.625 (L=8), against a 0.90 target; max-score joint calibration holds 0.899-0.900 at every L. Language order is fixed (eng, fra, hin, swh, spa, zho, arb, tha), so the L=4 row is the same four languages as the L=4 primary cell. The synthetic smoke gave 0.71 at L=8; the real logits are worse (0.625), likely because errors are positively but imperfectly dependent across languages. One model; the dependence structure is that model's.
+
+## EB-v2 second model: Qwen2.5-1.5B-Instruct (same protocol, same prompt; 7,200 calls)
+Accuracy: eng 0.803, zho 0.772, fra 0.766, spa 0.723, arb 0.684, tha 0.648, hin 0.480, swh 0.357 (similar spread to the 3B model, about 8-10 points lower).
+Primary cells (alpha 0.10, N=400): L=8 M2 25.98 vs CL 26.47 (-1.8%, equivalent), vs plain max-score 26.31 (-1.2%); L=4 M2 12.18 vs B6 12.57 (-2.8%, inconclusive: CI [-3.7%, -2.0%] straddles the 3% margin), vs max-score 12.72 (-4.2%). Alpha 0.20 L=8: win (-3.9%); L=4 equivalent. N=200: L=4 win (-3.1%), L=8 equivalent (-1.7%). M2 coverage 0.900-0.904 throughout.
+Reading: M2 is never worse and always at or slightly below the best comparator, but with this model the gain is within the 3% equivalence margin in the primary cells. Under the pre-declared rule the 1.5B model gives one inconclusive and one equivalent primary cell. So the efficiency claim is **model-dependent**: about 10-16% on Qwen2.5-3B, about 1-3% on Qwen2.5-1.5B. Skill spread alone does not explain it (the two spreads are similar); a plausible, untested factor is how sharp or well-separated the softmax scores are across languages for the stronger model. A third cached model of another family would show whether the 3B result is typical or specific.
+
+Joint-coverage deterioration also appears on the 1.5B logits: per-language calibration gives 0.901, 0.859, 0.741, 0.698, 0.651 at L = 1, 2, 4, 6, 8 (max-score 0.901-0.902 throughout). It reproduces on both models, so this part does not depend on which model is used.
+
+## EB-v2 third model: Qwen3-1.7B (thinking off; same protocol, 7,200 calls) and a cross-model summary
+Accuracy: eng 0.809, zho 0.780, fra 0.788, spa 0.779, tha 0.692, arb 0.689, hin 0.548, swh 0.353.
+Primary cells (alpha 0.10, N=400): L=8 M2 25.18 vs best protocol comparator B6 28.68 (-12.1%, win) but vs plain max-score B4 25.27 (-0.3%); L=4 M2 11.66 vs B6 12.69 (-7.7%, win) vs B4 11.77 (-0.9%). Coverage 0.903 for M2.
+Per-language calibration joint coverage: 0.903, 0.849, 0.708, 0.648, 0.587 at L = 1, 2, 4, 6, 8 (max-score 0.902-0.905).
+
+**Cross-model summary, primary cells (N=400, alpha 0.10), M2 size relative to:**
+
+| model | L | best of {B6, SCO, CL} | plain max-score B4 |
+|---|---|---|---|
+| Qwen2.5-3B | 8 | -15.7% | -7.2% |
+| Qwen2.5-3B | 4 | -9.8% | -8.5% |
+| Qwen2.5-1.5B | 8 | -1.8% | -1.2% |
+| Qwen2.5-1.5B | 4 | -2.8% | -4.2% |
+| Qwen3-1.7B | 8 | -12.1% | -0.3% |
+| Qwen3-1.7B | 4 | -7.7% | -0.9% |
+
+Reading, with the protocol's own comparator set being the pre-declared decision: M2 wins or is within margin of the three normalisers in every cell and is never worse. But a pattern the protocol did not foreground is visible: **the three learned-scale baselines (dev-normalised, SCO, Cleaveland-style) are generally larger than plain max-score on real logits**, so a "win over the best normaliser" can be mostly a win over methods that underperform the simplest joint method. Against plain max-score, M2's gain is substantial on Qwen2.5-3B (7-9%), modest on 1.5B (1-4%), and negligible on Qwen3-1.7B (under 1%). The honest summary is: (1) joint calibration is required (per-language coverage falls to 0.59-0.65 at L=8 on all three models), (2) plain max-score is a strong, simple joint baseline, (3) learned scales add a model-dependent gain over it, large on one of three models. Plain max-score was left out of the pre-declared comparator set by design (it has no dev stage); it should be the headline baseline in the paper.
+
+## EB-v3: XNLI second benchmark (protocol docs/protocol_equalbudget_v3.md, hash 854c650839b972c0; 900 rows = 300 premises x 3, K=3, 8 languages; 3 Qwen models; 21,600 calls)
+Accuracy by language (Qwen2.5-3B): en 0.804, fr 0.743, es 0.722, zh 0.672, ar 0.644, th 0.620, hi 0.513, sw 0.439. Qwen2.5-1.5B: 0.33-0.56 (near chance outside English and Chinese), Qwen3-1.7B: 0.34-0.59.
+Primary cells (alpha 0.10, N=400): M2 vs plain max-score B4 is +0.3% / +0.4% / -0.8% (L=8, three models) and within 1-2% at L=4; against the best learned normaliser -0.2% to -2.1%. Every primary cell is "equivalent" under the pre-declared rule. Sets are near the full option list (about 22 of 24 option-slots at L=8): the models give little information on this prompt, so no calibration method can shrink them much. M2 coverage 0.899-0.902.
+Per-language calibration joint coverage at L=8 on XNLI: 0.710 (3B), 0.677 (1.5B), 0.671 (Qwen3-1.7B); joint max-score holds 0.899-0.901. So the coverage failure reproduces on a second benchmark with a different label space.
+
+## Gain-predictor analysis (pre-declared; descriptive; n = 6 model x benchmark cells; scripts/analyse_gain_predictors.py)
+g = M2 size / B4 size - 1 at L=8, N=400, alpha 0.10: Belebele -7.2%, -1.2%, -0.3% (Qwen2.5-3B, 2.5-1.5B, Qwen3-1.7B); XNLI +0.3%, +0.4%, -0.8%.
+Spearman correlation of g with: SD of per-language accuracy -0.83; mean softmax sharpness -0.43; SD of sharpness -0.09; mean cross-language score correlation +0.54. With 6 cells these are hypotheses only. The accuracy-spread signal is in the direction the mechanism suggests (more heterogeneous languages leave more room for per-language scales) but the one strong cell (Belebele Qwen2.5-3B) drives it, and accuracy SD does not separate Belebele Qwen3-1.7B (similar SD 0.147, gain under 1%) from Qwen2.5-3B (0.151, gain 7%). So spread of accuracy alone does not explain it. A controlled manipulation (per-language temperature scaling, or truncating languages) is the right next test.
+
+Figure 2 (data plot, `figures/fig2_coverage_gain.{pdf,png}`, `scripts/make_fig_coverage.py`, values in `artifacts/tables/fig2_coverage_curves.csv`): (a) joint coverage of per-language calibration vs L for 6 model x benchmark cells; (b) M2 size vs plain max-score at L=8, N=400, with the 3% equivalence band. Figure 1 (process schematic) is not drawn yet; it must be modelled on the figures4papers Misc images after viewing them.
+
+## Addendum A1 (temperature manipulation, not equal budget) and A2 (equal-budget comparator B9); protocol hash after addenda 5bf642456b50f193
+A1 (T_l fitted on extra labelled passages, Belebele, evaluation on the other two thirds of passages; L=8, N=400, alpha 0.10): plain max-score shrinks from 24.13 to 22.35 (-7.3%) on Qwen2.5-3B, 26.48 to 25.76 (-2.7%) on Qwen2.5-1.5B, 24.98 to 23.70 (-5.1%) on Qwen3-1.7B. M2/B4 goes from -5.9% (raw) to +2.1% (scaled) on Qwen2.5-3B, -0.3% to +1.8% on 1.5B, +0.7% to +0.4% on Qwen3-1.7B. The prediction written beforehand (scale heterogeneity explains the 3B gain) is supported for that model: with per-language temperatures the M2 edge vanishes.
+A2 (post-hoc, written after A1): B9 = per-language temperature fitted on the dev half of the same budget, then plain max-score on the calibration half. L=8, N=400, alpha 0.10, mean total set size; B9 joint coverage 0.900-0.905 in every cell:
+
+| benchmark | model | B4 | M2 | B9 | B9 vs M2 | B9 vs B4 |
+|---|---|---|---|---|---|---|
+| Belebele | Qwen2.5-3B | 24.67 | 22.88 | 22.58 | -1.3% | -8.5% |
+| Belebele | Qwen2.5-1.5B | 26.31 | 25.98 | 25.34 | -2.5% | -3.7% |
+| Belebele | Qwen3-1.7B | 25.27 | 25.18 | 23.99 | -4.7% | -5.1% |
+| XNLI | Qwen2.5-3B | 22.04 | 22.09 | 21.54 | -2.5% | -2.3% |
+| XNLI | Qwen2.5-1.5B | 20.93 | 21.01 | 21.10 | +0.4% | +0.8% |
+| XNLI | Qwen3-1.7B | 22.26 | 22.08 | 21.61 | -2.1% | -2.9% |
+
+Reading: at equal budget, per-language temperature scaling followed by plain max-score is at least as small as M2 in 5 of 6 cells (equal within 0.5% in the sixth) and smaller than plain max-score in 5 of 6. The simple recipe subsumes most of M2's gain: most of what M2's learned scales were doing on these models is rescaling languages whose probabilities are on different scales. B9 was added after A1 was seen, so this is a post-hoc comparison; its status is a hypothesis to be confirmed on a model and benchmark not used so far. Differences between B9 and M2 of 1-3% are near the 3% margin and were not tested with the confirmatory rule.
+Implications: (1) M2 as a stand-alone method is not supported as the contribution; (2) a practical, cheap pipeline (per-language temperature on dev, then joint max-score) looks useful, but per-language temperature scaling and conformal prediction on rescaled scores are each established ideas, so novelty is limited to the benchmark finding and the equal-budget study of their combination for multilingual joint coverage (UNVERIFIED until the novelty dossier search covers temperature-scaled CP specifically).
+
+Figure 1 (schematic, `figures/fig1_schematic.{pdf,png}`, `scripts/make_fig1_schematic.py`): DRAFT, hand-composed after viewing the four figures4papers Misc images. It depicts the B9 recipe (per-language temperature on dev, one joint threshold on calibration), post-hoc but confirmed on fresh XNLI items by A3 (small effects, Qwen only); the right-hand grid is a labelled toy and the 0.63 / 0.90 numbers are measured (Qwen2.5-3B, Belebele, L=8). Revise the banner and panel a if A3 does not confirm B9.
+
+## A3: fresh-data confirmation of B9 (XNLI subset v2: 300 new premises, 900 rows; protocol hash 004165b42a70fa16; 21,600 calls; scripts/analyse_a3.py)
+L=8, N=400, alpha 0.10, mean total set size; B9 joint coverage 0.900-0.904.
+
+| model | B4 | M2 | B9 | B9 vs B4 [95% CI over replicates] | B9 vs M2 |
+|---|---|---|---|---|---|
+| Qwen2.5-3B | 22.34 | 22.05 | 21.56 | -3.5% [-3.7, -3.3] | -2.2% |
+| Qwen2.5-1.5B | 21.01 | 21.19 | 21.33 | +1.5% [+1.3, +1.8] | +0.6% |
+| Qwen3-1.7B | 22.38 | 22.38 | 21.73 | -2.9% [-3.1, -2.6] | -2.9% |
+
+Criterion (i) B9 smaller than B4 with CI below 0 in at least 2 of 3 models: met (2 of 3). Criterion (ii) B9 not worse than M2 by 3% with CI above 0 in any model: met. **B9 is confirmed on fresh XNLI items under the pre-declared rule.**
+Qualifications: the effects are small (about 3%); in Qwen2.5-1.5B, B9 is 1.5% worse than plain max-score (near-chance accuracy outside English and Chinese, so per-language temperatures are poorly determined from N/2 = 200 dev rows); CIs reflect split randomness over the same 300 premises, not sampling of new premises; same benchmark, same models, same prompt as the finding it confirms, so it supports "the effect is not an artefact of the first 300 premises" but not transfer to other models or benchmarks.
+
+## A4: non-Qwen check, SmolLM3-3B (rev a07cc9a0; 14,400 calls; criterion frozen before the full passes)
+Accuracy Belebele: eng 0.834, zho 0.800, fra 0.786, spa 0.769, arb 0.747, tha 0.679, hin 0.607, swh 0.366; XNLI: en 0.574 down to sw 0.371.
+L=8, N=400, alpha 0.10, mean total set size (B9 coverage 0.900-0.903):
+
+| benchmark | B4 | M2 | B9 | B9 vs B4 [95% CI over replicates] | B9 vs M2 |
+|---|---|---|---|---|---|
+| Belebele | 23.53 | 23.78 | 23.00 | -2.3% [-2.7, -1.8] | -3.1% [-3.7, -2.5] |
+| XNLI v1 | 20.90 | 21.02 | 20.82 | -0.4% [-0.6, -0.1] | -1.0% [-1.2, -0.7] |
+
+Per-language calibration joint coverage at L=8: 0.650 (Belebele), 0.680 (XNLI); joint max-score 0.901 / 0.900. The coverage failure reproduces on a non-Qwen model.
+A4 verdict as written: B9 transfers on both benchmarks (CI below 0 against B4, not worse than M2). Qualification: the XNLI gain is 0.4%, within noise of practical relevance and far inside the 3% equivalence margin, so "transfers" there means "does not hurt and is marginally smaller", not a useful gain. The Belebele gain (2.3%) is also below the 3% margin. One non-Qwen model of one family; CIs reflect split randomness only.
+
+## Cumulative B9 vs plain max-score at L=8, N=400, alpha 0.10 (post-hoc recipe; fresh-data confirmation A3 on XNLI v2)
+Belebele: Qwen2.5-3B -8.5%, Qwen2.5-1.5B -3.7%, Qwen3-1.7B -5.1%, SmolLM3-3B -2.3%. XNLI: v1 -2.3%, +0.8%, -2.9%, SmolLM3 -0.4%; v2 (fresh) -3.5%, +1.5%, -2.9%. Direction is mostly favourable and magnitude is 0-9%; largest on Belebele, near zero where models are near chance. Honest summary: a cheap, valid, usually-helpful refinement of plain max-score, not a large effect.
+
+## Re-run after the dev/calibration passage-split fix (2026-12-03; suffix _pfix; scripts/run_all_pfix.sh)
+All 11 logit sets re-run with dev and calibration split by whole passages. B9 vs B4 at L=8, N=400, alpha 0.10 (new): Belebele -8.6, -3.7, -5.2, -2.3; XNLI v1 -2.3, +0.8, -3.0, -0.4; XNLI v2 (fresh) -3.5, +1.5, -2.9. Largest change from the earlier numbers: 0.2 points. M2 vs B4: -7.2, -1.3, -0.4, +0.9 (Belebele), +0.2, +0.3, -0.8, +0.5 (XNLI v1), -1.3, +0.8, -0.0 (XNLI v2). Coverage at the primary L=8, N=400 cells: B4 0.899-0.902, B9 0.899-0.904, M2 0.898-0.904; across all alpha 0.10 cells: B4 0.897-0.905, B9 0.897-0.913, M2 0.897-0.913.
+A3 re-evaluated on the fixed runs: B9 vs B4 -3.5% [-3.8, -3.3], +1.5% [+1.3, +1.7], -2.9% [-3.2, -2.7]; criterion met as before (under the replicate-bootstrap rule only). Split-half check on XNLI v2 (N=200, L=8, B9 vs B4, per half): Qwen2.5-3B -1.7%, -2.9%; Qwen2.5-1.5B +2.0%, +2.0%; Qwen3-1.7B -1.2%, -2.5%. Same signs as the full-sample results in all six half-model cells.
+Gain predictors recomputed with 8 cells (Spearman of g = M2/B4 - 1 at L=8): accuracy SD -0.67, mean sharpness -0.69, SD of sharpness +0.43, mean cross-language score correlation +0.60. Descriptive only.
+Per-language calibration joint coverage CSVs: artifacts/tables/perlang_coverage_<model>.csv for all 8 cells.

@@ -1,0 +1,20 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+0 8 1s
+50 408 39s
+100 808 76s
+150 1208 115s
+200 1608 152s
+250 2008 187s
+300 2408 222s
+350 2808 258s
+400 3208 294s
+450 3608 331s
+500 4008 367s
+550 4408 404s
+600 4808 440s
+650 5208 473s
+700 5608 511s
+750 6008 549s
+800 6408 587s
+850 6808 624s
+calls 7200 acc by lang {'eng_Latn': np.float64(0.809), 'zho_Hans': np.float64(0.78), 'spa_Latn': np.float64(0.779), 'fra_Latn': np.float64(0.788), 'arb_Arab': np.float64(0.689), 'hin_Deva': np.float64(0.548), 'swh_Latn': np.float64(0.353), 'tha_Thai': np.float64(0.692)}

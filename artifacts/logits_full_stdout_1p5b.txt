@@ -1,0 +1,27 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\nigel\.cache\huggingface\hub\models--Qwen--Qwen2.5-1.5B-Instruct. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\nigel\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+0 8 2s
+50 408 32s
+100 808 64s
+150 1208 97s
+200 1608 129s
+250 2008 159s
+300 2408 189s
+350 2808 220s
+400 3208 252s
+450 3608 284s
+500 4008 315s
+550 4408 346s
+600 4808 378s
+650 5208 409s
+700 5608 441s
+750 6008 475s
+800 6408 508s
+850 6808 540s
+calls 7200 acc by lang {'eng_Latn': np.float64(0.803), 'zho_Hans': np.float64(0.772), 'spa_Latn': np.float64(0.723), 'fra_Latn': np.float64(0.766), 'arb_Arab': np.float64(0.684), 'hin_Deva': np.float64(0.48), 'swh_Latn': np.float64(0.357), 'tha_Thai': np.float64(0.648)}

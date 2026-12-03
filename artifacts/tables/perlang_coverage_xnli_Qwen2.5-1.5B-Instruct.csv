@@ -1,0 +1,6 @@
+model,L,per_language_joint_cov,maxscore_joint_cov
+xnli_Qwen2.5-1.5B-Instruct,1,0.9006,0.9006
+xnli_Qwen2.5-1.5B-Instruct,2,0.8523,0.898
+xnli_Qwen2.5-1.5B-Instruct,4,0.742,0.8996
+xnli_Qwen2.5-1.5B-Instruct,6,0.7052,0.8992
+xnli_Qwen2.5-1.5B-Instruct,8,0.6774,0.8996

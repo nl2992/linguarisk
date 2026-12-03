@@ -1,0 +1,95 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+0 8 38s
+50 408 1380s
+100 808 2636s
+150 1208 4402s
+200 1608 4698s
+250 2008 4790s
+300 2408 4904s
+350 2808 5026s
+400 3208 5133s
+450 3608 5256s
+500 4008 5349s
+550 4408 5459s
+600 4808 5559s
+650 5208 5664s
+700 5608 5798s
+750 6008 5962s
+800 6408 6100s
+850 6808 6240s
+calls 7200 acc by lang {'eng_Latn': np.float64(0.886), 'zho_Hans': np.float64(0.843), 'spa_Latn': np.float64(0.824), 'fra_Latn': np.float64(0.85), 'arb_Arab': np.float64(0.796), 'hin_Deva': np.float64(0.592), 'swh_Latn': np.float64(0.414), 'tha_Thai': np.float64(0.766)}
+weights:  21%|##        | 90/434 [00:01<00:07, 48.58it/s]Loading weights:  25%|##4       | 107/434 [00:01<00:05, 61.73it/s]Loading weights:  27%|##7       | 119/434 [00:01<00:05, 61.54it/s]Loading weights:  30%|###       | 131/434 [00:01<00:04, 68.59it/s]Loading weights:  32%|###2      | 139/434 [00:02<00:04, 69.81it/s]Loading weights:  34%|###3      | 147/434 [00:02<00:04, 63.16it/s]Loading weights:  35%|###5      | 154/434 [00:02<00:04, 61.08it/s]Loading weights:  38%|###8      | 166/434 [00:02<00:04, 62.70it/s]Loading weights:  40%|###9      | 173/434 [00:02<00:05, 51.84it/s]Loading weights:  44%|####3     | 189/434 [00:02<00:03, 72.98it/s]Loading weights:  46%|####5     | 198/434 [00:03<00:04, 58.08it/s]Loading weights:  47%|####7     | 206/434 [00:03<00:03, 58.57it/s]Loading weights:  50%|####9     | 216/434 [00:03<00:03, 59.00it/s]Loading weights:  53%|#####2    | 228/434 [00:03<00:03, 60.70it/s]Loading weights:  55%|#####4    | 237/434 [00:03<00:03, 55.92it/s]Loading weights:  58%|#####8    | 252/434 [00:03<00:02, 61.64it/s]Loading weights:  60%|#####9    | 259/434 [00:04<00:03, 54.91it/s]Loading weights:  64%|######3   | 276/434 [00:04<00:02, 64.42it/s]Loading weights:  66%|######6   | 288/434 [00:04<00:02, 64.58it/s]Loading weights:  69%|######9   | 300/434 [00:04<00:02, 64.95it/s]Loading weights:  72%|#######1  | 312/434 [00:04<00:01, 71.26it/s]Loading weights:  74%|#######4  | 323/434 [00:04<00:01, 74.05it/s]Loading weights:  76%|#######6  | 331/434 [00:05<00:01, 68.37it/s]Loading weights:  78%|#######7  | 338/434 [00:05<00:01, 60.61it/s]Loading weights:  80%|#######9  | 346/434 [00:05<00:01, 60.33it/s]Loading weights:  83%|########2 | 359/434 [00:05<00:01, 56.16it/s]Loading weights:  86%|########5 | 372/434 [00:05<00:00, 67.01it/s]Loading weights:  88%|########8 | 382/434 [00:05<00:00, 69.48it/s]Loading weights:  90%|########9 | 390/434 [00:06<00:00, 64.59it/s]Loading weights:  91%|#########1| 397/434 [00:06<00:00, 56.56it/s]Loading weights:  94%|#########3| 407/434 [00:06<00:00, 54.78it/s]Loading weights:  97%|#########6| 419/434 [00:06<00:00, 55.33it/s]Loading weights: 100%|##########| 434/434 [00:06<00:00, 64.97it/s]
+0 8 2s
+50 408 486s
+100 808 1021s
+150 1208 1600s
+200 1608 2113s
+250 2008 2577s
+300 2408 3035s
+350 2808 3520s
+400 3208 4004s
+450 3608 4488s
+Traceback (most recent call last):
+  File "C:\Users\nigel\Desktop\ACL-27\linguarisk\scripts\run_logits.py", line 65, in <module>
+    lg = model(**enc).logits[0, -1].float()
+         ~~~~~^^^^^^^
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\utils\deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\utils\generic.py", line 1040, in wrapper
+    output = func(self, *args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\models\qwen2\modeling_qwen2.py", line 447, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\utils\generic.py", line 1186, in wrapper
+    output = func(self, *args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\utils\output_capturing.py", line 361, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\utils\deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\models\qwen2\modeling_qwen2.py", line 382, in forward
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\utils\deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\models\qwen2\modeling_qwen2.py", line 274, in forward
+    hidden_states = self.input_layernorm(hidden_states)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\nigel\Desktop\ACL-27\kpes-knowledge-collapse\.venv\Lib\site-packages\transformers\models\qwen2\modeling_qwen2.py", line 244, in forward
+    hidden_states = hidden_states * torch.rsqrt(variance + self.variance_epsilon)
+                                                ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: CUDA error: out of memory
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

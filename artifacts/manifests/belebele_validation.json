@@ -1,0 +1,144 @@
+{
+ "rows_out_of_order_before_realign": {
+  "eng_Latn": 0,
+  "zho_Hans": 0,
+  "spa_Latn": 0,
+  "fra_Latn": 0,
+  "arb_Arab": 0,
+  "hin_Deva": 440,
+  "swh_Latn": 0,
+  "tha_Thai": 0
+ },
+ "revision": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+ "n_rows": {
+  "eng_Latn": 900,
+  "zho_Hans": 900,
+  "spa_Latn": 900,
+  "fra_Latn": 900,
+  "arb_Arab": 900,
+  "hin_Deva": 900,
+  "swh_Latn": 900,
+  "tha_Thai": 900
+ },
+ "row_order_aligned": {
+  "eng_Latn": true,
+  "zho_Hans": true,
+  "spa_Latn": true,
+  "fra_Latn": true,
+  "arb_Arab": true,
+  "hin_Deva": true,
+  "swh_Latn": true,
+  "tha_Thai": true
+ },
+ "answer_num_equal_to_eng": {
+  "eng_Latn": 900,
+  "zho_Hans": 900,
+  "spa_Latn": 900,
+  "fra_Latn": 900,
+  "arb_Arab": 900,
+  "hin_Deva": 900,
+  "swh_Latn": 900,
+  "tha_Thai": 900
+ },
+ "answer_num_values": {
+  "eng_Latn": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "zho_Hans": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "spa_Latn": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "fra_Latn": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "arb_Arab": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "hin_Deva": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "swh_Latn": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  },
+  "tha_Thai": {
+   "1": 206,
+   "2": 251,
+   "3": 246,
+   "4": 197
+  }
+ },
+ "n_options_ok": {
+  "eng_Latn": true,
+  "zho_Hans": true,
+  "spa_Latn": true,
+  "fra_Latn": true,
+  "arb_Arab": true,
+  "hin_Deva": true,
+  "swh_Latn": true,
+  "tha_Thai": true
+ },
+ "fields": [
+  "correct_answer_num",
+  "dialect",
+  "ds",
+  "flores_passage",
+  "link",
+  "mc_answer1",
+  "mc_answer2",
+  "mc_answer3",
+  "mc_answer4",
+  "question",
+  "question_number"
+ ],
+ "unique_passages_eng": 488,
+ "unique_passage_ids_by_link_plus_passage_hash": 488,
+ "empty_fields": {
+  "eng_Latn": 0,
+  "zho_Hans": 0,
+  "spa_Latn": 0,
+  "fra_Latn": 0,
+  "arb_Arab": 0,
+  "hin_Deva": 0,
+  "swh_Latn": 0,
+  "tha_Thai": 0
+ },
+ "questions_per_passage": {
+  "2": 412,
+  "1": 76
+ },
+ "majority_answer_rate_eng": 0.2788888888888889,
+ "split_sizes_rows": {
+  "dev": 270,
+  "calib": 449,
+  "test": 181
+ },
+ "split_sizes_passages": {
+  "dev": 146,
+  "calib": 244,
+  "test": 98
+ },
+ "split_overlap_passages": 0
+}

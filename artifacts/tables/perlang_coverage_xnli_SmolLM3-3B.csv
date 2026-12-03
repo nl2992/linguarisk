@@ -1,0 +1,6 @@
+model,L,per_language_joint_cov,maxscore_joint_cov
+xnli_SmolLM3-3B,1,0.8987,0.8987
+xnli_SmolLM3-3B,2,0.8561,0.8994
+xnli_SmolLM3-3B,4,0.7573,0.8998
+xnli_SmolLM3-3B,6,0.7228,0.898
+xnli_SmolLM3-3B,8,0.6805,0.8997

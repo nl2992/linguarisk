@@ -1,0 +1,6 @@
+model,L,per_language_joint_cov,maxscore_joint_cov
+Qwen3-1.7B,1,0.9034,0.9034
+Qwen3-1.7B,2,0.8494,0.9041
+Qwen3-1.7B,4,0.7084,0.904
+Qwen3-1.7B,6,0.6485,0.9048
+Qwen3-1.7B,8,0.5873,0.9024
