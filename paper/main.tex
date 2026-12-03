@@ -19,7 +19,7 @@
 \maketitle
 
 \begin{abstract}
-A multilingual system that answers one question in several languages is often asked for a prediction set that contains the correct option in every language at once.
+A multilingual system that answers one question in several languages may be asked for a prediction set that contains the correct option in every language at once.
 Calibrating each language separately does not provide this.
 On Belebele and XNLI with four open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.59 to 0.71 across eight languages.
 A single threshold on the maximum nonconformity score across languages holds mean joint coverage of 0.897 to 0.905 in every cell.
@@ -31,7 +31,7 @@ We describe the protocol, release cached logits and scripts in the supplementary
 \end{abstract}
 
 \section{Introduction}
-Many multilingual deployments return the same answer in several languages, or check one answer against its translations.
+Some multilingual systems return the same answer in several languages, or check one answer against its translations.
 A conformal prediction set for each language gives each language its own coverage guarantee \citep{angelopoulos2021gentle}.
 It does not tell us how often the correct option lies in all of the sets at once.
 For a user who needs every language to be right, the joint event is the one that matters.
@@ -45,13 +45,13 @@ Joint coverage across several outputs is a known problem.
 Joint coverage of a parameter and a new observation has been studied \citep{dobriban2023joint}, and a Bonferroni correction over components is the usual conservative remedy \citep{kotte2026pasc}.
 A threshold on the maximum score over components gives finite-sample joint coverage with a single quantile; this is used for pipeline stages \citep{kotte2026pasc} and for time steps, with learned weights \citep{cleaveland2023linear}.
 Recent papers report that a single confidence threshold behaves unequally across languages \citep{yao2026threshold,suppa2026xdecidebench}, and per-language conformal thresholds restore coverage in African-language classification \citep{vangala2026threshold}.
-None of these gives a joint guarantee across translations of one item.
+We found no translation-specific joint evaluation in the work we examined.
 Aggregating several views of one instance has been studied for p-values \citep{fermanian2025multiple}, but not with one set per language.
 We found no controlled comparison of joint methods at equal labelled budget on parallel multilingual model outputs.
 
 \paragraph{Contributions, at the strength of the evidence.}
 \begin{enumerate}
-\item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models. A plain joint max-score threshold restores nominal joint coverage (mean coverage 0.897 to 0.905 for every model, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
+\item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models. A plain joint max-score threshold gives mean empirical joint coverage near 0.90 on these pools (mean coverage 0.897 to 0.905 for every model, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
 \item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. The baselines from the literature rarely beat plain max-score on these logits; our own scale vector is 7.2 percent smaller in one cell and within 1.3 percent elsewhere.
 \item We evaluate a simple recipe: per-language temperature \citep{guo2017calibration} on a development half, followed by the joint threshold on a calibration half. It was added after a temperature manipulation, so it is a post-hoc finding. A fresh-data check on 300 new XNLI premises met a pre-declared criterion under the replicate-bootstrap rule; the gains are small and vary by model.
 \end{enumerate}
@@ -59,7 +59,7 @@ We found no controlled comparison of joint methods at equal labelled budget on p
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig1_schematic.pdf}
-\caption{Setting and recipe. (a)~Each item has $L$ translations; a frozen model gives option logits per language. Per-language temperatures are fitted on a development half, and one joint max-score threshold is set on the calibration half. (b)~Toy grid of items by languages (illustrative): per-language thresholds cover each column at 90\% but few rows completely. The measured joint coverage for Qwen2.5-3B on Belebele at $L=8$ is 0.63 per language against 0.90 joint.}
+\caption{Setting and recipe. (a)~Each item has $L$ translations; a frozen model gives option logits per language. Per-language temperatures are fitted on a development half, and one joint max-score threshold is set on the calibration half. (b)~Toy grid of items by languages (illustrative): per-language thresholds cover each column at 90\% but few rows completely. For Qwen2.5-3B on Belebele at $L=8$, joint coverage is 0.63 with per-language calibration and 0.90 with the joint threshold.}
 \label{fig:schematic}
 \end{figure*}
 
@@ -121,10 +121,16 @@ On the fresh XNLI subset the changes are $-3.5$, $+1.5$ and $-2.9$ percent for t
 A split-half check at $N=200$ on that subset (Qwen models only; none was run for Belebele or SmolLM3-3B) gives the same signs in both halves for all three models ($-1.7$ and $-2.9$, $+2.0$ and $+2.0$, $-1.2$ and $-2.5$ percent).
 M2 is 7.2 percent smaller than B4 for Qwen2.5-3B on Belebele and within 1.3 percent of B4 in every other $L=8$ cell ($-1.3$ to $+0.9$ percent).
 B3, B6, B8 and CL are larger than B4 in every Belebele cell (0.6 to 18.0 percent) and between $-0.7$ and $+5.6$ percent on XNLI (Table~\ref{tab:base}).
-The practical points are that joint calibration is needed, that a single joint threshold is a strong baseline, and that per-language temperature is a cheap addition that gave smaller sets in 9 of 11 model-and-subset cells, by 0.4 to 8.6 percent.
+The practical points are that a simultaneous-coverage procedure is needed for this target, that a single joint threshold is a strong baseline, and that per-language temperature is a cheap addition that gave smaller sets in 9 of 11 model-and-subset cells, by 0.4 to 8.6 percent.
 Only four of the eleven reductions exceed 3 percent, the equivalence margin fixed in the protocol, and the intervals reflect split randomness only.
 The two exceptions are Qwen2.5-1.5B on both XNLI subsets ($+0.8$ and $+1.5$ percent); we conjecture, without testing it, that per-language temperatures are poorly determined from about 200 development rows when accuracy is near chance.
 The sets are not small: at $L=8$ and 0.90 joint coverage they contain about 2.9 to 3.3 of 4 options per language on Belebele (B4), so the gains are relative. On XNLI they contain 2.6 to 2.8 of 3 options.
+
+\paragraph{Independent-unit check.}
+The main grid treats rows of one passage as separate items. We therefore repeated the comparison with one item per passage or premise ($N=200$: 100 development, 100 calibration, remainder test), a shared temperature (BS) as an extra arm, and a bootstrap over items that refits everything.
+The pre-declared criterion was not met: B9 was smaller than B4 in all four Belebele models ($-1.8$ to $-11.2$ percent) but no Holm-adjusted contrast was significant, and the intervals are wide (for example $-33.6$ to $+9.1$ percent for Qwen2.5-3B).
+Over 19 further role assignments, the median change of B9 against B4 was $-2.6$ to $-9.7$ percent on Belebele, against $+1.5$ to $+2.4$ percent for the shared temperature, which suggests that the gain comes from per-language differences and not from temperature scaling in general.
+We treat this as suggestive only; with 100 development items the temperatures are poorly determined.
 
 \section{Conclusion}
 Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score restores it, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
@@ -133,7 +139,7 @@ Per-language conformal calibration does not give joint coverage across translati
 We test four models from two developers, two benchmarks, one prompt each, and eight languages; several languages are near chance for the smaller models, and SmolLM3-3B lists support for six languages, fewer than the eight used here.
 Temperature scaling and joint max-score thresholds are established ideas, so the contribution is the setting, the equal-budget comparison and the recipe, not a new method.
 Our B8 and CL baselines are adaptations of methods designed for other tasks, and M2 and B9 were developed within the same project; B9 was proposed after a manipulation result.
-Intervals reflect split randomness over a fixed pool of 488 passages (Belebele) and 300 premises per XNLI subset; they do not capture sampling of new passages.
+The independent-unit check above did not reach significance. Intervals in the main grid reflect split randomness over a fixed pool of 488 passages (Belebele) and 300 premises per XNLI subset; they do not capture sampling of new passages.
 Our literature search covered arXiv, web search and the sources cited; Semantic Scholar was unavailable, and several closely related papers were read from abstracts only.
 We make no claim about generation tasks, other model families or more languages.
 
