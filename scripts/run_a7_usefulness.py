@@ -56,23 +56,24 @@ def cells():
         yield "XNLI v3", m, z["logits"].astype(float), z["y"], list(z["langs"]), ORD_X, perm[:200], perm[200:400], perm[400:]
 
 
-rows, ci = [], []
-for bench, m, lg_all, y, langs, order, dev, cal, te in cells():
-    for L in LS:
-        lg = lg_all[:, [langs.index(l) for l in order[:L]]]
-        for a in ALPHAS:
-            for arm, r in arms(lg, y, dev, cal, te, a).items():
-                rows.append(dict(bench=bench, model=m, L=L, alpha=a, arm=arm, **r))
-    lg = lg_all[:, [langs.index(l) for l in order]]
-    rng = np.random.default_rng(7)
-    bs = {a: [] for a in ARMS}
-    for _ in range(B):
-        r = arms(lg, y, rng.choice(dev, len(dev)), rng.choice(cal, len(cal)), rng.choice(te, len(te)), 0.10)
+if __name__ == "__main__":
+    rows, ci = [], []
+    for bench, m, lg_all, y, langs, order, dev, cal, te in cells():
+        for L in LS:
+            lg = lg_all[:, [langs.index(l) for l in order[:L]]]
+            for a in ALPHAS:
+                for arm, r in arms(lg, y, dev, cal, te, a).items():
+                    rows.append(dict(bench=bench, model=m, L=L, alpha=a, arm=arm, **r))
+        lg = lg_all[:, [langs.index(l) for l in order]]
+        rng = np.random.default_rng(7)
+        bs = {a: [] for a in ARMS}
+        for _ in range(B):
+            r = arms(lg, y, rng.choice(dev, len(dev)), rng.choice(cal, len(cal)), rng.choice(te, len(te)), 0.10)
+            for a in ARMS:
+                bs[a].append([r[a]["cov"], r[a]["size"], r[a]["removed"], r[a]["full"], r[a]["le2"]])
         for a in ARMS:
-            bs[a].append([r[a]["cov"], r[a]["size"], r[a]["removed"], r[a]["full"], r[a]["le2"]])
-    for a in ARMS:
-        v = np.array(bs[a])
-        ci.append(dict(bench=bench, model=m, arm=a, **{f"{k}_{p}": np.percentile(v[:, i], q) for i, k in enumerate(["cov", "size", "removed", "full", "le2"]) for p, q in (("lo", 2.5), ("hi", 97.5))}))
-    print(bench, m, "done", flush=True)
-pd.DataFrame(rows).round(4).to_csv(ROOT / "artifacts/tables/a7_grid.csv", index=False)
-pd.DataFrame(ci).round(4).to_csv(ROOT / "artifacts/tables/a7_ci_L8_a10.csv", index=False)
+            v = np.array(bs[a])
+            ci.append(dict(bench=bench, model=m, arm=a, **{f"{k}_{p}": np.percentile(v[:, i], q) for i, k in enumerate(["cov", "size", "removed", "full", "le2"]) for p, q in (("lo", 2.5), ("hi", 97.5))}))
+        print(bench, m, "done", flush=True)
+    pd.DataFrame(rows).round(4).to_csv(ROOT / "artifacts/tables/a7_grid.csv", index=False)
+    pd.DataFrame(ci).round(4).to_csv(ROOT / "artifacts/tables/a7_ci_L8_a10.csv", index=False)

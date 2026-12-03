@@ -22,7 +22,7 @@
 A multilingual system that answers one question in several languages may be asked for a prediction set that contains the correct option in every language at once.
 Calibrating each language separately does not provide this.
 On Belebele and XNLI with four open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.59 to 0.71 across eight languages.
-A single threshold on the maximum nonconformity score across languages holds mean joint coverage of 0.897 to 0.905 in every cell.
+A single threshold on the maximum nonconformity score across languages gives mean joint coverage of 0.897 to 0.905 over repeated row-level re-partitions; in single-split independent-unit checks its coverage ranges from 0.83 to 0.94.
 
 At equal labelled budget, a scaling-score baseline, a learned-weight baseline and development-normalised scales are almost never smaller than that plain joint threshold; a development-optimised scale vector is clearly smaller in one cell of eleven (7.2 percent) and otherwise within 1.3 percent.
 A simple variant gives smaller sets in most row-level cells: fit one temperature per language on a development half, then apply the joint threshold on the other half.
@@ -137,6 +137,8 @@ Table~\ref{tab:use} maps usefulness on the independent-unit data (full grid over
 At $\alpha=0.10$ and $L=1$ or 2, joint sets have at most two options in every language for 35 to 100 percent of items, depending on model and benchmark.
 At $L=8$ this share is 0 to 2.2 percent, and 37 to 77 percent of item-language pairs receive the full option list, so for these small models an eight-language joint set at 0.90 is close to uninformative.
 Per-language calibration looks more informative (up to 25 percent of items at $L=8$) only because it misses the joint target (0.51 to 0.70 joint coverage).
+Usefulness also depends on which languages are bundled, not only on how many: across all 28 pairs and 70 four-language subsets, the share of items with at most two options in every language ranges from 0.03 to 0.93 (pairs) and 0.01 to 0.52 (fours) for Qwen2.5-3B on Belebele, and the share rises with the weakest language's development accuracy (Spearman 0.71 to 0.96 for pairs and 0.81 to 0.92 for fours across the six cells, partly by construction since weak languages force large sets).
+The fixed order used above, which starts with English, is therefore a favourable bundle for small $L$.
 A half-way shrinkage of per-language temperatures toward a shared value (BH, weight fixed in advance, exploratory) was within 0.7 in mean total set size of B9 in all six cells.
 
 \section{Conclusion}

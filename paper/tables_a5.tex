@@ -15,8 +15,10 @@ XNLI & SmolLM3-3B & 20.9 & 21.6 & 21.1 & +1.1 [-2, 7] & -1.9 & 0.91 & 0.92 \\
 XNLI fresh & Qwen2.5-3B & 22.0 & 21.7 & 20.4 & -7.1 [-15, 3] & -5.8 & 0.89 & 0.83 \\
 XNLI fresh & Qwen2.5-1.5B & 20.8 & 20.5 & 21.9 & +5.1 [-4, 10] & +6.9 & 0.88 & 0.92 \\
 XNLI fresh & Qwen3-1.7B & 22.1 & 21.8 & 21.8 & -1.5 [-8, 3] & -0.2 & 0.87 & 0.91 \\
+XNLI v3 & Qwen3-1.7B & 22.0 & 22.3 & 21.8 & -0.8 [-4, 3] & -2.4 & 0.88 & 0.90 \\
+XNLI v3 & SmolLM3-3B & 21.0 & 20.9 & 20.9 & -0.4 [-4, 5] & +0.2 & 0.90 & 0.92 \\
 \bottomrule
 \end{tabular}
-\caption{Independent-unit check ($L=8$, $\alpha=0.10$): one item per passage or premise, 100 development, 100 calibration, rest test, one frozen role assignment; intervals from 1{,}000 bootstrap draws over items that refit temperatures and thresholds. Sizes are mean total set sizes on test; no Holm-adjusted contrast is significant. BS: one shared temperature.}
+\caption{Independent-unit check ($L=8$, $\alpha=0.10$): one item per passage or premise, one frozen role assignment (100 development and 100 calibration items; XNLI v3: 200 and 200, 400 test); intervals from 1{,}000 bootstrap draws over items that refit temperatures and thresholds. Sizes are mean total set sizes on test; no Holm-adjusted contrast is significant. BS: one shared temperature.}
 \label{tab:a5}
 \end{table*}

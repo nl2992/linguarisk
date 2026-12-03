@@ -74,6 +74,12 @@ a5 = pd.read_csv(ROOT / "artifacts/tables/a5_ablation.csv")
 r4 = []
 for _, x in a5.iterrows():
     r4.append(f"{x.bench} & {x.model} & {x.size_B4:.1f} & {x.size_BS:.1f} & {x.size_B9:.1f} & {f1(x.B9_vs_B4)} [{x.B9_vs_B4_lo:.0f}, {x.B9_vs_B4_hi:.0f}] & {f1(x.B9_vs_BS)} & {x.cov_B4:.2f} & {x.cov_B9:.2f} {BS}{BS}")
+a6p = pd.read_csv(ROOT / "artifacts/tables/a6_primary.csv").set_index("model")
+a6g = pd.read_csv(ROOT / "artifacts/tables/a6_grid.csv")
+for model in a6p.index:
+    g6 = a6g[(a6g.model == model) & (a6g.alpha == 0.10)].set_index("arm")
+    x = a6p.loc[model]
+    r4.append(f"XNLI v3 & {model} & {g6['size']['B4']:.1f} & {g6['size']['BS']:.1f} & {g6['size']['B9']:.1f} & {f1(x.B9_vs_B4)} [{x.lo:.0f}, {x.hi:.0f}] & {f1(x.B9_vs_BS)} & {x.cov_B4:.2f} & {x.cov_B9:.2f} {BS}{BS}")
 t4 = r"""\begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccccccc}
@@ -83,7 +89,7 @@ Data & Model & B4 & BS & B9 & B9 vs B4 (\%) [95\% CI] & B9 vs BS (\%) & Cov B4 &
 """ + "\n".join(r4) + r"""
 \bottomrule
 \end{tabular}
-\caption{Independent-unit check ($L=8$, $\alpha=0.10$): one item per passage or premise, 100 development, 100 calibration, rest test, one frozen role assignment; intervals from 1{,}000 bootstrap draws over items that refit temperatures and thresholds. Sizes are mean total set sizes on test; no Holm-adjusted contrast is significant. BS: one shared temperature.}
+\caption{Independent-unit check ($L=8$, $\alpha=0.10$): one item per passage or premise, one frozen role assignment (100 development and 100 calibration items; XNLI v3: 200 and 200, 400 test); intervals from 1{,}000 bootstrap draws over items that refit temperatures and thresholds. Sizes are mean total set sizes on test; no Holm-adjusted contrast is significant. BS: one shared temperature.}
 \label{tab:a5}
 \end{table*}
 """
