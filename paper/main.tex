@@ -1,5 +1,3 @@
-% LinguaRisk, ACL 2027 submission draft (anonymous, review mode). Source of prose: paper/draft_v0.md (reviewed; see docs/decision_log.md).
-% Numbers in tables come from scripts/make_tables.py (artifacts/tables/*.csv). Figures: figures/fig1_schematic, figures/fig2_coverage_gain.
 \documentclass[11pt]{article}
 \usepackage[review]{acl}
 \usepackage{times}
@@ -24,12 +22,12 @@
 A multilingual system that answers one question in several languages is often asked for a prediction set that contains the correct option in every language at once.
 Calibrating each language separately does not provide this.
 On Belebele and XNLI with four open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.59 to 0.71 across eight languages.
-A single threshold on the maximum nonconformity score across languages holds 0.897 to 0.905 in every cell.
+A single threshold on the maximum nonconformity score across languages holds mean joint coverage of 0.897 to 0.905 in every cell.
 
-At equal labelled budget, learned per-language scales, a scaling-score baseline and a learned-weight baseline rarely give smaller sets than that plain joint threshold.
+At equal labelled budget, a scaling-score baseline, a learned-weight baseline and development-normalised scales are almost never smaller than that plain joint threshold; a development-optimised scale vector is clearly smaller in one cell of eleven (7.2 percent) and otherwise within 1.3 percent.
 A simple variant does better in most cells: fit one temperature per language on a development half, then apply the joint threshold on the other half.
 It shrinks sets by 2.3 to 8.6 percent on Belebele and by 0.4 to 3.5 percent on XNLI where it helps, and it is 0.8 to 1.5 percent larger in one weak model.
-We describe the protocol, release cached logits and scripts, and list what we did not test.
+We describe the protocol, release cached logits and scripts in the supplementary material, and list what we did not test.
 \end{abstract}
 
 \section{Introduction}
@@ -44,17 +42,17 @@ Errors in different languages are correlated but not identical, so the probabili
 In our experiments it falls from 0.90 at $L=1$ to between 0.59 and 0.71 at $L=8$ (Figure~\ref{fig:cov}a).
 
 Joint coverage across several outputs is a known problem.
-Bonferroni correction is the standard remedy, and it is conservative \citep{dobriban2023joint}.
+Joint coverage of a parameter and a new observation has been studied \citep{dobriban2023joint}, and a Bonferroni correction over components is the usual conservative remedy \citep{kotte2026pasc}.
 A threshold on the maximum score over components gives finite-sample joint coverage with a single quantile; this is used for pipeline stages \citep{kotte2026pasc} and for time steps, with learned weights \citep{cleaveland2023linear}.
-Recent papers report per-language coverage gaps in multilingual classification \citep{yao2026threshold,suppa2026xdecidebench}.
-They report or fit per-language or per-group thresholds, as do per-language conformal thresholds for African-language classification \citep{vangala2026threshold}, and none gives a joint guarantee across translations of one item.
+Recent papers report that a single confidence threshold behaves unequally across languages \citep{yao2026threshold,suppa2026xdecidebench}, and per-language conformal thresholds restore coverage in African-language classification \citep{vangala2026threshold}.
+None of these gives a joint guarantee across translations of one item.
 Aggregating several views of one instance has been studied for p-values \citep{fermanian2025multiple}, but not with one set per language.
 We found no controlled comparison of joint methods at equal labelled budget on parallel multilingual model outputs.
 
 \paragraph{Contributions, at the strength of the evidence.}
 \begin{enumerate}
-\item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models. A plain joint max-score threshold restores nominal joint coverage (0.897 to 0.905 across all $\alpha=0.10$ cells).
-\item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. The learned-scale variants rarely beat plain max-score on these logits.
+\item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models. A plain joint max-score threshold restores nominal joint coverage (mean coverage 0.897 to 0.905 for every model, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
+\item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. The baselines from the literature rarely beat plain max-score on these logits; our own scale vector is 7.2 percent smaller in one cell and within 1.3 percent elsewhere.
 \item We evaluate a simple recipe: per-language temperature \citep{guo2017calibration} on a development half, followed by the joint threshold on a calibration half. It was added after a temperature manipulation, so it is a post-hoc finding. A fresh-data check on 300 new XNLI premises met a pre-declared criterion under the replicate-bootstrap rule; the gains are small and vary by model.
 \end{enumerate}
 
@@ -73,7 +71,7 @@ The nonconformity score is $s_l = 1-p_l(y)$, where $y$ is the correct option.
 The set for language $l$ is $\{k : 1-p_l(k)\le q_l\}$.
 The event of interest is that the correct option lies in every language's set.
 An item is a question with its $L$ translations.
-Items that share a passage (Belebele) or a premise (XNLI) are not independent, so we treat the passage or premise as the exchangeable unit, split by it, and check item-level coverage empirically.
+Items that share a passage (Belebele) or a premise (XNLI) are not independent. We split by passage or premise, but the conformal quantile is computed over items, so the finite-sample guarantee below holds only under exchangeability of items, which clustering violates; we therefore check coverage empirically.
 
 \paragraph{Methods.}
 Per-language calibration (B2: each language at level $1-\alpha$) is the coverage baseline.
@@ -85,7 +83,7 @@ B8 is a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}; 
 CL is a learned scale vector fitted on the development half in the spirit of \citet{cleaveland2023linear}, whose method targets time series, so ours is an adaptation.
 M2 chooses scales on the development half to minimise mean total set size, then fits the joint threshold on the calibration half.
 B9 fits one temperature per language on the development half by negative log-likelihood, rescales the probabilities, and applies the B4 threshold on the calibration half to the rescaled probabilities.
-For any scales or temperatures fixed before the calibration items are seen, the joint threshold has the usual finite-sample guarantee under exchangeability of items.
+For scales or temperatures fixed before the calibration items are seen, the joint threshold has the usual finite-sample guarantee if items are exchangeable; with clustered items this is an approximation, which Table~\ref{tab:cov} checks empirically.
 The development and calibration halves are split by whole passages.
 All methods use the same total labelled budget: methods without a development stage use all $N$ labelled items for calibration, and methods with one split $N$ into development and calibration halves.
 
@@ -100,7 +98,7 @@ XNLI \citep{conneau2018xnli} contributes 900 rows from 300 premises in the same 
 Protocols were frozen before the runs and are included with the code; addenda are dated before their runs, except one post-hoc comparator (B9), which is labelled as such.
 We use $N=400$ labelled items and $\alpha=0.10$ as the primary setting, with 200 replicates of passage-level re-partitioning.
 Intervals from a paired bootstrap over replicates reflect split randomness only: the replicates re-partition one fixed pool of passages, so they understate uncertainty about new passages.
-A passage-level cluster bootstrap, planned in the first protocol, was not carried out; we replaced it with a split-half check, and we report verdicts such as the confirmation criterion as ``met under the pre-declared replicate-bootstrap rule''.
+A passage-level cluster bootstrap, planned in the first protocol, was not carried out; we replaced it with a split-half check on the fresh XNLI subset only, and we report verdicts such as the confirmation criterion as ``met under the pre-declared replicate-bootstrap rule''.
 An earlier version split development and calibration rows by position; we fixed this to whole passages and re-ran every cell (set-size comparisons changed by at most 0.2 points).
 
 \section{Results}
@@ -109,7 +107,7 @@ An earlier version split development and calibration rows by position; we fixed 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig2_coverage_gain.pdf}
-\caption{(a)~Joint coverage of per-language calibration against the number of languages, eight model-by-benchmark cells; the target is 0.90. (b)~Mean total set size of B9 (bars) and M2 (diamonds) relative to plain max-score (B4) at $L=8$, $N=400$, eleven cells.}
+\caption{(a)~Joint coverage of per-language calibration against the number of languages, eight model-by-benchmark cells, with languages added in a fixed order starting with English; the target is 0.90. (b)~Mean total set size of B9 (bars) and M2 (diamonds) relative to plain max-score (B4) at $L=8$, $N=400$, eleven cells.}
 \label{fig:cov}
 \end{figure*}
 
@@ -120,15 +118,16 @@ B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and bo
 \paragraph{Set size.}
 Against B4 at $L=8$, B9 changes mean total set size by $-8.6$, $-3.7$, $-5.2$ and $-2.3$ percent on Belebele, and by $-2.3$, $+0.8$, $-3.0$ and $-0.4$ percent on the first XNLI subset (Table~\ref{tab:size}).
 On the fresh XNLI subset the changes are $-3.5$, $+1.5$ and $-2.9$ percent for the three Qwen models.
-A split-half check at $N=200$ on that subset gives the same signs in both halves for all three models ($-1.7$ and $-2.9$, $+2.0$ and $+2.0$, $-1.2$ and $-2.5$ percent).
+A split-half check at $N=200$ on that subset (Qwen models only; none was run for Belebele or SmolLM3-3B) gives the same signs in both halves for all three models ($-1.7$ and $-2.9$, $+2.0$ and $+2.0$, $-1.2$ and $-2.5$ percent).
 M2 is 7.2 percent smaller than B4 for Qwen2.5-3B on Belebele and within 1.3 percent of B4 in every other $L=8$ cell ($-1.3$ to $+0.9$ percent).
 B3, B6, B8 and CL are larger than B4 in every Belebele cell (0.6 to 18.0 percent) and between $-0.7$ and $+5.6$ percent on XNLI (Table~\ref{tab:base}).
 The practical points are that joint calibration is needed, that a single joint threshold is a strong baseline, and that per-language temperature is a cheap addition that gave smaller sets in 9 of 11 model-and-subset cells, by 0.4 to 8.6 percent.
-The two exceptions are Qwen2.5-1.5B on both XNLI subsets ($+0.8$ and $+1.5$ percent), a model near chance outside English and Chinese.
-The sets are not small: at $L=8$ and 0.90 joint coverage they contain about 2.9 to 3.3 of 4 options per language on Belebele (B4), so the gains are relative.
+Only four of the eleven reductions exceed 3 percent, the equivalence margin fixed in the protocol, and the intervals reflect split randomness only.
+The two exceptions are Qwen2.5-1.5B on both XNLI subsets ($+0.8$ and $+1.5$ percent); we conjecture, without testing it, that per-language temperatures are poorly determined from about 200 development rows when accuracy is near chance.
+The sets are not small: at $L=8$ and 0.90 joint coverage they contain about 2.9 to 3.3 of 4 options per language on Belebele (B4), so the gains are relative. On XNLI they contain 2.6 to 2.8 of 3 options.
 
 \section{Conclusion}
-Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score restores it, and is hard to beat in size with learned scales on these models. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
+Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score restores it, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
 
 \section*{Limitations}
 We test four models from two developers, two benchmarks, one prompt each, and eight languages; several languages are near chance for the smaller models, and SmolLM3-3B lists support for six languages, fewer than the eight used here.
