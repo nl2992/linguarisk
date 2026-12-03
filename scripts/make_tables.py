@@ -89,4 +89,26 @@ Data & Model & B4 & BS & B9 & B9 vs B4 (\%) [95\% CI] & B9 vs BS (\%) & Cov B4 &
 """
 (ROOT / "paper/tables_a5.tex").write_text(t4, encoding="utf-8")
 
+g7 = pd.read_csv(ROOT / "artifacts/tables/a7_grid.csv")
+r5 = []
+for (bench, model), d in g7[(g7.alpha == 0.10) & (g7.arm == "B4")].groupby(["bench", "model"], sort=False):
+    d = d.set_index("L")
+    p8 = g7[(g7.alpha == 0.10) & (g7.arm == "PL") & (g7.L == 8) & (g7.bench == bench) & (g7.model == model)].iloc[0]
+    r5.append(f"{bench} & {model} & " + " & ".join(f"{d.le2[L]:.2f}" for L in (1, 2, 4, 8)) + f" & {d.full[8]:.2f} & {p8.le2:.2f} {BS}{BS}")
+t5 = r"""\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llcccccc}
+\toprule
+ &  & \multicolumn{4}{c}{B4: $\le 2$ options, all languages} & B4 full & PL \\
+Data & Model & $L{=}1$ & 2 & 4 & 8 & set, $L{=}8$ & $\le 2$, $L{=}8$ \\
+\midrule
+""" + "\n".join(r5) + r"""
+\bottomrule
+\end{tabular}}
+\caption{Usefulness on independent units ($\alpha=0.10$, one frozen role assignment, point estimates). Share of test items whose joint set has at most two options in every language, by number of languages $L$; share of item-language pairs with the full option list ($L=8$); and the same at-most-two share for per-language calibration (PL), which does not reach 0.90 joint coverage.}
+\label{tab:use}
+\end{table}
+"""
+(ROOT / "paper/tables_use.tex").write_text(t5, encoding="utf-8")
+
 print("ok", len(r1), len(r2))

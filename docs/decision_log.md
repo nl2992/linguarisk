@@ -78,3 +78,4 @@ After the passage-split fix every set-size comparison moved by at most 0.2 point
 
 ## 2026-12-03 citation audit (partial)
 11 entries verified against arXiv abstract pages and written to paper/references.bib; Cleaveland 2304.01075 is a time-series paper whose venue the page does not state (AAAI 2024 from an earlier summary is unverified); Rousseau and Messoudi is CoPA 2026. Vovk book, Qwen3, SmolLM3, Vangala poster remain unverified.
+- 2026-12-04: switched target from ACL short (4 pages) to long (8 pages) because the independent-unit evidence (A5, A6, A7 usefulness map) needs space; body is about 5 pages. Codex review 3 score 4; A7 run on independent units (usefulness grid: eight-language joint sets at 0.90 are close to uninformative for these small models; B4 beats most baselines; BH exploratory).
