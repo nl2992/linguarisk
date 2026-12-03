@@ -54,7 +54,7 @@ Benchmark & Model & B4 size & M2 size & B9 size & M2 vs B4 (\%) & B9 vs B4 (\%) 
 \label{tab:size}
 \end{table*}
 """
-t3 = r"""\begin{table}[t]
+t3 = r"""\begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccccc}
 \toprule
@@ -65,7 +65,7 @@ Data & Model & B4 size & B3 & B6 & B8 & CL \\
 \end{tabular}
 \caption{Set size of the remaining baselines relative to B4 (\%, $L=8$, $N=400$, $\alpha=0.10$); positive means larger than B4. B3: Bonferroni; B6: development-normalised scales; B8: scaling-score rectangle; CL: learned weights.}
 \label{tab:base}
-\end{table}
+\end{table*}
 """
 (ROOT / "paper/tables.tex").write_text(t1 + "\n" + t2, encoding="utf-8")
 (ROOT / "paper/tables_app.tex").write_text(t3, encoding="utf-8")

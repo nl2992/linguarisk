@@ -13,7 +13,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 
-\title{Joint Conformal Prediction Sets Across Translations:\\Per-Language Calibration Fails, and a Simple Variant Helps a Little}
+\title{Joint Conformal Prediction Sets Across Translations\\of Multiple-Choice Questions}
 
 \author{Anonymous ACL submission}
 
@@ -24,9 +24,9 @@
 A multilingual system that answers one question in several languages is often asked for a prediction set that contains the correct option in every language at once.
 Calibrating each language separately does not provide this.
 On Belebele and XNLI with four open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.59 to 0.71 across eight languages.
-A single threshold on the maximum normalised score holds 0.897 to 0.905 in every cell.
+A single threshold on the maximum nonconformity score across languages holds 0.897 to 0.905 in every cell.
 
-At equal labelled budget, learned per-language scales and two scaling-score baselines rarely give smaller sets than that plain joint threshold.
+At equal labelled budget, learned per-language scales, a scaling-score baseline and a learned-weight baseline rarely give smaller sets than that plain joint threshold.
 A simple variant does better in most cells: fit one temperature per language on a development half, then apply the joint threshold on the other half.
 It shrinks sets by 2.3 to 8.6 percent on Belebele and by 0.4 to 3.5 percent on XNLI where it helps, and it is 0.8 to 1.5 percent larger in one weak model.
 We describe the protocol, release cached logits and scripts, and list what we did not test.
@@ -45,11 +45,11 @@ In our experiments it falls from 0.90 at $L=1$ to between 0.59 and 0.71 at $L=8$
 
 Joint coverage across several outputs is a known problem.
 Bonferroni correction is the standard remedy, and it is conservative \citep{dobriban2023joint}.
-A threshold on the maximum of normalised scores gives exact finite-sample joint coverage with a single quantile \citep{kotte2026pasc,cleaveland2023linear}.
+A threshold on the maximum score over components gives finite-sample joint coverage with a single quantile; this is used for pipeline stages \citep{kotte2026pasc} and for time steps, with learned weights \citep{cleaveland2023linear}.
 Recent papers report per-language coverage gaps in multilingual classification \citep{yao2026threshold,suppa2026xdecidebench}.
-They fit per-language or per-group thresholds, not a joint threshold over translations.
-To our knowledge, nobody has published a controlled comparison of joint methods at equal labelled budget on real multilingual model outputs.
-Our search covered only the sources in our novelty dossier, so this is a statement about that search, not about the literature.
+They report or fit per-language or per-group thresholds, as do per-language conformal thresholds for African-language classification \citep{vangala2026threshold}, and none gives a joint guarantee across translations of one item.
+Aggregating several views of one instance has been studied for p-values \citep{fermanian2025multiple}, but not with one set per language.
+We found no controlled comparison of joint methods at equal labelled budget on parallel multilingual model outputs.
 
 \paragraph{Contributions, at the strength of the evidence.}
 \begin{enumerate}
@@ -72,8 +72,8 @@ A model returns option probabilities $p_l$ in each language $l$.
 The nonconformity score is $s_l = 1-p_l(y)$, where $y$ is the correct option.
 The set for language $l$ is $\{k : 1-p_l(k)\le q_l\}$.
 The event of interest is that the correct option lies in every language's set.
-The exchangeable unit is the semantic item, a question with its $L$ translations.
-Data are split by passage (Belebele) or premise (XNLI), so that items sharing a passage never fall on opposite sides of a split.
+An item is a question with its $L$ translations.
+Items that share a passage (Belebele) or a premise (XNLI) are not independent, so we treat the passage or premise as the exchangeable unit, split by it, and check item-level coverage empirically.
 
 \paragraph{Methods.}
 Per-language calibration (B2: each language at level $1-\alpha$) is the coverage baseline.
@@ -91,7 +91,7 @@ All methods use the same total labelled budget: methods without a development st
 
 \section{Experiments}
 \paragraph{Models and data.}
-We use Qwen2.5-3B-Instruct, Qwen2.5-1.5B-Instruct \citep{qwen2024qwen25}, Qwen3-1.7B, and SmolLM3-3B.
+We use Qwen2.5-3B-Instruct and Qwen2.5-1.5B-Instruct \citep{qwen2024qwen25}, Qwen3-1.7B \citep{yang2025qwen3}, and SmolLM3-3B \citep{bakouch2025smollm3}.
 Option-letter logits come from one forward pass per item and language, with no generation, a fixed prompt per benchmark, and cached outputs (7{,}200 calls per model and benchmark).
 Belebele \citep{bandarkar2024belebele} contributes 900 questions in 488 passages, in eight languages (English, Chinese, Spanish, French, Arabic, Hindi, Swahili, Thai), aligned by link and question number; the Hindi file had rows in a different order and was re-matched.
 XNLI \citep{conneau2018xnli} contributes 900 rows from 300 premises in the same eight languages; a second 300-premise set was drawn afterwards for a confirmation test.
@@ -109,32 +109,34 @@ An earlier version split development and calibration rows by position; we fixed 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig2_coverage_gain.pdf}
-\caption{(a)~Joint coverage of per-language calibration against the number of languages, six model-by-benchmark cells; the target is 0.90. (b)~Mean total set size of M2 relative to plain max-score at $L=8$, $N=400$; the grey band is a 3\% margin.}
+\caption{(a)~Joint coverage of per-language calibration against the number of languages, eight model-by-benchmark cells; the target is 0.90. (b)~Mean total set size of B9 (bars) and M2 (diamonds) relative to plain max-score (B4) at $L=8$, $N=400$, eleven cells.}
 \label{fig:cov}
 \end{figure*}
 
 \paragraph{Joint coverage.}
 Per-language calibration reaches joint coverage of 0.625, 0.651, 0.587 and 0.649 on Belebele and 0.710, 0.677, 0.671 and 0.680 on XNLI at $L=8$ (Qwen2.5-3B, Qwen2.5-1.5B, Qwen3-1.7B, SmolLM3-3B in that order; Table~\ref{tab:cov}).
-B4 holds 0.897 to 0.905 over all $\alpha=0.10$ cells.
+B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and both budgets ($N=200,400$) at $\alpha=0.10$ in every model and subset.
 
 \paragraph{Set size.}
 Against B4 at $L=8$, B9 changes mean total set size by $-8.6$, $-3.7$, $-5.2$ and $-2.3$ percent on Belebele, and by $-2.3$, $+0.8$, $-3.0$ and $-0.4$ percent on the first XNLI subset (Table~\ref{tab:size}).
 On the fresh XNLI subset the changes are $-3.5$, $+1.5$ and $-2.9$ percent for the three Qwen models.
 A split-half check at $N=200$ on that subset gives the same signs in both halves for all three models ($-1.7$ and $-2.9$, $+2.0$ and $+2.0$, $-1.2$ and $-2.5$ percent).
 M2 is 7.2 percent smaller than B4 for Qwen2.5-3B on Belebele and within 1.3 percent of B4 in every other $L=8$ cell ($-1.3$ to $+0.9$ percent).
-B6, the scaling-score baseline and the learned-scale baseline are usually larger than B4.
+B3, B6, B8 and CL are larger than B4 in every Belebele cell (0.6 to 18.0 percent) and between $-0.7$ and $+5.6$ percent on XNLI (Table~\ref{tab:base}).
 The practical points are that joint calibration is needed, that a single joint threshold is a strong baseline, and that per-language temperature is a cheap addition that gave smaller sets in 9 of 11 model-and-subset cells, by 0.4 to 8.6 percent.
 The two exceptions are Qwen2.5-1.5B on both XNLI subsets ($+0.8$ and $+1.5$ percent), a model near chance outside English and Chinese.
 The sets are not small: at $L=8$ and 0.90 joint coverage they contain about 2.9 to 3.3 of 4 options per language on Belebele (B4), so the gains are relative.
 
-\section{Limits}
-We test four models from two developers, two benchmarks, and one prompt each; several languages are near chance for the small models.
-Temperature scaling and per-language thresholds are established ideas, so the contribution is the joint formulation, the equal-budget comparison, and the confirmation of the recipe, not a new method.
-Our B8 and learned-scale baselines are adaptations, and the learned-scale source was read through a summary.
-Intervals reflect split randomness over a fixed pool of passages.
-B9 was proposed after a manipulation result, and M2 is our own method, tuned within the same protocol family.
-The novelty search was shallow and did not include direct ACL Anthology, OpenReview or Semantic Scholar queries.
-We make no claim about generation tasks, other model families, or more than eight languages.
+\section{Conclusion}
+Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score restores it, and is hard to beat in size with learned scales on these models. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
+
+\section*{Limitations}
+We test four models from two developers, two benchmarks, one prompt each, and eight languages; several languages are near chance for the smaller models, and SmolLM3-3B lists support for six languages, fewer than the eight used here.
+Temperature scaling and joint max-score thresholds are established ideas, so the contribution is the setting, the equal-budget comparison and the recipe, not a new method.
+Our B8 and CL baselines are adaptations of methods designed for other tasks, and M2 and B9 were developed within the same project; B9 was proposed after a manipulation result.
+Intervals reflect split randomness over a fixed pool of 488 passages (Belebele) and 300 premises per XNLI subset; they do not capture sampling of new passages.
+Our literature search covered arXiv, web search and the sources cited; Semantic Scholar was unavailable, and several closely related papers were read from abstracts only.
+We make no claim about generation tasks, other model families or more languages.
 
 \bibliography{references}
 
