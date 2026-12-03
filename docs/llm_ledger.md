@@ -19,4 +19,4 @@
 | 2026-12-03 | HuggingFaceTB/SmolLM3-3B | Belebele 900 x 8 (A4) | 7200 | 7200 | |
 | 2026-12-03 | HuggingFaceTB/SmolLM3-3B | XNLI v1 900 x 8 (A4) | 7200 | 7200 | |
 | 2026-12-04 | Qwen/Qwen3-1.7B | XNLI v3 800 x 8 (A6, one hypothesis per premise) | 6400 | 6400 | |
-| 2026-12-04 | HuggingFaceTB/SmolLM3-3B | XNLI v3 800 x 8 (A6) | 6400 | 6400 | |
+| 2026-12-04 | HuggingFaceTB/SmolLM3-3B | XNLI v3 800 x 8 (A6) | 6400 | 6400 | relaunched 2026-12-04 after GPU-contention abort |

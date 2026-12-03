@@ -25,8 +25,8 @@ On Belebele and XNLI with four open-weight models, per-language conformal calibr
 A single threshold on the maximum nonconformity score across languages holds mean joint coverage of 0.897 to 0.905 in every cell.
 
 At equal labelled budget, a scaling-score baseline, a learned-weight baseline and development-normalised scales are almost never smaller than that plain joint threshold; a development-optimised scale vector is clearly smaller in one cell of eleven (7.2 percent) and otherwise within 1.3 percent.
-A simple variant does better in most cells: fit one temperature per language on a development half, then apply the joint threshold on the other half.
-It shrinks sets by 2.3 to 8.6 percent on Belebele and by 0.4 to 3.5 percent on XNLI where it helps, and it is 0.8 to 1.5 percent larger in one weak model.
+A simple variant gives smaller sets in most row-level cells: fit one temperature per language on a development half, then apply the joint threshold on the other half.
+The row-level gains are 2.3 to 8.6 percent on Belebele and 0.4 to 3.5 percent on XNLI where they occur, but two independent-unit checks (one item per passage or premise) found no significant reduction, so we present the recipe as a hypothesis with small, uncertain gains.
 We describe the protocol, release cached logits and scripts in the supplementary material, and list what we did not test.
 \end{abstract}
 
@@ -53,7 +53,7 @@ We found no controlled comparison of joint methods at equal labelled budget on p
 \begin{enumerate}
 \item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models. A plain joint max-score threshold gives mean empirical joint coverage near 0.90 on these pools (mean coverage 0.897 to 0.905 for every model, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
 \item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. The baselines from the literature rarely beat plain max-score on these logits; our own scale vector is 7.2 percent smaller in one cell and within 1.3 percent elsewhere.
-\item We evaluate a simple recipe: per-language temperature \citep{guo2017calibration} on a development half, followed by the joint threshold on a calibration half. It was added after a temperature manipulation, so it is a post-hoc finding. A fresh-data check on 300 new XNLI premises met a pre-declared criterion under the replicate-bootstrap rule; the gains are small and vary by model.
+\item We evaluate a simple recipe: per-language temperature \citep{guo2017calibration} on a development half, followed by the joint threshold on a calibration half. It was added after a temperature manipulation, so it is a post-hoc finding. Row-level checks, including 300 fresh XNLI premises, favoured it under a replicate-bootstrap rule, but two checks with independent units (one item per passage or premise, including 800 untouched premises) found no significant reduction.
 \end{enumerate}
 
 \begin{figure*}[t]
@@ -118,23 +118,23 @@ B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and bo
 
 \paragraph{Set size.}
 Against B4 at $L=8$, B9 changes mean total set size by $-8.6$, $-3.7$, $-5.2$ and $-2.3$ percent on Belebele, and by $-2.3$, $+0.8$, $-3.0$ and $-0.4$ percent on the first XNLI subset (Table~\ref{tab:size}).
-On the fresh XNLI subset the changes are $-3.5$, $+1.5$ and $-2.9$ percent for the three Qwen models.
-A split-half check at $N=200$ on that subset (Qwen models only; none was run for Belebele or SmolLM3-3B) gives the same signs in both halves for all three models ($-1.7$ and $-2.9$, $+2.0$ and $+2.0$, $-1.2$ and $-2.5$ percent).
+On the fresh XNLI subset the changes are $-3.5$, $+1.5$ and $-2.9$ percent, with the same signs in both halves of a split-half check at $N=200$ (Qwen models only; none was run for Belebele or SmolLM3-3B).
 M2 is 7.2 percent smaller than B4 for Qwen2.5-3B on Belebele and within 1.3 percent of B4 in every other $L=8$ cell ($-1.3$ to $+0.9$ percent).
 B3, B6, B8 and CL are larger than B4 in every Belebele cell (0.6 to 18.0 percent) and between $-0.7$ and $+5.6$ percent on XNLI (Table~\ref{tab:base}).
 The practical points are that a simultaneous-coverage procedure is needed for this target, that a single joint threshold is a strong baseline, and that per-language temperature is a cheap addition that gave smaller sets in 9 of 11 model-and-subset cells, by 0.4 to 8.6 percent.
 Only four of the eleven reductions exceed 3 percent, the equivalence margin fixed in the protocol, and the intervals reflect split randomness only.
 The two exceptions are Qwen2.5-1.5B on both XNLI subsets ($+0.8$ and $+1.5$ percent); we conjecture, without testing it, that per-language temperatures are poorly determined from about 200 development rows when accuracy is near chance.
-The sets are not small: at $L=8$ and 0.90 joint coverage they contain about 2.9 to 3.3 of 4 options per language on Belebele (B4), so the gains are relative. On XNLI they contain 2.6 to 2.8 of 3 options.
+The sets are not small: at $L=8$ they hold about 2.9 to 3.3 of 4 options per language on Belebele and 2.6 to 2.8 of 3 on XNLI (B4).
 
 \paragraph{Independent-unit check.}
 The main grid treats rows of one passage as separate items. We therefore repeated the comparison with one item per passage or premise ($N=200$: 100 development, 100 calibration, remainder test), a shared temperature (BS) as an extra arm, and a bootstrap over items that refits everything.
 The pre-declared criterion was not met: B9 was smaller than B4 in all four Belebele models ($-1.8$ to $-11.2$ percent) but no Holm-adjusted contrast was significant, and the intervals are wide (for example $-33.6$ to $+9.1$ percent for Qwen2.5-3B).
 Over 19 further role assignments, the median change of B9 against B4 was $-2.6$ to $-9.7$ percent on Belebele, against $+1.5$ to $+2.4$ percent for the shared temperature, which suggests that the gain comes from per-language differences and not from temperature scaling in general.
 We treat this as suggestive only; with 100 development items the temperatures are poorly determined.
+A pre-declared confirmation on 800 untouched XNLI premises (one hypothesis each; 400 labelled, 400 test; Qwen3-1.7B and SmolLM3-3B) also gave no reduction: B9 changed set size by $-0.8$ and $-0.4$ percent against B4 (95\% intervals $-3.9$ to $+3.0$ and $-3.8$ to $+5.1$), and none of the four Holm-adjusted contrasts was significant. At $\alpha=0.10$ these sets still removed only 0.25 to 0.38 of 3 options per item and language, were the full option list for 66 to 77 percent of item-language pairs, and had at most two options in every language for at most 2.2 percent of items.
 
 \section{Conclusion}
-Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score gives mean empirical joint coverage near 0.90 on these pools, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
+Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score gives mean empirical joint coverage near 0.90 on these pools, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 row-level cells, by small amounts that vary by model; with independent units the reductions are not significant, so the recipe remains a hypothesis.
 
 \section*{Limitations}
 We test four models from two developers, two benchmarks, one prompt each, and eight languages; several languages are near chance for the smaller models, and SmolLM3-3B lists support for six languages, fewer than the eight used here.
