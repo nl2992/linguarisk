@@ -37,7 +37,7 @@ Data & Model & Per-lang. & B4 & B9 \\
 """ + "\n".join(r1) + r"""
 \bottomrule
 \end{tabular}
-\caption{Joint test coverage at $L=8$, $N=400$, nominal $0.90$. Per-language calibration misses the target in every cell; the joint threshold (B4) and the temperature variant (B9) hold it.}
+\caption{Joint test coverage at $L=8$, $N=400$, nominal $0.90$. Per-language calibration misses the target in every cell; the joint threshold (B4) and the temperature variant (B9) have mean empirical coverage close to it.}
 \label{tab:cov}
 \end{table}
 """
@@ -67,6 +67,26 @@ Data & Model & B4 size & B3 & B6 & B8 & CL \\
 \label{tab:base}
 \end{table*}
 """
-(ROOT / "paper/tables.tex").write_text(t1 + "\n" + t2, encoding="utf-8")
+(ROOT / "paper/tables.tex").write_text(t1, encoding="utf-8")
+(ROOT / "paper/tables_size.tex").write_text(t2, encoding="utf-8")
 (ROOT / "paper/tables_app.tex").write_text(t3, encoding="utf-8")
+a5 = pd.read_csv(ROOT / "artifacts/tables/a5_ablation.csv")
+r4 = []
+for _, x in a5.iterrows():
+    r4.append(f"{x.bench} & {x.model} & {x.size_B4:.1f} & {x.size_BS:.1f} & {x.size_B9:.1f} & {f1(x.B9_vs_B4)} [{x.B9_vs_B4_lo:.0f}, {x.B9_vs_B4_hi:.0f}] & {f1(x.B9_vs_BS)} & {x.cov_B4:.2f} & {x.cov_B9:.2f} {BS}{BS}")
+t4 = r"""\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccc}
+\toprule
+Data & Model & B4 & BS & B9 & B9 vs B4 (\%) [95\% CI] & B9 vs BS (\%) & Cov B4 & Cov B9 \\
+\midrule
+""" + "\n".join(r4) + r"""
+\bottomrule
+\end{tabular}
+\caption{Independent-unit check ($L=8$, $\alpha=0.10$): one item per passage or premise, 100 development, 100 calibration, rest test, one frozen role assignment; intervals from 1{,}000 bootstrap draws over items that refit temperatures and thresholds. Sizes are mean total set sizes on test; no Holm-adjusted contrast is significant. BS: one shared temperature.}
+\label{tab:a5}
+\end{table*}
+"""
+(ROOT / "paper/tables_a5.tex").write_text(t4, encoding="utf-8")
+
 print("ok", len(r1), len(r2))

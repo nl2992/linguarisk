@@ -57,7 +57,7 @@ with torch.no_grad():
             print(i, n_calls, f"{time.time() - t0:.0f}s", flush=True)
 assert not np.isnan(out).any()
 y = df["en"].label.values[:N].astype(int)
-tag = ("xnli2_" if a.splits == "xnli_v2.json" else "xnli_") + a.model.split("/")[-1] + ("" if a.limit is None else f"_limit{a.limit}")
+tag = {"xnli_v2.json": "xnli2_", "xnli_v3.json": "xnli3_"}.get(a.splits, "xnli_") + a.model.split("/")[-1] + ("" if a.limit is None else f"_limit{a.limit}")
 (ROOT / "artifacts/logits").mkdir(parents=True, exist_ok=True)
 np.savez(ROOT / f"artifacts/logits/{tag}.npz", logits=out, y=y, langs=np.array(LANGS))
 print("calls", n_calls, "acc by lang", dict(zip(LANGS, (out.argmax(-1) == y[:, None]).mean(0).round(3))))

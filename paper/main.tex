@@ -103,6 +103,7 @@ An earlier version split development and calibration rows by position; we fixed 
 
 \section{Results}
 \input{tables}
+\input{tables_a5}
 
 \begin{figure*}[t]
 \centering
@@ -133,7 +134,7 @@ Over 19 further role assignments, the median change of B9 against B4 was $-2.6$ 
 We treat this as suggestive only; with 100 development items the temperatures are poorly determined.
 
 \section{Conclusion}
-Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score restores it, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
+Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score gives mean empirical joint coverage near 0.90 on these pools, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 cells, by small amounts that vary by model.
 
 \section*{Limitations}
 We test four models from two developers, two benchmarks, one prompt each, and eight languages; several languages are near chance for the smaller models, and SmolLM3-3B lists support for six languages, fewer than the eight used here.
