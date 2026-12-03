@@ -12,3 +12,4 @@ models/
 *.fdb_latexmk
 *.synctex.gz
 paper/main.pdf
+paper/supplement_anon.zip
