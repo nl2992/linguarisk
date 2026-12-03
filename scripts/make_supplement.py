@@ -25,6 +25,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             if SKIP & set(f.parts):
                 continue
             rel = f.relative_to(ROOT).as_posix()
+            if rel.endswith("make_supplement.py"):
+                continue
             if f.suffix in TEXT:
                 t = f.read_text(encoding="utf-8", errors="replace")
                 for pat, rep in SUBS:
