@@ -148,12 +148,12 @@ for (bench, model), d in d14.groupby(["bench", "model"], sort=False):
     cells14 = []
     for a in cols14:
         mark = "*" if d["verdict"][a] == "smaller" else ""
-        cells14.append(f1(d["rel_vs_B4"][a]) + mark + f" ({d['cov_diff_B4'][a] * 100:+.0f})")
+        cells14.append(f1(d["rel_vs_B4"][a]) + mark + f" ({(d['cov'][a] - d['cov']['B4']) * 100:+.0f})")
     r6.append(f"{bench} & {model} & {d['size']['B4']:.1f} ({d['cov']['B4']:.2f}) & " + " & ".join(cells14) + f" {BS}{BS}")
 t6 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "footnotesize" + BS + "setlength{" + BS + "tabcolsep}{3pt}\n"
       + BS + "begin{tabular}{llcccccccc}\n" + BS + "toprule\nData & Model & B4 size & B3 & B6 & B8 & CL & M2 & BS & B9 " + BS + BS + "\n" + BS + "midrule\n"
       + "\n".join(r6) + "\n" + BS + "bottomrule\n" + BS + "end{tabular}\n"
-      + BS + "caption{Equal-budget comparison on independent units ($L=8$, $" + BS + "alpha=0.10$; roles as in Table~" + BS + "ref{tab:a5}). Mean total set size of B4 (joint test coverage in parentheses) and the relative size of each other method against B4 (percent; positive means larger), with the difference in joint test coverage from B4 in percentage points in parentheses. "
+      + BS + "caption{Equal-budget comparison on independent units ($L=8$, $" + BS + "alpha=0.10$; roles as in Table~" + BS + "ref{tab:a5}). Mean total set size of B4 (joint test coverage in parentheses) and the relative size of each other method against B4 (percent; positive means larger), with the difference in observed joint test coverage on the single frozen split from B4, in percentage points, in parentheses (not the bootstrap-mean difference used by the starring rule, which is descriptive and does not establish matched coverage). "
       + "A star marks the only cell-method pair whose bootstrap interval (200 refit draws) lies entirely below zero with coverage within 0.02 of B4; the interval is wide for most other negative entries (for example M2 on Qwen2.5-3B: $-15.2$, interval $-33.1$ to $+26.1$), so those are inconclusive, not equivalent. "
       + "B3: Bonferroni; B6: development-normalised scales; B8: scaling-score rectangle; CL: learned weights; M2: development-optimised scales; BS: shared temperature; B9: per-language temperatures.}\n"
       + BS + "label{tab:indbase}\n" + BS + "end{table*}\n")
