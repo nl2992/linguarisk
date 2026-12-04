@@ -13,3 +13,4 @@
 Review 10: 6 (A14 credited; asks: sharpen empirical payoff / le2 sensitivity, coverage uncertainty in baseline table, finite-sample quantile + CL optimiser note, reproduce.py add a14)
 - 2026-12-04 review 11: SCORE 7 (Llama-3.1-8B added; asks reconcile 12-cell vs 14-cell claims, 0.897-0.905 restrict to row-level grid, M2 is coordinate grid search not Nelder-Mead, A13 wording of contrasts, coverage beside sizes)
 - 2026-12-04 review 12: SCORE 6 (scores 6,5,6,7,6 recent: noise ~1; asks fix indbase coverage estimand, results.md seven->eight, Llama CI prose/table mismatch, delete chance-expectation claim)
+- 2026-12-04 review 13: SCORE 7 (A15 credited; asks independent-unit CIs beside coverage in main tables, explain CL/B8 adaptation differences, condense B9 chronology, 'rarely short in every language' wording, reconcile 0.92 vs 0.925)
