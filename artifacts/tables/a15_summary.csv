@@ -1,0 +1,12 @@
+arm,crit,min,median,max,verdict
+B4,c1,0.0,0.012,0.094,rarely meets
+B4,c1_pairs,0.095,0.39,0.639,no verdict
+B4,c2,0.0,0.108,0.382,rarely meets
+B4,c3,0.0,0.023,0.222,rarely meets
+B4,c4,0.13,0.263,0.529,no verdict
+B4,c5,0.097,0.201,0.522,no verdict
+PL,c1,0.0,0.11,0.41,rarely meets
+PL,c2,0.062,0.576,0.913,informative
+PL,c3,0.025,0.234,0.726,no verdict
+PL,c4,0.44,0.676,0.878,informative
+PL,c5,0.329,0.523,0.842,informative

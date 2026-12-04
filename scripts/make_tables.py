@@ -160,3 +160,23 @@ t6 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "scriptsize" + BS + "s
 (ROOT / "paper/tables_ind.tex").write_text(t6, encoding="utf-8")
 
 print("ok", len(r1), len(r2))
+
+
+# A15: usefulness criterion sensitivity (appendix)
+s15 = pd.read_csv(ROOT / "artifacts/tables/a15_summary.csv")
+NAMES15 = {"c1": "at most 2 options in every language", "c2": "at most 2 options in at least 6 of 8 languages", "c3": "every language pruned at least one option",
+           "c4": "mean share of languages with at most 2 options", "c5": "mean normalised pruning", "c1_pairs": "c1 for two-language bundles (all pairs)"}
+r7 = []
+for c in ["c1", "c2", "c3", "c4", "c5", "c1_pairs"]:
+    b = s15[(s15.arm == "B4") & (s15.crit == c)].iloc[0]
+    if c == "c1_pairs":
+        r7.append(f"{c.replace('_', ' ')}: {NAMES15[c]} & {b['median']:.2f} ({b['min']:.2f} to {b['max']:.2f}) & -- & {b['verdict']} {BS}{BS}")
+    else:
+        p = s15[(s15.arm == "PL") & (s15.crit == c)].iloc[0]
+        r7.append(f"{c}: {NAMES15[c]} & {b['median']:.2f} ({b['min']:.2f} to {b['max']:.2f}) & {p['median']:.2f} ({p['min']:.2f} to {p['max']:.2f}) & {b['verdict']} {BS}{BS}")
+t7 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "footnotesize\n" + BS + "begin{tabular}{lccc}\n" + BS + "toprule\nCriterion & B4: median (range) & PL: median (range) & B4 reading " + BS + BS + "\n" + BS + "midrule\n"
+      + "\n".join(r7) + "\n" + BS + "bottomrule\n" + BS + "end{tabular}\n"
+      + BS + "caption{Sensitivity of the usefulness criterion (addendum A15; $L=8$, $" + BS + "alpha=0.10$ except the last row, which uses $L=2$; median and range over the 14 independent-unit cells). "
+      + "The reading rule was fixed before the analysis: ``rarely meets'' if the median is below 0.20, ``informative'' if at least 0.50, otherwise no verdict. PL does not reach the joint coverage target (0.51 to 0.74), so its higher values are not comparable.}\n"
+      + BS + "label{tab:a15}\n" + BS + "end{table*}\n")
+(ROOT / "paper/tables_a15.tex").write_text(t7, encoding="utf-8")

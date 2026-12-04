@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STEPS = ["run_a5_ablation", "run_a6_confirm", "run_a7_usefulness", "run_a8_subsets", "run_a9_predictor", "run_a10_aps", "run_a12_predictor", "run_a14_baselines", "make_tables"]
+STEPS = ["run_a5_ablation", "run_a6_confirm", "run_a7_usefulness", "run_a8_subsets", "run_a9_predictor", "run_a10_aps", "run_a12_predictor", "run_a14_baselines", "run_a15_criteria", "make_tables"]
 for s in STEPS:
     print("==", s, flush=True)
     subprocess.run([sys.executable, str(ROOT / "scripts" / f"{s}.py")], check=True, cwd=ROOT)

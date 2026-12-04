@@ -1,0 +1,155 @@
+bench,model,arm,crit,value,lo,hi
+Belebele,Qwen2.5-3B,PL,c1,0.1042,0.0277,0.1772
+Belebele,Qwen2.5-3B,PL,c2,0.8646,0.7464,0.934
+Belebele,Qwen2.5-3B,PL,c3,0.2812,0.1387,0.3995
+Belebele,Qwen2.5-3B,PL,c4,0.8047,0.7564,0.8377
+Belebele,Qwen2.5-3B,PL,c5,0.7895,0.7339,0.8231
+Belebele,Qwen2.5-3B,B4,c1,0.0104,0.0,0.0209
+Belebele,Qwen2.5-3B,B4,c2,0.1042,0.0556,0.1983
+Belebele,Qwen2.5-3B,B4,c3,0.0243,0.0035,0.059
+Belebele,Qwen2.5-3B,B4,c4,0.2847,0.1996,0.3734
+Belebele,Qwen2.5-3B,B4,c5,0.3092,0.2232,0.3822
+Belebele,Qwen2.5-3B,B4,c1_pairs,0.5089,,
+Belebele,Qwen2.5-1.5B,PL,c1,0.0486,0.0277,0.0973
+Belebele,Qwen2.5-1.5B,PL,c2,0.5069,0.3123,0.6806
+Belebele,Qwen2.5-1.5B,PL,c3,0.2222,0.1528,0.3303
+Belebele,Qwen2.5-1.5B,PL,c4,0.6324,0.538,0.7222
+Belebele,Qwen2.5-1.5B,PL,c5,0.6338,0.5438,0.7102
+Belebele,Qwen2.5-1.5B,B4,c1,0.0,0.0,0.0
+Belebele,Qwen2.5-1.5B,B4,c2,0.066,0.0345,0.1285
+Belebele,Qwen2.5-1.5B,B4,c3,0.0035,0.0,0.0208
+Belebele,Qwen2.5-1.5B,B4,c4,0.168,0.1153,0.2619
+Belebele,Qwen2.5-1.5B,B4,c5,0.2151,0.1606,0.3036
+Belebele,Qwen2.5-1.5B,B4,c1_pairs,0.281,,
+Belebele,Qwen3-1.7B,PL,c1,0.0764,0.0451,0.1111
+Belebele,Qwen3-1.7B,PL,c2,0.6042,0.5208,0.7257
+Belebele,Qwen3-1.7B,PL,c3,0.1597,0.1146,0.2535
+Belebele,Qwen3-1.7B,PL,c4,0.7075,0.6632,0.7557
+Belebele,Qwen3-1.7B,PL,c5,0.6879,0.6416,0.7377
+Belebele,Qwen3-1.7B,B4,c1,0.0,0.0,0.0104
+Belebele,Qwen3-1.7B,B4,c2,0.0799,0.0417,0.1738
+Belebele,Qwen3-1.7B,B4,c3,0.0069,0.0,0.0209
+Belebele,Qwen3-1.7B,B4,c4,0.2422,0.1979,0.3651
+Belebele,Qwen3-1.7B,B4,c5,0.248,0.2026,0.3603
+Belebele,Qwen3-1.7B,B4,c1_pairs,0.3786,,
+Belebele,SmolLM3-3B,PL,c1,0.0833,0.0521,0.139
+Belebele,SmolLM3-3B,PL,c2,0.7292,0.5832,0.8613
+Belebele,SmolLM3-3B,PL,c3,0.3403,0.2187,0.4794
+Belebele,SmolLM3-3B,PL,c4,0.7648,0.6862,0.8161
+Belebele,SmolLM3-3B,PL,c5,0.7299,0.6626,0.7862
+Belebele,SmolLM3-3B,B4,c1,0.0139,0.0035,0.0382
+Belebele,SmolLM3-3B,B4,c2,0.3368,0.236,0.4237
+Belebele,SmolLM3-3B,B4,c3,0.066,0.0347,0.132
+Belebele,SmolLM3-3B,B4,c4,0.4692,0.3888,0.53
+Belebele,SmolLM3-3B,B4,c5,0.4484,0.3748,0.512
+Belebele,SmolLM3-3B,B4,c1_pairs,0.4834,,
+Belebele,Granite-3.3-2B,PL,c1,0.0312,0.0035,0.0556
+Belebele,Granite-3.3-2B,PL,c2,0.3854,0.2672,0.4792
+Belebele,Granite-3.3-2B,PL,c3,0.1701,0.1007,0.2917
+Belebele,Granite-3.3-2B,PL,c4,0.6007,0.5294,0.6528
+Belebele,Granite-3.3-2B,PL,c5,0.5951,0.5344,0.6441
+Belebele,Granite-3.3-2B,B4,c1,0.0,0.0,0.0
+Belebele,Granite-3.3-2B,B4,c2,0.0451,0.0208,0.0799
+Belebele,Granite-3.3-2B,B4,c3,0.0035,0.0,0.0139
+Belebele,Granite-3.3-2B,B4,c4,0.2196,0.1613,0.2695
+Belebele,Granite-3.3-2B,B4,c5,0.2328,0.1707,0.283
+Belebele,Granite-3.3-2B,B4,c1_pairs,0.26,,
+Belebele,Phi-4-mini (NF4),PL,c1,0.1424,0.0902,0.2224
+Belebele,Phi-4-mini (NF4),PL,c2,0.6354,0.5172,0.7744
+Belebele,Phi-4-mini (NF4),PL,c3,0.4201,0.3124,0.587
+Belebele,Phi-4-mini (NF4),PL,c4,0.7422,0.6822,0.7995
+Belebele,Phi-4-mini (NF4),PL,c5,0.7124,0.6624,0.7679
+Belebele,Phi-4-mini (NF4),B4,c1,0.0312,0.0104,0.0766
+Belebele,Phi-4-mini (NF4),B4,c2,0.2014,0.1144,0.3196
+Belebele,Phi-4-mini (NF4),B4,c3,0.1632,0.1006,0.2605
+Belebele,Phi-4-mini (NF4),B4,c4,0.342,0.266,0.4562
+Belebele,Phi-4-mini (NF4),B4,c5,0.3618,0.2958,0.468
+Belebele,Phi-4-mini (NF4),B4,c1_pairs,0.4514,,
+Belebele,Falcon3-3B (NF4),PL,c1,0.0,0.0,0.0
+Belebele,Falcon3-3B (NF4),PL,c2,0.0625,0.0208,0.0938
+Belebele,Falcon3-3B (NF4),PL,c3,0.0451,0.0069,0.0731
+Belebele,Falcon3-3B (NF4),PL,c4,0.4405,0.3611,0.4827
+Belebele,Falcon3-3B (NF4),PL,c5,0.4518,0.3764,0.4902
+Belebele,Falcon3-3B (NF4),B4,c1,0.0,0.0,0.0
+Belebele,Falcon3-3B (NF4),B4,c2,0.0,0.0,0.0
+Belebele,Falcon3-3B (NF4),B4,c3,0.0,0.0,0.0
+Belebele,Falcon3-3B (NF4),B4,c4,0.1302,0.0955,0.171
+Belebele,Falcon3-3B (NF4),B4,c5,0.1479,0.1131,0.1842
+Belebele,Falcon3-3B (NF4),B4,c1_pairs,0.095,,
+Belebele,Llama-3.1-8B (NF4),PL,c1,0.4097,0.2812,0.5799
+Belebele,Llama-3.1-8B (NF4),PL,c2,0.9132,0.7808,0.9826
+Belebele,Llama-3.1-8B (NF4),PL,c3,0.7257,0.618,0.8854
+Belebele,Llama-3.1-8B (NF4),PL,c4,0.8776,0.8146,0.9314
+Belebele,Llama-3.1-8B (NF4),PL,c5,0.842,0.7879,0.8949
+Belebele,Llama-3.1-8B (NF4),B4,c1,0.0938,0.059,0.1632
+Belebele,Llama-3.1-8B (NF4),B4,c2,0.3819,0.3089,0.5208
+Belebele,Llama-3.1-8B (NF4),B4,c3,0.2222,0.1596,0.4104
+Belebele,Llama-3.1-8B (NF4),B4,c4,0.5286,0.473,0.6437
+Belebele,Llama-3.1-8B (NF4),B4,c5,0.5223,0.4774,0.6261
+Belebele,Llama-3.1-8B (NF4),B4,c1_pairs,0.6386,,
+XNLI v3,Qwen3-1.7B,PL,c1,0.115,0.0574,0.2202
+XNLI v3,Qwen3-1.7B,PL,c2,0.45,0.3599,0.6053
+XNLI v3,Qwen3-1.7B,PL,c3,0.115,0.0574,0.2202
+XNLI v3,Qwen3-1.7B,PL,c4,0.6138,0.5602,0.6997
+XNLI v3,Qwen3-1.7B,PL,c5,0.3555,0.3221,0.4131
+XNLI v3,Qwen3-1.7B,B4,c1,0.0,0.0,0.0
+XNLI v3,Qwen3-1.7B,B4,c2,0.035,0.015,0.0901
+XNLI v3,Qwen3-1.7B,B4,c3,0.0,0.0,0.0
+XNLI v3,Qwen3-1.7B,B4,c4,0.2341,0.1862,0.3069
+XNLI v3,Qwen3-1.7B,B4,c5,0.1262,0.0998,0.1644
+XNLI v3,Qwen3-1.7B,B4,c1_pairs,0.2226,,
+XNLI v3,SmolLM3-3B,PL,c1,0.25,0.1874,0.3125
+XNLI v3,SmolLM3-3B,PL,c2,0.63,0.5223,0.7151
+XNLI v3,SmolLM3-3B,PL,c3,0.25,0.1874,0.3125
+XNLI v3,SmolLM3-3B,PL,c4,0.7047,0.6406,0.7491
+XNLI v3,SmolLM3-3B,PL,c5,0.4414,0.392,0.4798
+XNLI v3,SmolLM3-3B,B4,c1,0.0225,0.005,0.0525
+XNLI v3,SmolLM3-3B,B4,c2,0.19,0.1275,0.2576
+XNLI v3,SmolLM3-3B,B4,c3,0.0225,0.005,0.0525
+XNLI v3,SmolLM3-3B,B4,c4,0.3262,0.259,0.4057
+XNLI v3,SmolLM3-3B,B4,c5,0.1873,0.1487,0.238
+XNLI v3,SmolLM3-3B,B4,c1_pairs,0.3965,,
+XNLI v3,Granite-3.3-2B,PL,c1,0.175,0.1074,0.2601
+XNLI v3,Granite-3.3-2B,PL,c2,0.575,0.485,0.6426
+XNLI v3,Granite-3.3-2B,PL,c3,0.175,0.1074,0.2601
+XNLI v3,Granite-3.3-2B,PL,c4,0.6809,0.6203,0.7379
+XNLI v3,Granite-3.3-2B,PL,c5,0.3897,0.3375,0.4428
+XNLI v3,Granite-3.3-2B,B4,c1,0.025,0.0075,0.0426
+XNLI v3,Granite-3.3-2B,B4,c2,0.1125,0.0775,0.1676
+XNLI v3,Granite-3.3-2B,B4,c3,0.025,0.0075,0.0426
+XNLI v3,Granite-3.3-2B,B4,c4,0.2309,0.1852,0.2847
+XNLI v3,Granite-3.3-2B,B4,c5,0.1155,0.0926,0.1424
+XNLI v3,Granite-3.3-2B,B4,c1_pairs,0.4034,,
+XNLI v3,Phi-4-mini (NF4),PL,c1,0.245,0.155,0.3402
+XNLI v3,Phi-4-mini (NF4),PL,c2,0.5775,0.4774,0.6676
+XNLI v3,Phi-4-mini (NF4),PL,c3,0.245,0.155,0.3402
+XNLI v3,Phi-4-mini (NF4),PL,c4,0.6512,0.5843,0.7223
+XNLI v3,Phi-4-mini (NF4),PL,c5,0.3316,0.2951,0.3678
+XNLI v3,Phi-4-mini (NF4),B4,c1,0.045,0.0225,0.0675
+XNLI v3,Phi-4-mini (NF4),B4,c2,0.1725,0.1122,0.2703
+XNLI v3,Phi-4-mini (NF4),B4,c3,0.045,0.0225,0.0675
+XNLI v3,Phi-4-mini (NF4),B4,c4,0.3188,0.2371,0.3928
+XNLI v3,Phi-4-mini (NF4),B4,c5,0.1594,0.1186,0.1964
+XNLI v3,Phi-4-mini (NF4),B4,c1_pairs,0.3829,,
+XNLI v3,Falcon3-3B (NF4),PL,c1,0.025,0.005,0.04
+XNLI v3,Falcon3-3B (NF4),PL,c2,0.1925,0.1224,0.2702
+XNLI v3,Falcon3-3B (NF4),PL,c3,0.025,0.005,0.04
+XNLI v3,Falcon3-3B (NF4),PL,c4,0.4903,0.4286,0.5439
+XNLI v3,Falcon3-3B (NF4),PL,c5,0.3292,0.2848,0.3722
+XNLI v3,Falcon3-3B (NF4),B4,c1,0.0,0.0,0.0
+XNLI v3,Falcon3-3B (NF4),B4,c2,0.0,0.0,0.0025
+XNLI v3,Falcon3-3B (NF4),B4,c3,0.0,0.0,0.0
+XNLI v3,Falcon3-3B (NF4),B4,c4,0.135,0.104,0.1794
+XNLI v3,Falcon3-3B (NF4),B4,c5,0.0973,0.074,0.1313
+XNLI v3,Falcon3-3B (NF4),B4,c1_pairs,0.1079,,
+XNLI v3,Llama-3.1-8B (NF4),PL,c1,0.3125,0.2549,0.3776
+XNLI v3,Llama-3.1-8B (NF4),PL,c2,0.545,0.4849,0.6301
+XNLI v3,Llama-3.1-8B (NF4),PL,c3,0.3125,0.2549,0.3776
+XNLI v3,Llama-3.1-8B (NF4),PL,c4,0.6703,0.6124,0.735
+XNLI v3,Llama-3.1-8B (NF4),PL,c5,0.3905,0.3468,0.4445
+XNLI v3,Llama-3.1-8B (NF4),B4,c1,0.0875,0.055,0.1701
+XNLI v3,Llama-3.1-8B (NF4),B4,c2,0.225,0.1724,0.3451
+XNLI v3,Llama-3.1-8B (NF4),B4,c3,0.0875,0.055,0.1701
+XNLI v3,Llama-3.1-8B (NF4),B4,c4,0.3331,0.2787,0.4478
+XNLI v3,Llama-3.1-8B (NF4),B4,c5,0.1692,0.1409,0.2325
+XNLI v3,Llama-3.1-8B (NF4),B4,c1_pairs,0.438,,

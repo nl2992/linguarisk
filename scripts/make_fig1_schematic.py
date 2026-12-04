@@ -17,7 +17,7 @@ fig, ax = fs.canvas(W, H)
 # ---- banner row: status quo -> problem -> ours
 fs.banner(ax, 0.05, 2.68, 1.95, 0.3, "One item, $L$ translations", tint="grey", fontsize=7.5, dashed=True)
 fs.banner(ax, 2.1, 2.68, 2.05, 0.3, "Per-language thresholds miss jointly", tint="red", fontsize=7.5)
-fs.banner(ax, 4.25, 2.68, 2.0, 0.3, "Rescale per language, one threshold", tint="blue", fontsize=7.5)
+fs.banner(ax, 4.25, 2.68, 2.0, 0.3, "One threshold across languages", tint="blue", fontsize=7.5)
 ax.text(0.05, 2.5, "a", fontsize=12, weight="bold", va="top")
 ax.text(4.25, 2.5, "b", fontsize=12, weight="bold", va="top")
 
@@ -39,11 +39,9 @@ fs.block_arrow(ax, 2.46, 1.4, 2.68, 1.4, "yellow", width=0.1, head=0.22, head_le
 
 # the two blue steps share a dashed "equal labelled budget" group
 fs.box(ax, 2.72, 0.62, 1.4, 1.52, "", tint="grey", dashed=True, fill=False, round_=0.1)
-ax.text(3.42, 2.16, "same labelled budget", ha="center", va="bottom", fontsize=6.5, style="italic", color=PALETTE["grey_dark"])
-fs.box(ax, 2.78, 1.1, 0.62, 0.75, "temperature\n$T_l$ per\nlanguage", tint="blue", fontsize=6.5, title="dev half")
-fs.block_arrow(ax, 3.43, 1.48, 3.55, 1.48, "blue", width=0.08, head=0.18, head_len=0.1)
-fs.box(ax, 3.58, 1.1, 0.5, 0.75, "one\njoint\nmax-\nscore", tint="blue", fontsize=6.5, title="calibr.")
-fs.block_arrow(ax, 3.4, 0.98, 3.4, 0.78, "green", width=0.1, head=0.2, head_len=0.12)  # down to output (inside group)
+ax.text(3.42, 2.16, "labelled calibration items", ha="center", va="bottom", fontsize=6.5, style="italic", color=PALETTE["grey_dark"])
+fs.box(ax, 2.82, 1.1, 1.2, 0.75, "one joint threshold" + chr(10) + "on the max score" + chr(10) + "over languages", tint="blue", fontsize=6.5, title="calibration")
+fs.block_arrow(ax, 3.42, 0.98, 3.42, 0.78, "green", width=0.1, head=0.2, head_len=0.12)  # down to output (inside group)
 # output strip below
 fs.box(ax, 2.0, 0.08, 2.1, 0.46, "sets in every language;\ntruth in all $L$ sets with prob. $\\geq 1-\\alpha$", tint="green", fontsize=6.5)
 ax.text(0.1, 0.2, "no re-training; logits cached", fontsize=6, style="italic", color=PALETTE["grey_dark"], va="center")
