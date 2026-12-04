@@ -158,3 +158,6 @@ A10 (Belebele independent units): APS non-randomised joint sets are 15 to 47 per
 - A6-style XNLI v3: B9 vs B4 -3.8% (CI -9.1 to -0.5, p=0.01), vs BS -3.3% (p=0.04); Holm over the six contrasts (three models) not significant.
 - A7: at L=8, alpha 0.10, B4 has at most two options in every language for 0.0% (Belebele) and 2.5% (XNLI v3) of items; per-language calibration reaches joint coverage 0.590 and 0.660.
 - A9: predictor fitted on the six earlier cells only; Granite cells, P1 beats P0 with CI below zero at sizes 1, 2, 4 on both benchmarks (Belebele 4: -0.011, CI -0.019 to -0.004). Criterion (ii) met for the one new model scored.
+
+## A12 (predictor baselines, item-disjoint targets; artifacts/tables/a12_predictor.csv)
+Criterion not met: P1 (weakest-language dev accuracy) beats P0 and P3 (mean dev accuracy) in Belebele cells and both Granite cells at sizes 2 and 4, but P4 (development plug-in with calibration-fitted threshold) has lower MAE than P1 in all Granite cells and sizes (Belebele size 2: 0.046 vs 0.155; XNLI v3 size 2: 0.033 vs 0.113). The weakest-language claim is therefore reported as a cheap proxy, not a specific finding. XNLI v3 Qwen3/SmolLM3 cells remain exceptions to P1 beating P0/P3.
