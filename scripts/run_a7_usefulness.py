@@ -43,15 +43,23 @@ def arms(lg, y, dev, cal, te, alpha):
     return out
 
 
+NEW_B = (("Granite-3.3-2B", "granite-3.3-2b-instruct"), ("Falcon3-3B", "Falcon3-3B-Instruct"))  # A11 models, held out of A9 fitting
+
+
 def cells():
     bel = json.loads((ROOT / "data/splits/belebele_v1.json").read_text())["pass_id"]
-    for m, tag in (("Qwen2.5-3B", "Qwen2.5-3B-Instruct"), ("Qwen2.5-1.5B", "Qwen2.5-1.5B-Instruct"), ("Qwen3-1.7B", "Qwen3-1.7B"), ("SmolLM3-3B", "SmolLM3-3B")):
+    for m, tag in (("Qwen2.5-3B", "Qwen2.5-3B-Instruct"), ("Qwen2.5-1.5B", "Qwen2.5-1.5B-Instruct"), ("Qwen3-1.7B", "Qwen3-1.7B"), ("SmolLM3-3B", "SmolLM3-3B"), *NEW_B):
+        if not (ROOT / f"artifacts/logits/{tag}.npz").exists():
+            continue
         z = np.load(ROOT / f"artifacts/logits/{tag}.npz")
         items = one_item_per_group(np.array(bel), 20261204)
         dev, cal, te = roles(len(items), 20261204)
         yield "Belebele", m, z["logits"].astype(float)[items], z["y"][items], list(z["langs"]), ORD_B, dev, cal, te
-    for m in ("Qwen3-1.7B", "SmolLM3-3B"):
-        z = np.load(ROOT / f"artifacts/logits/xnli3_{m}.npz")
+    for m in ("Qwen3-1.7B", "SmolLM3-3B", *[x[0] for x in NEW_B]):
+        tag = dict(NEW_B).get(m, m)
+        if not (ROOT / f"artifacts/logits/xnli3_{tag}.npz").exists():
+            continue
+        z = np.load(ROOT / f"artifacts/logits/xnli3_{tag}.npz")
         perm = np.random.default_rng(20261205).permutation(len(z["y"]))
         yield "XNLI v3", m, z["logits"].astype(float), z["y"], list(z["langs"]), ORD_X, perm[:200], perm[200:400], perm[400:]
 

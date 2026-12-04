@@ -427,6 +427,113 @@ Belebele,SmolLM3-3B,4,swh_Latn+spa_Latn+arb_Arab+tha_Thai,0.41,0.4097,0.8472,1.2
 Belebele,SmolLM3-3B,4,swh_Latn+zho_Hans+arb_Arab+tha_Thai,0.41,0.3947,0.8576,1.2396,0.4071,0.0451,11.0417
 Belebele,SmolLM3-3B,4,spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.74,0.5765,0.8333,1.8038,0.1979,0.3785,8.7847
 Belebele,SmolLM3-3B,8,eng_Latn+fra_Latn+hin_Deva+swh_Latn+spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.41,0.4939,0.8299,1.3451,0.372,0.0139,21.2396
+Belebele,Granite-3.3-2B,1,eng_Latn,0.81,,0.875,2.8438,0.0,0.9931,1.1562
+Belebele,Granite-3.3-2B,1,fra_Latn,0.82,,0.8299,2.6701,0.0069,0.9236,1.3299
+Belebele,Granite-3.3-2B,1,hin_Deva,0.6,,0.8854,1.2535,0.3333,0.4271,2.7465
+Belebele,Granite-3.3-2B,1,swh_Latn,0.41,,0.8819,0.6875,0.5,0.1562,3.3125
+Belebele,Granite-3.3-2B,1,spa_Latn,0.74,,0.8785,2.3403,0.059,0.8021,1.6597
+Belebele,Granite-3.3-2B,1,zho_Hans,0.8,,0.8854,2.25,0.0729,0.7951,1.75
+Belebele,Granite-3.3-2B,1,arb_Arab,0.68,,0.8889,1.5833,0.2188,0.5312,2.4167
+Belebele,Granite-3.3-2B,1,tha_Thai,0.51,,0.9132,0.6528,0.5799,0.1771,3.3472
+Belebele,Granite-3.3-2B,2,eng_Latn+fra_Latn,0.81,0.723,0.8715,2.3993,0.0573,0.7639,3.2014
+Belebele,Granite-3.3-2B,2,eng_Latn+hin_Deva,0.6,0.3958,0.9132,1.526,0.2969,0.2569,4.9479
+Belebele,Granite-3.3-2B,2,eng_Latn+swh_Latn,0.41,0.1675,0.8715,1.4028,0.3438,0.0972,5.1944
+Belebele,Granite-3.3-2B,2,eng_Latn+spa_Latn,0.74,0.7527,0.8507,2.3924,0.0573,0.7257,3.2153
+Belebele,Granite-3.3-2B,2,eng_Latn+zho_Hans,0.8,0.5974,0.8715,2.2483,0.0851,0.6736,3.5035
+Belebele,Granite-3.3-2B,2,eng_Latn+arb_Arab,0.68,0.4314,0.875,1.809,0.1823,0.3958,4.3819
+Belebele,Granite-3.3-2B,2,eng_Latn+tha_Thai,0.51,0.274,0.9167,1.1927,0.4097,0.0868,5.6146
+Belebele,Granite-3.3-2B,2,fra_Latn+hin_Deva,0.6,0.3982,0.9167,1.2691,0.3715,0.2292,5.4618
+Belebele,Granite-3.3-2B,2,fra_Latn+swh_Latn,0.41,0.167,0.9132,1.0677,0.4618,0.0417,5.8646
+Belebele,Granite-3.3-2B,2,fra_Latn+spa_Latn,0.74,0.7278,0.8889,2.0781,0.1128,0.6146,3.8438
+Belebele,Granite-3.3-2B,2,fra_Latn+zho_Hans,0.8,0.5181,0.8681,2.0,0.1302,0.5694,4.0
+Belebele,Granite-3.3-2B,2,fra_Latn+arb_Arab,0.68,0.5872,0.875,1.5573,0.2483,0.3438,4.8854
+Belebele,Granite-3.3-2B,2,fra_Latn+tha_Thai,0.51,0.356,0.9097,0.9375,0.4861,0.0729,6.125
+Belebele,Granite-3.3-2B,2,hin_Deva+swh_Latn,0.41,0.1366,0.934,0.5451,0.658,0.0278,6.9097
+Belebele,Granite-3.3-2B,2,hin_Deva+spa_Latn,0.6,0.4126,0.8958,1.3438,0.342,0.2361,5.3125
+Belebele,Granite-3.3-2B,2,hin_Deva+zho_Hans,0.6,0.4745,0.8924,1.3003,0.3594,0.2396,5.3993
+Belebele,Granite-3.3-2B,2,hin_Deva+arb_Arab,0.6,0.4609,0.8993,0.9688,0.4531,0.1771,6.0625
+Belebele,Granite-3.3-2B,2,hin_Deva+tha_Thai,0.51,0.268,0.9167,0.5521,0.6424,0.0347,6.8958
+Belebele,Granite-3.3-2B,2,swh_Latn+spa_Latn,0.41,0.2536,0.8854,1.1927,0.401,0.0764,5.6146
+Belebele,Granite-3.3-2B,2,swh_Latn+zho_Hans,0.41,0.0368,0.875,1.1632,0.4184,0.059,5.6736
+Belebele,Granite-3.3-2B,2,swh_Latn+arb_Arab,0.41,0.21,0.8993,0.7691,0.5382,0.0347,6.4618
+Belebele,Granite-3.3-2B,2,swh_Latn+tha_Thai,0.41,0.1457,0.9375,0.3316,0.75,0.0104,7.3368
+Belebele,Granite-3.3-2B,2,spa_Latn+zho_Hans,0.74,0.5056,0.8646,2.0087,0.1337,0.5764,3.9826
+Belebele,Granite-3.3-2B,2,spa_Latn+arb_Arab,0.68,0.6087,0.8681,1.6528,0.217,0.375,4.6944
+Belebele,Granite-3.3-2B,2,spa_Latn+tha_Thai,0.51,0.3592,0.9028,0.9844,0.4653,0.0799,6.0312
+Belebele,Granite-3.3-2B,2,zho_Hans+arb_Arab,0.68,0.4676,0.8507,1.599,0.2396,0.3611,4.8021
+Belebele,Granite-3.3-2B,2,zho_Hans+tha_Thai,0.51,0.3254,0.8993,0.9844,0.4705,0.0764,6.0312
+Belebele,Granite-3.3-2B,2,arb_Arab+tha_Thai,0.51,0.3956,0.9132,0.691,0.5712,0.0451,6.6181
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+hin_Deva+swh_Latn,0.41,0.3313,0.9132,1.0347,0.4852,0.0069,11.8611
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+hin_Deva+spa_Latn,0.6,0.5684,0.9062,1.3689,0.3368,0.1215,10.5243
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+hin_Deva+zho_Hans,0.6,0.5178,0.8854,1.4028,0.3273,0.1389,10.3889
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+hin_Deva+arb_Arab,0.6,0.4994,0.9028,1.158,0.4106,0.0903,11.3681
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+hin_Deva+tha_Thai,0.51,0.4025,0.9062,0.9696,0.4861,0.0139,12.1215
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+swh_Latn+spa_Latn,0.41,0.4653,0.8854,1.4002,0.3516,0.0208,10.3993
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+swh_Latn+zho_Hans,0.41,0.3683,0.8681,1.4089,0.349,0.0208,10.3646
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+swh_Latn+arb_Arab,0.41,0.381,0.8958,1.1302,0.4392,0.0104,11.4792
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+swh_Latn+tha_Thai,0.41,0.3055,0.9028,0.9167,0.5278,0.0069,12.3333
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+spa_Latn+zho_Hans,0.74,0.6374,0.8611,1.8628,0.1727,0.3958,8.5486
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+spa_Latn+arb_Arab,0.68,0.6385,0.8715,1.5634,0.263,0.2153,9.7465
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+spa_Latn+tha_Thai,0.51,0.5321,0.8958,1.2257,0.3802,0.0382,11.0972
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+zho_Hans+arb_Arab,0.68,0.5541,0.8576,1.5755,0.2578,0.2014,9.6979
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+zho_Hans+tha_Thai,0.51,0.4656,0.9062,1.0773,0.434,0.0243,11.691
+Belebele,Granite-3.3-2B,4,eng_Latn+fra_Latn+arb_Arab+tha_Thai,0.51,0.4612,0.9306,0.9158,0.5043,0.0139,12.3368
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+swh_Latn+spa_Latn,0.41,0.3531,0.9201,1.0781,0.467,0.0104,11.6875
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+swh_Latn+zho_Hans,0.41,0.3014,0.8924,1.0738,0.4731,0.0069,11.7049
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+swh_Latn+arb_Arab,0.41,0.3004,0.8993,0.9045,0.5295,0.0069,12.3819
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+swh_Latn+tha_Thai,0.41,0.2313,0.9097,0.7326,0.6059,0.0069,13.0694
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+spa_Latn+zho_Hans,0.6,0.5231,0.8819,1.4097,0.3238,0.1319,10.3611
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+spa_Latn+arb_Arab,0.6,0.5104,0.8993,1.2153,0.3924,0.0938,11.1389
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+spa_Latn+tha_Thai,0.51,0.4104,0.8958,1.0408,0.4601,0.0174,11.8368
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+zho_Hans+arb_Arab,0.6,0.4713,0.8889,1.2031,0.3967,0.0972,11.1875
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+zho_Hans+tha_Thai,0.51,0.3892,0.9028,0.9132,0.5095,0.0139,12.3472
+Belebele,Granite-3.3-2B,4,eng_Latn+hin_Deva+arb_Arab+tha_Thai,0.51,0.371,0.9306,0.6832,0.6163,0.0104,13.2674
+Belebele,Granite-3.3-2B,4,eng_Latn+swh_Latn+spa_Latn+zho_Hans,0.41,0.3856,0.8646,1.4253,0.3411,0.0347,10.2986
+Belebele,Granite-3.3-2B,4,eng_Latn+swh_Latn+spa_Latn+arb_Arab,0.41,0.404,0.875,1.2196,0.4062,0.0243,11.1215
+Belebele,Granite-3.3-2B,4,eng_Latn+swh_Latn+spa_Latn+tha_Thai,0.41,0.3254,0.9097,0.9253,0.5252,0.0069,12.2986
+Belebele,Granite-3.3-2B,4,eng_Latn+swh_Latn+zho_Hans+arb_Arab,0.41,0.3185,0.8889,1.1467,0.4349,0.0139,11.4132
+Belebele,Granite-3.3-2B,4,eng_Latn+swh_Latn+zho_Hans+tha_Thai,0.41,0.2578,0.9097,0.8247,0.5634,0.0035,12.7014
+Belebele,Granite-3.3-2B,4,eng_Latn+swh_Latn+arb_Arab+tha_Thai,0.41,0.2707,0.9167,0.7439,0.6016,0.0069,13.0243
+Belebele,Granite-3.3-2B,4,eng_Latn+spa_Latn+zho_Hans+arb_Arab,0.68,0.5606,0.8819,1.4714,0.2908,0.184,10.1146
+Belebele,Granite-3.3-2B,4,eng_Latn+spa_Latn+zho_Hans+tha_Thai,0.51,0.469,0.8993,1.0964,0.428,0.0312,11.6146
+Belebele,Granite-3.3-2B,4,eng_Latn+spa_Latn+arb_Arab+tha_Thai,0.51,0.4703,0.9236,0.9401,0.4922,0.0208,12.2396
+Belebele,Granite-3.3-2B,4,eng_Latn+zho_Hans+arb_Arab+tha_Thai,0.51,0.4152,0.9097,0.888,0.5191,0.0208,12.4479
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+swh_Latn+spa_Latn,0.41,0.3493,0.9097,0.9227,0.5165,0.0069,12.309
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+swh_Latn+zho_Hans,0.41,0.2885,0.8819,0.9436,0.5122,0.0069,12.2257
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+swh_Latn+arb_Arab,0.41,0.3267,0.9062,0.7517,0.579,0.0069,12.9931
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+swh_Latn+tha_Thai,0.41,0.2453,0.9097,0.5642,0.6623,0.0035,13.7431
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+spa_Latn+zho_Hans,0.6,0.5061,0.875,1.2665,0.3689,0.1146,10.934
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+spa_Latn+arb_Arab,0.6,0.5326,0.8958,1.0538,0.4384,0.0833,11.7847
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+spa_Latn+tha_Thai,0.51,0.4203,0.8958,0.8611,0.52,0.0139,12.5556
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+zho_Hans+arb_Arab,0.6,0.4844,0.8785,1.0642,0.4384,0.0868,11.7431
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+zho_Hans+tha_Thai,0.51,0.39,0.8958,0.7865,0.559,0.0104,12.8542
+Belebele,Granite-3.3-2B,4,fra_Latn+hin_Deva+arb_Arab+tha_Thai,0.51,0.411,0.934,0.553,0.671,0.0069,13.7882
+Belebele,Granite-3.3-2B,4,fra_Latn+swh_Latn+spa_Latn+zho_Hans,0.41,0.3681,0.8681,1.2648,0.3906,0.0174,10.941
+Belebele,Granite-3.3-2B,4,fra_Latn+swh_Latn+spa_Latn+arb_Arab,0.41,0.4257,0.8993,1.0191,0.4705,0.0104,11.9236
+Belebele,Granite-3.3-2B,4,fra_Latn+swh_Latn+spa_Latn+tha_Thai,0.41,0.3349,0.8958,0.8056,0.5573,0.0069,12.7778
+Belebele,Granite-3.3-2B,4,fra_Latn+swh_Latn+zho_Hans+arb_Arab,0.41,0.3311,0.8681,1.0278,0.4696,0.0104,11.8889
+Belebele,Granite-3.3-2B,4,fra_Latn+swh_Latn+zho_Hans+tha_Thai,0.41,0.2582,0.9062,0.6988,0.6128,0.0,13.2049
+Belebele,Granite-3.3-2B,4,fra_Latn+swh_Latn+arb_Arab+tha_Thai,0.41,0.3103,0.934,0.5564,0.6719,0.0035,13.7743
+Belebele,Granite-3.3-2B,4,fra_Latn+spa_Latn+zho_Hans+arb_Arab,0.68,0.5692,0.8681,1.3516,0.3264,0.1736,10.5938
+Belebele,Granite-3.3-2B,4,fra_Latn+spa_Latn+zho_Hans+tha_Thai,0.51,0.4653,0.8924,0.9714,0.4757,0.0243,12.1146
+Belebele,Granite-3.3-2B,4,fra_Latn+spa_Latn+arb_Arab+tha_Thai,0.51,0.5058,0.9271,0.809,0.5451,0.0139,12.7639
+Belebele,Granite-3.3-2B,4,fra_Latn+zho_Hans+arb_Arab+tha_Thai,0.51,0.4417,0.9062,0.7717,0.5642,0.0139,12.9132
+Belebele,Granite-3.3-2B,4,hin_Deva+swh_Latn+spa_Latn+zho_Hans,0.41,0.3033,0.8819,0.9618,0.5043,0.0069,12.1528
+Belebele,Granite-3.3-2B,4,hin_Deva+swh_Latn+spa_Latn+arb_Arab,0.41,0.3471,0.8924,0.8264,0.5451,0.0104,12.6944
+Belebele,Granite-3.3-2B,4,hin_Deva+swh_Latn+spa_Latn+tha_Thai,0.41,0.2626,0.8924,0.6276,0.6337,0.0069,13.4896
+Belebele,Granite-3.3-2B,4,hin_Deva+swh_Latn+zho_Hans+arb_Arab,0.41,0.2978,0.8854,0.7977,0.566,0.0104,12.809
+Belebele,Granite-3.3-2B,4,hin_Deva+swh_Latn+zho_Hans+tha_Thai,0.41,0.2312,0.9028,0.533,0.6875,0.0,13.8681
+Belebele,Granite-3.3-2B,4,hin_Deva+swh_Latn+arb_Arab+tha_Thai,0.41,0.2695,0.9271,0.4132,0.7361,0.0035,14.3472
+Belebele,Granite-3.3-2B,4,hin_Deva+spa_Latn+zho_Hans+arb_Arab,0.6,0.4883,0.875,1.099,0.4245,0.0833,11.6042
+Belebele,Granite-3.3-2B,4,hin_Deva+spa_Latn+zho_Hans+tha_Thai,0.51,0.3909,0.8889,0.8056,0.5503,0.0139,12.7778
+Belebele,Granite-3.3-2B,4,hin_Deva+spa_Latn+arb_Arab+tha_Thai,0.51,0.4175,0.9201,0.5773,0.6589,0.0104,13.691
+Belebele,Granite-3.3-2B,4,hin_Deva+zho_Hans+arb_Arab+tha_Thai,0.51,0.3987,0.9201,0.5851,0.6554,0.0104,13.6597
+Belebele,Granite-3.3-2B,4,swh_Latn+spa_Latn+zho_Hans+arb_Arab,0.41,0.3471,0.8819,1.0564,0.4557,0.0139,11.7743
+Belebele,Granite-3.3-2B,4,swh_Latn+spa_Latn+zho_Hans+tha_Thai,0.41,0.271,0.8854,0.7943,0.5694,0.0035,12.8229
+Belebele,Granite-3.3-2B,4,swh_Latn+spa_Latn+arb_Arab+tha_Thai,0.41,0.3288,0.9097,0.6363,0.6354,0.0069,13.4549
+Belebele,Granite-3.3-2B,4,swh_Latn+zho_Hans+arb_Arab+tha_Thai,0.41,0.2635,0.9132,0.5339,0.6884,0.0,13.8646
+Belebele,Granite-3.3-2B,4,spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.51,0.4437,0.9028,0.7839,0.5599,0.0208,12.8646
+Belebele,Granite-3.3-2B,8,eng_Latn+fra_Latn+hin_Deva+swh_Latn+spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.41,0.3985,0.8993,0.6984,0.6137,0.0,26.4132
 XNLI v3,Qwen3-1.7B,1,en,0.59,,0.905,1.06,0.2575,0.7425,1.94
 XNLI v3,Qwen3-1.7B,1,fr,0.55,,0.89,0.765,0.3375,0.6625,2.235
 XNLI v3,Qwen3-1.7B,1,hi,0.52,,0.9175,0.495,0.525,0.475,2.505
@@ -641,3 +748,110 @@ XNLI v3,SmolLM3-3B,4,sw+es+ar+th,0.395,0.6093,0.8625,0.5075,0.5644,0.105,9.97
 XNLI v3,SmolLM3-3B,4,sw+zh+ar+th,0.395,0.6173,0.8775,0.44,0.6144,0.075,10.24
 XNLI v3,SmolLM3-3B,4,es+zh+ar+th,0.515,0.7094,0.885,0.5581,0.5188,0.2475,9.7675
 XNLI v3,SmolLM3-3B,8,en+fr+hi+sw+es+zh+ar+th,0.395,0.6319,0.8975,0.3747,0.6738,0.0225,21.0025
+XNLI v3,Granite-3.3-2B,1,en,0.685,,0.915,1.1425,0.16,0.84,1.8575
+XNLI v3,Granite-3.3-2B,1,fr,0.655,,0.895,0.8625,0.2425,0.7575,2.1375
+XNLI v3,Granite-3.3-2B,1,hi,0.54,,0.8875,0.7025,0.3425,0.6575,2.2975
+XNLI v3,Granite-3.3-2B,1,sw,0.45,,0.92,0.3325,0.6675,0.3325,2.6675
+XNLI v3,Granite-3.3-2B,1,es,0.635,,0.8775,1.06,0.17,0.83,1.94
+XNLI v3,Granite-3.3-2B,1,zh,0.6,,0.89,0.81,0.2575,0.7425,2.19
+XNLI v3,Granite-3.3-2B,1,ar,0.645,,0.8775,0.7375,0.3,0.7,2.2625
+XNLI v3,Granite-3.3-2B,1,th,0.52,,0.88,0.5875,0.4125,0.5875,2.4125
+XNLI v3,Granite-3.3-2B,2,en+fr,0.655,0.6805,0.8975,0.8088,0.27,0.6275,4.3825
+XNLI v3,Granite-3.3-2B,2,en+hi,0.54,0.4817,0.885,0.6962,0.345,0.555,4.6075
+XNLI v3,Granite-3.3-2B,2,en+sw,0.45,0.1858,0.915,0.3162,0.6838,0.145,5.3675
+XNLI v3,Granite-3.3-2B,2,en+es,0.635,0.6401,0.905,0.8,0.2812,0.625,4.4
+XNLI v3,Granite-3.3-2B,2,en+zh,0.6,0.4861,0.8875,0.7575,0.3,0.5925,4.485
+XNLI v3,Granite-3.3-2B,2,en+ar,0.645,0.4429,0.87,0.7025,0.3375,0.5475,4.595
+XNLI v3,Granite-3.3-2B,2,en+th,0.52,0.2962,0.885,0.53,0.47,0.395,4.94
+XNLI v3,Granite-3.3-2B,2,fr+hi,0.54,0.6055,0.8875,0.6425,0.3713,0.515,4.715
+XNLI v3,Granite-3.3-2B,2,fr+sw,0.45,0.2955,0.9125,0.315,0.685,0.15,5.37
+XNLI v3,Granite-3.3-2B,2,fr+es,0.635,0.7452,0.8925,0.7862,0.2775,0.63,4.4275
+XNLI v3,Granite-3.3-2B,2,fr+zh,0.6,0.6057,0.885,0.7062,0.3188,0.5675,4.5875
+XNLI v3,Granite-3.3-2B,2,fr+ar,0.645,0.5817,0.87,0.67,0.3475,0.535,4.66
+XNLI v3,Granite-3.3-2B,2,fr+th,0.52,0.48,0.8825,0.5225,0.4775,0.395,4.955
+XNLI v3,Granite-3.3-2B,2,hi+sw,0.45,0.3961,0.91,0.2762,0.7238,0.1225,5.4475
+XNLI v3,Granite-3.3-2B,2,hi+es,0.54,0.5363,0.89,0.63,0.3825,0.515,4.74
+XNLI v3,Granite-3.3-2B,2,hi+zh,0.54,0.5524,0.8825,0.6275,0.38,0.51,4.745
+XNLI v3,Granite-3.3-2B,2,hi+ar,0.54,0.6457,0.89,0.5638,0.4375,0.4675,4.8725
+XNLI v3,Granite-3.3-2B,2,hi+th,0.52,0.5712,0.9025,0.4525,0.5475,0.3275,5.095
+XNLI v3,Granite-3.3-2B,2,sw+es,0.45,0.1997,0.9125,0.2962,0.7038,0.1275,5.4075
+XNLI v3,Granite-3.3-2B,2,sw+zh,0.45,0.2593,0.92,0.2962,0.7038,0.135,5.4075
+XNLI v3,Granite-3.3-2B,2,sw+ar,0.45,0.3628,0.91,0.2862,0.7138,0.135,5.4275
+XNLI v3,Granite-3.3-2B,2,sw+th,0.45,0.4297,0.91,0.2525,0.7475,0.09,5.495
+XNLI v3,Granite-3.3-2B,2,es+zh,0.6,0.5678,0.885,0.6988,0.3262,0.56,4.6025
+XNLI v3,Granite-3.3-2B,2,es+ar,0.635,0.6095,0.875,0.68,0.3425,0.5375,4.64
+XNLI v3,Granite-3.3-2B,2,es+th,0.52,0.4087,0.88,0.5138,0.4862,0.3925,4.9725
+XNLI v3,Granite-3.3-2B,2,zh+ar,0.6,0.5419,0.8825,0.615,0.39,0.4875,4.77
+XNLI v3,Granite-3.3-2B,2,zh+th,0.52,0.4914,0.9025,0.455,0.545,0.31,5.09
+XNLI v3,Granite-3.3-2B,2,ar+th,0.52,0.5471,0.8825,0.4525,0.5475,0.2975,5.095
+XNLI v3,Granite-3.3-2B,4,en+fr+hi+sw,0.45,0.4409,0.9025,0.2931,0.7069,0.0825,10.8275
+XNLI v3,Granite-3.3-2B,4,en+fr+hi+es,0.54,0.6149,0.885,0.6062,0.4031,0.4425,9.575
+XNLI v3,Granite-3.3-2B,4,en+fr+hi+zh,0.54,0.5687,0.9125,0.5062,0.4938,0.3375,9.975
+XNLI v3,Granite-3.3-2B,4,en+fr+hi+ar,0.54,0.573,0.9,0.5362,0.465,0.37,9.855
+XNLI v3,Granite-3.3-2B,4,en+fr+hi+th,0.52,0.5192,0.91,0.4056,0.5944,0.195,10.3775
+XNLI v3,Granite-3.3-2B,4,en+fr+sw+es,0.45,0.4578,0.905,0.3044,0.6956,0.095,10.7825
+XNLI v3,Granite-3.3-2B,4,en+fr+sw+zh,0.45,0.4188,0.91,0.3038,0.6962,0.085,10.785
+XNLI v3,Granite-3.3-2B,4,en+fr+sw+ar,0.45,0.4249,0.9,0.2938,0.7062,0.0825,10.825
+XNLI v3,Granite-3.3-2B,4,en+fr+sw+th,0.45,0.3946,0.9025,0.2688,0.7312,0.06,10.925
+XNLI v3,Granite-3.3-2B,4,en+fr+es+zh,0.6,0.6209,0.8725,0.6538,0.3631,0.455,9.385
+XNLI v3,Granite-3.3-2B,4,en+fr+es+ar,0.635,0.6167,0.895,0.5688,0.435,0.415,9.725
+XNLI v3,Granite-3.3-2B,4,en+fr+es+th,0.52,0.5418,0.9,0.45,0.55,0.2775,10.2
+XNLI v3,Granite-3.3-2B,4,en+fr+zh+ar,0.6,0.5565,0.9125,0.5044,0.4956,0.33,9.9825
+XNLI v3,Granite-3.3-2B,4,en+fr+zh+th,0.52,0.5067,0.905,0.4131,0.5869,0.2075,10.3475
+XNLI v3,Granite-3.3-2B,4,en+fr+ar+th,0.52,0.5047,0.895,0.405,0.595,0.2,10.38
+XNLI v3,Granite-3.3-2B,4,en+hi+sw+es,0.45,0.4066,0.9,0.2856,0.7144,0.0725,10.8575
+XNLI v3,Granite-3.3-2B,4,en+hi+sw+zh,0.45,0.3936,0.9025,0.2762,0.7238,0.0625,10.895
+XNLI v3,Granite-3.3-2B,4,en+hi+sw+ar,0.45,0.4192,0.905,0.2494,0.7506,0.0525,11.0025
+XNLI v3,Granite-3.3-2B,4,en+hi+sw+th,0.45,0.3935,0.905,0.2388,0.7612,0.045,11.045
+XNLI v3,Granite-3.3-2B,4,en+hi+es+zh,0.54,0.5441,0.91,0.5075,0.4925,0.34,9.97
+XNLI v3,Granite-3.3-2B,4,en+hi+es+ar,0.54,0.5594,0.8825,0.5494,0.4525,0.3725,9.8025
+XNLI v3,Granite-3.3-2B,4,en+hi+es+th,0.52,0.489,0.9,0.4081,0.5919,0.2,10.3675
+XNLI v3,Granite-3.3-2B,4,en+hi+zh+ar,0.54,0.5251,0.9025,0.4944,0.5056,0.3,10.0225
+XNLI v3,Granite-3.3-2B,4,en+hi+zh+th,0.52,0.4798,0.915,0.3731,0.6269,0.1575,10.5075
+XNLI v3,Granite-3.3-2B,4,en+hi+ar+th,0.52,0.4975,0.8925,0.4006,0.5994,0.18,10.3975
+XNLI v3,Granite-3.3-2B,4,en+sw+es+zh,0.45,0.3898,0.905,0.2969,0.7031,0.085,10.8125
+XNLI v3,Granite-3.3-2B,4,en+sw+es+ar,0.45,0.4068,0.9075,0.2631,0.7369,0.06,10.9475
+XNLI v3,Granite-3.3-2B,4,en+sw+es+th,0.45,0.36,0.9075,0.2525,0.7475,0.05,10.99
+XNLI v3,Granite-3.3-2B,4,en+sw+zh+ar,0.45,0.3798,0.91,0.2662,0.7338,0.0625,10.935
+XNLI v3,Granite-3.3-2B,4,en+sw+zh+th,0.45,0.3581,0.9025,0.2556,0.7444,0.055,10.9775
+XNLI v3,Granite-3.3-2B,4,en+sw+ar+th,0.45,0.3774,0.9025,0.2569,0.7431,0.05,10.9725
+XNLI v3,Granite-3.3-2B,4,en+es+zh+ar,0.6,0.5481,0.8925,0.5475,0.4538,0.365,9.81
+XNLI v3,Granite-3.3-2B,4,en+es+zh+th,0.52,0.4817,0.8975,0.4112,0.5888,0.2025,10.355
+XNLI v3,Granite-3.3-2B,4,en+es+ar+th,0.52,0.4908,0.89,0.4025,0.5975,0.195,10.39
+XNLI v3,Granite-3.3-2B,4,en+zh+ar+th,0.52,0.4676,0.905,0.3706,0.6294,0.16,10.5175
+XNLI v3,Granite-3.3-2B,4,fr+hi+sw+es,0.45,0.4631,0.8975,0.2856,0.7144,0.0775,10.8575
+XNLI v3,Granite-3.3-2B,4,fr+hi+sw+zh,0.45,0.4524,0.8975,0.2781,0.7219,0.0675,10.8875
+XNLI v3,Granite-3.3-2B,4,fr+hi+sw+ar,0.45,0.4812,0.9,0.2519,0.7481,0.055,10.9925
+XNLI v3,Granite-3.3-2B,4,fr+hi+sw+th,0.45,0.463,0.9025,0.2406,0.7594,0.0475,11.0375
+XNLI v3,Granite-3.3-2B,4,fr+hi+es+zh,0.54,0.6021,0.91,0.5044,0.4956,0.3475,9.9825
+XNLI v3,Granite-3.3-2B,4,fr+hi+es+ar,0.54,0.6207,0.885,0.5444,0.4562,0.375,9.8225
+XNLI v3,Granite-3.3-2B,4,fr+hi+es+th,0.52,0.5578,0.8975,0.4144,0.5856,0.21,10.3425
+XNLI v3,Granite-3.3-2B,4,fr+hi+zh+ar,0.54,0.5888,0.905,0.4794,0.5206,0.2975,10.0825
+XNLI v3,Granite-3.3-2B,4,fr+hi+zh+th,0.52,0.551,0.915,0.3738,0.6262,0.16,10.505
+XNLI v3,Granite-3.3-2B,4,fr+hi+ar+th,0.52,0.5719,0.8925,0.4006,0.5994,0.175,10.3975
+XNLI v3,Granite-3.3-2B,4,fr+sw+es+zh,0.45,0.4455,0.9025,0.2962,0.7038,0.0875,10.815
+XNLI v3,Granite-3.3-2B,4,fr+sw+es+ar,0.45,0.4657,0.905,0.2644,0.7356,0.0675,10.9425
+XNLI v3,Granite-3.3-2B,4,fr+sw+es+th,0.45,0.4265,0.91,0.2556,0.7444,0.0475,10.9775
+XNLI v3,Granite-3.3-2B,4,fr+sw+zh+ar,0.45,0.4412,0.905,0.2675,0.7325,0.07,10.93
+XNLI v3,Granite-3.3-2B,4,fr+sw+zh+th,0.45,0.4269,0.9,0.2588,0.7412,0.055,10.965
+XNLI v3,Granite-3.3-2B,4,fr+sw+ar+th,0.45,0.4495,0.9,0.2581,0.7419,0.0525,10.9675
+XNLI v3,Granite-3.3-2B,4,fr+es+zh+ar,0.6,0.6086,0.895,0.5425,0.4575,0.3775,9.83
+XNLI v3,Granite-3.3-2B,4,fr+es+zh+th,0.52,0.5498,0.8925,0.4212,0.5788,0.2325,10.315
+XNLI v3,Granite-3.3-2B,4,fr+es+ar+th,0.52,0.562,0.8875,0.4075,0.5925,0.2075,10.37
+XNLI v3,Granite-3.3-2B,4,fr+zh+ar+th,0.52,0.5413,0.905,0.3713,0.6288,0.1675,10.515
+XNLI v3,Granite-3.3-2B,4,hi+sw+es+zh,0.45,0.4186,0.895,0.2669,0.7331,0.0575,10.9325
+XNLI v3,Granite-3.3-2B,4,hi+sw+es+ar,0.45,0.4584,0.9,0.2406,0.7594,0.0475,11.0375
+XNLI v3,Granite-3.3-2B,4,hi+sw+es+th,0.45,0.4236,0.9025,0.2288,0.7712,0.0375,11.085
+XNLI v3,Granite-3.3-2B,4,hi+sw+zh+ar,0.45,0.4597,0.9075,0.24,0.76,0.0525,11.04
+XNLI v3,Granite-3.3-2B,4,hi+sw+zh+th,0.45,0.45,0.905,0.2288,0.7712,0.0425,11.085
+XNLI v3,Granite-3.3-2B,4,hi+sw+ar+th,0.45,0.4921,0.8975,0.2212,0.7788,0.0375,11.115
+XNLI v3,Granite-3.3-2B,4,hi+es+zh+ar,0.54,0.5756,0.895,0.4969,0.5031,0.3125,10.0125
+XNLI v3,Granite-3.3-2B,4,hi+es+zh+th,0.52,0.5213,0.9075,0.3694,0.6306,0.155,10.5225
+XNLI v3,Granite-3.3-2B,4,hi+es+ar+th,0.52,0.5531,0.885,0.4031,0.5969,0.1875,10.3875
+XNLI v3,Granite-3.3-2B,4,hi+zh+ar+th,0.52,0.5583,0.9,0.3631,0.6369,0.1525,10.5475
+XNLI v3,Granite-3.3-2B,4,sw+es+zh+ar,0.45,0.4235,0.905,0.255,0.745,0.0625,10.98
+XNLI v3,Granite-3.3-2B,4,sw+es+zh+th,0.45,0.3928,0.905,0.245,0.755,0.0425,11.02
+XNLI v3,Granite-3.3-2B,4,sw+es+ar+th,0.45,0.4263,0.9025,0.2425,0.7575,0.04,11.03
+XNLI v3,Granite-3.3-2B,4,sw+zh+ar+th,0.45,0.4387,0.9,0.2425,0.7575,0.045,11.03
+XNLI v3,Granite-3.3-2B,4,es+zh+ar+th,0.52,0.5277,0.9025,0.3669,0.6331,0.16,10.5325
+XNLI v3,Granite-3.3-2B,8,en+fr+hi+sw+es+zh+ar+th,0.45,0.4874,0.8975,0.2309,0.7691,0.025,22.1525

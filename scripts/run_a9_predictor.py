@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from linguarisk.methods import joint as J  # noqa: E402
 from run_a5_ablation import softmax  # noqa: E402
-from run_a7_usefulness import cells  # noqa: E402
+from run_a7_usefulness import NEW_B, cells  # noqa: E402
 
 ALPHA, B = 0.10, 500
 subs = [list(c) for k in (1, 2, 4) for c in itertools.combinations(range(8), k)]
@@ -54,7 +54,7 @@ def fit_predict(train, test, cols):
 rows = []
 rng = np.random.default_rng(11)
 for i, d in enumerate(data):
-    train = [x for j, x in enumerate(data) if j != i]
+    train = [x for j, x in enumerate(data) if j != i and not any(n in x["name"] for n, _ in NEW_B)]
     preds = {name: fit_predict(train, d, cols)[0] for name, cols in (("P0", ""), ("P1", "W"), ("P2", "WR"))}
     n_items = d["ind"].shape[0]
     mae_b = {k: {p: [] for p in preds} for k in (1, 2, 4)}

@@ -152,3 +152,9 @@ B4 usefulness depends on composition: for Qwen2.5-3B on Belebele the share of it
 ## A9 held-out bundle predictor and A10 APS comparison (2026-12-04; artifacts/tables/a9_predictor.csv, a10_aps.csv)
 A9 (leave-one-cell-out OLS, 500 item bootstraps): MAE of predicted at-most-two share falls from 0.08-0.31 (language count only, P0) to 0.04-0.16 with weakest-language dev accuracy (P1); bootstrap CI below zero in 5 of 6 cells at sizes 1, 2 and 4 (failure: XNLI v3 SmolLM3, where MAE rises); P2 (adding dev score correlation) 5 of 6 at sizes 1 and 2, 4 of 6 at size 4. Pre-declared criterion (>= 4 of 6): met for both. Exploratory; cells share items; partly mechanical.
 A10 (Belebele independent units): APS non-randomised joint sets are 15 to 47 percent larger than the probability-score B4 (mean total 30.7 to 31.3 of 32 options), with coverage 0.92 to 0.98; temperatures (shared or per-language) change APS sizes by under 0.6. Fitted-temperature CV across languages 0.33 to 0.67; bootstrap SD of log T 0.13 to 0.23. B9's gain is specific to the probability score here.
+
+## A11 (Granite-3.3-2B, scored 2026-12-03; Falcon3-3B not scored, GPU memory unavailable)
+- A5 Belebele: B9 vs B4 -5.8% (95% CI -14.3 to +4.5), vs BS -9.6% (p=0.043 unadjusted); no Holm-adjusted contrast significant; 0 of 5 Belebele models meet the A5 criterion. Criterion (i) of A11 not met: B9 not confirmed in a new family.
+- A6-style XNLI v3: B9 vs B4 -3.8% (CI -9.1 to -0.5, p=0.01), vs BS -3.3% (p=0.04); Holm over the six contrasts (three models) not significant.
+- A7: at L=8, alpha 0.10, B4 has at most two options in every language for 0.0% (Belebele) and 2.5% (XNLI v3) of items; per-language calibration reaches joint coverage 0.590 and 0.660.
+- A9: predictor fitted on the six earlier cells only; Granite cells, P1 beats P0 with CI below zero at sizes 1, 2, 4 on both benchmarks (Belebele 4: -0.011, CI -0.019 to -0.004). Criterion (ii) met for the one new model scored.
