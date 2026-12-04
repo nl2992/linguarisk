@@ -20,7 +20,7 @@
 
 \begin{abstract}
 A multilingual system that answers one question in several languages may be asked for a prediction set that contains the correct option in every language at once.
-Calibrating each language separately does not provide this: on Belebele and XNLI with seven open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.51 to 0.71 across eight languages.
+Calibrating each language separately does not provide this: on Belebele and XNLI with seven open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.51 to 0.74 across eight languages.
 A single threshold on the maximum nonconformity score across languages gives joint coverage near the target (mean 0.897 to 0.905 over repeated re-partitions; 0.83 to 0.94 in single-split checks with independent units).
 The joint sets themselves are often uninformative: with eight languages at 0.90, at most two options remain in every language for 0 to 4.5 percent of items, and the share varies from 0.03 to 0.93 across two-language bundles for one model, tracking the weakest language's development accuracy; a held-out regression on that accuracy beats a language-count-only prediction in most cells, but a direct development-set estimate of the same share is more accurate still, so the accuracy is a cheap proxy and not the best estimator.
 At equal labelled budget, a scaling-score baseline, a learned-weight baseline and development-normalised scales are almost never smaller than the plain joint threshold.
@@ -37,7 +37,7 @@ For a user who needs every language to be right, the joint event is the one that
 We study this joint event for multiple-choice questions whose translations are aligned across $L$ languages.
 Per-language calibration at level $1-\alpha$ treats the languages as separate problems.
 Errors in different languages are correlated but not identical, so the probability that all $L$ sets contain the truth falls as $L$ grows.
-In our experiments it falls from 0.90 at $L=1$ to between 0.59 and 0.71 at $L=8$ (Figure~\ref{fig:cov}a).
+In our experiments it falls from 0.90 at $L=1$ to between 0.51 and 0.74 at $L=8$ on independent units (Table~\ref{tab:cov}) and between 0.59 and 0.71 on the row-level grid (Figure~\ref{fig:cov}a).
 
 Joint coverage across several outputs is a known problem.
 Joint coverage of a parameter and a new observation has been studied \citep{dobriban2023joint}, and a Bonferroni correction over components is the usual conservative remedy \citep{kotte2026pasc}.
@@ -119,7 +119,7 @@ We treat this as suggestive only; with 100 development items the temperatures ar
 A pre-declared confirmation on 800 untouched XNLI premises (one hypothesis each; 400 labelled, 400 test; Qwen3-1.7B and SmolLM3-3B) also gave no reduction: B9 changed set size by $-0.8$ and $-0.4$ percent against B4 (95\% intervals $-3.9$ to $+3.0$ and $-3.8$ to $+5.1$), and none of the four Holm-adjusted contrasts was significant. A third family added afterwards under a pre-declared addendum (Granite-3.3-2B) gave $-3.8$ percent against B4 (95\% interval $-9.1$ to $-0.5$, one-sided $p=0.01$) and $-3.3$ percent against the shared temperature ($p=0.04$) on XNLI v3, and $-5.8$ percent ($-14.3$ to $+4.5$) on Belebele; no contrast survived the Holm adjustment over all contrasts, so B9 is not confirmed in that family. The two stronger NF4 models of the later addendum behave differently from each other: on Belebele B9 was 13.8 percent smaller than B4 for Phi-4-mini (95\% interval $-19.7$ to $-1.4$, one-sided $p=0.013$, but only 8.1 percent smaller than the shared temperature, $p=0.15$, and with joint test coverage 0.82 against 0.88 for B4 on that split) and 3.4 percent smaller for Falcon3-3B ($p=0.06$); on XNLI v3 it was $+3.3$ percent for Phi-4-mini and $-1.6$ percent for Falcon3-3B (no interval excluding zero). The pre-declared Holm test over the four new Belebele contrasts rejects nothing (smallest $p=0.013$ against a threshold of $0.0125$), so the criterion is not met; the Phi-4-mini result is the strongest single piece of evidence for B9 in the paper and we report it as unconfirmed, with the lower coverage as a caution that part of the size reduction may be under-coverage on one split. At $\alpha=0.10$ these sets still removed only 0.25 to 0.38 of 3 options per item and language, were the full option list for 66 to 77 percent of item-language pairs, and had at most two options in every language for at most 2.5 percent of items (Qwen3-1.7B, SmolLM3-3B, Granite-3.3-2B).
 
 \paragraph{Joint coverage.}
-Per-language calibration reaches joint coverage of 0.625, 0.651, 0.587 and 0.649 on Belebele and 0.710, 0.677, 0.671 and 0.680 on XNLI at $L=8$ (Qwen2.5-3B, Qwen2.5-1.5B, Qwen3-1.7B, SmolLM3-3B in that order; Table~\ref{tab:cov}).
+On independent units, per-language calibration reaches joint coverage of 0.51 to 0.74 at $L=8$ across the twelve model-by-benchmark cells, and B4 reaches 0.83 to 0.92 on a single split (Table~\ref{tab:cov}); the row-level grid gives 0.59 to 0.71 for per-language calibration (appendix Table~\ref{tab:covrow}).
 B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and both budgets ($N=200,400$) at $\alpha=0.10$ in every model and subset.
 
 \paragraph{Set size.}
@@ -132,8 +132,8 @@ The two exceptions are Qwen2.5-1.5B on both XNLI subsets; we conjecture, without
 \paragraph{When joint sets are informative.}
 Table~\ref{tab:use} maps usefulness on the independent-unit data (full grid over $L\in\{1,2,4,8\}$ and $\alpha\in\{0.05,0.10,0.20\}$ in the supplement).
 At $\alpha=0.10$ and $L=1$ or 2, joint sets have at most two options in every language for 35 to 100 percent of items, depending on model and benchmark.
-At $L=8$ this share is 0 to 4.5 percent, and 37 to 87 percent of item-language pairs receive the full option list, so for these small models an eight-language joint set at 0.90 is close to uninformative.
-Per-language calibration looks more informative (up to 25 percent of items at $L=8$) only because it misses the joint target (0.51 to 0.70 joint coverage).
+At $L=8$ this share is 0 to 4.5 percent, and 37 to 87 percent of item-language pairs receive the full option list, so for these small models an eight-language joint set at 0.90 is close to uninformative. At the same setting B4 still removes 0.2 to 1.3 options per item and language on average (of 3 options on XNLI and 4 on Belebele), so ``uninformative'' here means that the joint set rarely narrows to one or two options, not that it prunes nothing.
+Per-language calibration looks more informative (up to 25 percent of items at $L=8$) only because it misses the joint target (0.51 to 0.74 joint coverage).
 Usefulness also depends on which languages are bundled, not only on how many: across all 28 pairs and 70 four-language subsets, the share of items with at most two options in every language ranges from 0.03 to 0.93 (pairs) and 0.01 to 0.52 (fours) for Qwen2.5-3B on Belebele, and the share rises with the weakest language's development accuracy (Spearman 0.71 to 0.96 for pairs and 0.81 to 0.92 for fours across the six cells, partly by construction since weak languages force large sets).
 The fixed order used above, which starts with English, is therefore a favourable bundle for small $L$.
 A half-way shrinkage of per-language temperatures toward a shared value (BH, weight fixed in advance, exploratory) was within 0.7 in mean total set size of B9 in all six cells.

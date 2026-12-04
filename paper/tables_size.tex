@@ -1,3 +1,23 @@
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
+\toprule
+Data & Model & Per-lang. & B4 & B9 \\
+\midrule
+Belebele & Qwen2.5-3B & 0.625 & 0.900 & 0.900 \\
+Belebele & Qwen2.5-1.5B & 0.651 & 0.901 & 0.902 \\
+Belebele & Qwen3-1.7B & 0.587 & 0.902 & 0.903 \\
+Belebele & SmolLM3-3B & 0.649 & 0.901 & 0.903 \\
+XNLI & Qwen2.5-3B & 0.710 & 0.899 & 0.900 \\
+XNLI & Qwen2.5-1.5B & 0.677 & 0.900 & 0.900 \\
+XNLI & Qwen3-1.7B & 0.671 & 0.901 & 0.901 \\
+XNLI & SmolLM3-3B & 0.680 & 0.900 & 0.899 \\
+\bottomrule
+\end{tabular}
+\caption{Row-level grid: joint test coverage at $L=8$, $N=400$, nominal $0.90$. Per-language calibration misses the target in every cell; the joint threshold (B4) and the temperature variant (B9) have mean empirical coverage close to it.}
+\label{tab:covrow}
+\end{table}
+
 \begin{table*}[t]
 \centering\small
 \begin{tabular}{llcccccc}

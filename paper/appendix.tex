@@ -4,3 +4,6 @@
 \input{tables_app}
 \section{Reproducibility}
 Protocols (frozen with hashes), the call ledger, split files and cached logits are in the repository. All tables are generated from CSV files by \texttt{scripts/make\_tables.py}.
+
+\section{Multiplicity accounting}
+Three Holm families were used for the B9 comparisons, each over one-sided bootstrap $p$-values for B9 against B4 and against the shared temperature (BS). (a) The independent-unit Belebele table pools seven models, 14 contrasts; no contrast is rejected (smallest $p=0.013$, Phi-4-mini against B4, threshold $0.05/14$). (b) The XNLI v3 analysis pools five models, 10 contrasts; no contrast is rejected (smallest $p=0.012$, Granite-3.3-2B against B4). (c) The addendum for the stronger models pre-declared a family of four contrasts (Phi-4-mini and Falcon3-3B on Belebele); the smallest $p$ is $0.013$ against a threshold of $0.0125$, so nothing is rejected. Unadjusted $p<0.05$ occurs for four of the 24 contrasts, close to the number expected by chance among contrasts that are not independent.

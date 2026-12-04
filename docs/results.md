@@ -2,12 +2,12 @@
 
 ## Current verdicts (read this first; later sections are chronological and some earlier ones are superseded)
 Canonical sources: the committed logits in artifacts/logits, the CSVs in artifacts/tables (a5, a6, a7, a8, a9, a10, a12 and the eb_v2 pfix files), and paper/main.tex. Rerun the CPU analyses with `python scripts/reproduce.py`.
-- Per-language conformal calibration misses joint coverage (0.51 to 0.71 at L=8, alpha 0.10): established in all five models.
+- Per-language conformal calibration misses joint coverage (0.51 to 0.74 at L=8, alpha 0.10 on independent units; 0.59 to 0.71 on the row-level grid): established in all seven models.
 - Plain joint max-score (B4) holds joint coverage near 0.90 on average and is hard to beat; single splits can be lower (0.83 for SmolLM3-3B on Belebele independent units).
 - Per-language temperature (B9): small, inconsistent size reductions; NOT confirmed on independent units (A5, A6) nor in a new family (A11 Granite: Belebele criterion fails; XNLI v3 -3.8% is significant only under the narrower, non-pre-declared Holm family).
-- Eight-language joint sets at 0.90 are nearly uninformative for these 1.5B to 3B models (at most two options in every language for 0 to 2.5% of items).
+- Eight-language joint sets at 0.90 are nearly uninformative for these 1.5B to 3B models (at most two options in every language for 0 to 4.5% of items; B4 still removes 0.2 to 1.3 options per item and language).
 - Usefulness is predictable by bundle: the weakest-language predictor beats language-count-only (A9) but a development plug-in feature (a fitted regression with the plug-in estimate as covariate, A12) is more accurate, so the weakest-language claim is a proxy only.
-- Falcon3-3B-Instruct was not scored (GPU unavailable); no result depends on it. A11 Holm family deviation: see docs/decision_log.md (2026-12-04).
+- Falcon3-3B and Phi-4-mini (4-bit NF4) were scored under A13: B9 still unconfirmed (Phi Belebele -13.8%, p=0.013 vs Holm threshold 0.0125, coverage 0.82 vs 0.88), predictor fails on Phi XNLI v3. Llama-3.1-8B (4-bit) was downloaded but not scored (GPU memory). Holm families: see appendix and docs/decision_log.md.
 - The sections below titled SYNTHETIC or smoke are historical simulation results and are not evidence about real models.
 
 

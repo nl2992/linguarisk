@@ -67,8 +67,28 @@ Data & Model & B4 size & B3 & B6 & B8 & CL \\
 \label{tab:base}
 \end{table*}
 """
+t1b = t1.replace("tab:cov", "tab:covrow").replace("Joint test coverage at", "Row-level grid: joint test coverage at")
+g7c = pd.read_csv(ROOT / "artifacts/tables/a7_grid.csv")
+g7c = g7c[(g7c.alpha == 0.10) & (g7c.L == 8)]
+rc = []
+for (bench, model), d in g7c.groupby(["bench", "model"], sort=False):
+    d = d.set_index("arm")
+    rc.append(f"{bench} & {model} & {d['cov']['PL']:.3f} & {d['cov']['B4']:.3f} & {d['cov']['B9']:.3f} {BS}{BS}")
+t1 = r"""\begin{table}[t]
+\centering \footnotesize \setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
+\toprule
+Data & Model & Per-lang. & B4 & B9 \\
+\midrule
+""" + "\n".join(rc) + r"""
+\bottomrule
+\end{tabular}
+\caption{Joint test coverage on independent units at $L=8$, nominal $0.90$ (one item per passage or premise, one frozen role assignment, 100 or 200 development and calibration items; single split, so deviations such as 0.83 are not evidence of invalidity). Per-language calibration misses the target in every cell; B4 and B9 are near it, with B9 below B4 in several Belebele cells. The row-level grid is in Table~\ref{tab:covrow} (appendix).}
+\label{tab:cov}
+\end{table}
+"""
 (ROOT / "paper/tables.tex").write_text(t1, encoding="utf-8")
-(ROOT / "paper/tables_size.tex").write_text(t2, encoding="utf-8")
+(ROOT / "paper/tables_size.tex").write_text(t1b + "\n" + t2, encoding="utf-8")
 (ROOT / "paper/tables_app.tex").write_text(t3, encoding="utf-8")
 a5 = pd.read_csv(ROOT / "artifacts/tables/a5_ablation.csv")
 r4 = []

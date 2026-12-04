@@ -1,19 +1,23 @@
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\centering \footnotesize \setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccc}
 \toprule
 Data & Model & Per-lang. & B4 & B9 \\
 \midrule
-Belebele & Qwen2.5-3B & 0.625 & 0.900 & 0.900 \\
-Belebele & Qwen2.5-1.5B & 0.651 & 0.901 & 0.902 \\
-Belebele & Qwen3-1.7B & 0.587 & 0.902 & 0.903 \\
-Belebele & SmolLM3-3B & 0.649 & 0.901 & 0.903 \\
-XNLI & Qwen2.5-3B & 0.710 & 0.899 & 0.900 \\
-XNLI & Qwen2.5-1.5B & 0.677 & 0.900 & 0.900 \\
-XNLI & Qwen3-1.7B & 0.671 & 0.901 & 0.901 \\
-XNLI & SmolLM3-3B & 0.680 & 0.900 & 0.899 \\
+Belebele & Qwen2.5-3B & 0.590 & 0.892 & 0.878 \\
+Belebele & Qwen2.5-1.5B & 0.611 & 0.913 & 0.892 \\
+Belebele & Qwen3-1.7B & 0.514 & 0.910 & 0.875 \\
+Belebele & SmolLM3-3B & 0.597 & 0.830 & 0.826 \\
+Belebele & Granite-3.3-2B & 0.590 & 0.899 & 0.892 \\
+Belebele & Phi-4-mini (NF4) & 0.674 & 0.882 & 0.816 \\
+Belebele & Falcon3-3B (NF4) & 0.552 & 0.906 & 0.885 \\
+XNLI v3 & Qwen3-1.7B & 0.695 & 0.875 & 0.897 \\
+XNLI v3 & SmolLM3-3B & 0.640 & 0.897 & 0.915 \\
+XNLI v3 & Granite-3.3-2B & 0.660 & 0.897 & 0.902 \\
+XNLI v3 & Phi-4-mini (NF4) & 0.738 & 0.873 & 0.922 \\
+XNLI v3 & Falcon3-3B (NF4) & 0.595 & 0.917 & 0.890 \\
 \bottomrule
 \end{tabular}
-\caption{Joint test coverage at $L=8$, $N=400$, nominal $0.90$. Per-language calibration misses the target in every cell; the joint threshold (B4) and the temperature variant (B9) have mean empirical coverage close to it.}
+\caption{Joint test coverage on independent units at $L=8$, nominal $0.90$ (one item per passage or premise, one frozen role assignment, 100 or 200 development and calibration items; single split, so deviations such as 0.83 are not evidence of invalidity). Per-language calibration misses the target in every cell; B4 and B9 are near it, with B9 below B4 in several Belebele cells. The row-level grid is in Table~\ref{tab:covrow} (appendix).}
 \label{tab:cov}
 \end{table}

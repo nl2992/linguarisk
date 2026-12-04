@@ -8,3 +8,4 @@
 - 2026-12-04 review 6: SCORE 5 (Granite A11 added; asks centre bundle diagnostic, bound predictor claim, repair audit trail: A11 date, Holm family, Falcon failure, 2.2 vs 2.5 percent, broken table ref)
 - 2026-12-04 A12 run (predictor baselines, disjoint items): criterion not met; plug-in beats weakest-language predictor
 - 2026-12-04 review 7: SCORE 4 (A12 candour credited; asks substantial contribution/use case beyond expected failure, independent-unit primary, results.md/reproduce.py cleanup). Cleanup done; contribution gap needs larger experiments or reframing (user decision). Loop stopped.
+- 2026-12-04 review 8: SCORE 6 (A13 credited; asks independent-unit primary structure, distinguish 'at most two options' from useful pruning, refresh supplement/results header/abstract range)
