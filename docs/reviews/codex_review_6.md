@@ -1,0 +1,15 @@
+SCORE: 5
+
+**Strengths**
+
+- A clear multilingual evaluation question, careful equal-label-budget comparisons, and useful negative findings: plain max-score is difficult to improve, and eight-language joint coverage often produces nearly full sets.
+- Unusually candid reporting of clustering, post-hoc development, failed confirmation, and score dependence. The independent-unit analyses substantially improve credibility.
+- Granite modestly strengthens the diagnostic and usefulness-prediction findings: the predictor transfers without refitting to another developer’s model. It does **not** confirm B9: Belebele fails A11’s criterion, and XNLI’s −3.8% reduction does not survive Holm correction. This narrows the recipe claim while strengthening the paper’s empirical honesty.
+
+**Top 3 fixes, ranked**
+
+1. **Make the contribution sufficient for an ACL long paper.** Max-score joint calibration and learned coordinate scales are established in [PASC](https://arxiv.org/abs/2605.18812) and [Cleaveland et al.](https://arxiv.org/abs/2304.01075); language-specific temperature fitting is incremental. The potentially distinctive contribution is the translation-bundle diagnostic and prediction of usefulness; broader novelty remains **UNVERIFIED**. Center these findings and demonstrate a concrete decision they improve—for example, choosing useful language bundles on held-out data. The current recipe-centered schematic overemphasizes an unconfirmed component.
+
+2. **Make independent-unit evidence primary and bound the predictor claim.** Repeated partitions of clustered rows establish neither population uncertainty nor the stated conformal guarantee. Promote independent-unit results, give coverage intervals beside size differences, and avoid interpreting smaller sets with lower realized coverage as established efficiency gains. A9’s intervals condition on fitted predictors, development accuracy, and calibration; training and held-out model cells also share items. Granite is a valuable model holdout, but not an item holdout. Evaluate predictor transfer on disjoint items and compare against stronger development-only baselines, including mean accuracy and development-estimated usefulness.
+
+3. **Repair the audit trail and make the appendix self-contained.** A11 is dated December 4 “before any scoring,” but results and ledger date Granite scoring December 3: pre-declaration is **UNVERIFIED** until reconciled. Explain the change from A11’s new-contrast Holm family to the pooled family. Report Falcon’s failure in the manuscript. Update the obsolete 2.2% usefulness ceiling—Granite reaches 2.5%—and correct the broken table reference. Add exact quantiles, baseline objectives/adaptations, and predictor results to the appendix; its current brevity prevents a reader from assessing these consequential choices.
