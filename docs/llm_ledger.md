@@ -22,3 +22,7 @@
 | 2026-12-04 | HuggingFaceTB/SmolLM3-3B | XNLI v3 800 x 8 (A6) | 6400 | 6400 | relaunched 2026-12-04 after GPU-contention abort |
 | 2026-12-03 | ibm-granite/granite-3.3-2b-instruct | Belebele 900 x 8 (A11) | 7200 | 7200 | |
 | 2026-12-03 | ibm-granite/granite-3.3-2b-instruct | XNLI v3 800 x 8 (A11) | 6400 | 6400 | |
+| 2026-12-04 | microsoft/Phi-4-mini-instruct (NF4) | Belebele 900 x 8 (A13) | 7200 | 7200 | 4-bit NF4 weights |
+| 2026-12-04 | microsoft/Phi-4-mini-instruct (NF4) | XNLI v3 800 x 8 (A13) | 6400 | 6400 | 4-bit NF4 weights |
+| 2026-12-04 | tiiuae/Falcon3-3B-Instruct (NF4) | Belebele 900 x 8 (A13) | 7200 | 7200 | 4-bit NF4 weights |
+| 2026-12-04 | tiiuae/Falcon3-3B-Instruct (NF4) | XNLI v3 800 x 8 (A13) | 6400 | 6400 | 4-bit NF4 weights |

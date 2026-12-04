@@ -9,6 +9,8 @@ Belebele & Qwen2.5-1.5B & 26.8 & 26.1 & 25.4 & -5.3 [-16, 3] & -2.7 & 0.91 & 0.8
 Belebele & Qwen3-1.7B & 26.0 & 25.6 & 23.1 & -11.2 [-19, 9] & -9.7 & 0.91 & 0.88 \\
 Belebele & SmolLM3-3B & 21.2 & 21.7 & 20.9 & -1.8 [-10, 13] & -3.8 & 0.83 & 0.83 \\
 Belebele & Granite-3.3-2B & 26.4 & 27.5 & 24.9 & -5.8 [-14, 5] & -9.6 & 0.90 & 0.89 \\
+Belebele & Phi-4-mini (NF4) & 23.3 & 21.9 & 20.1 & -13.8 [-20, -1] & -8.1 & 0.88 & 0.82 \\
+Belebele & Falcon3-3B (NF4) & 28.5 & 28.8 & 27.5 & -3.4 [-12, 1] & -4.5 & 0.91 & 0.89 \\
 XNLI & Qwen2.5-3B & 22.1 & 22.4 & 22.0 & -0.5 [-7, 5] & -1.9 & 0.91 & 0.91 \\
 XNLI & Qwen2.5-1.5B & 21.0 & 21.7 & 22.0 & +4.9 [-5, 9] & +1.4 & 0.90 & 0.93 \\
 XNLI & Qwen3-1.7B & 22.4 & 22.3 & 21.4 & -4.6 [-7, 3] & -4.1 & 0.94 & 0.93 \\
@@ -19,6 +21,8 @@ XNLI fresh & Qwen3-1.7B & 22.1 & 21.8 & 21.8 & -1.5 [-8, 3] & -0.2 & 0.87 & 0.91
 XNLI v3 & Qwen3-1.7B & 22.0 & 22.3 & 21.8 & -0.8 [-4, 3] & -2.4 & 0.88 & 0.90 \\
 XNLI v3 & SmolLM3-3B & 21.0 & 20.9 & 20.9 & -0.4 [-4, 5] & +0.2 & 0.90 & 0.92 \\
 XNLI v3 & Granite-3.3-2B & 22.2 & 22.0 & 21.3 & -3.8 [-9, -0] & -3.3 & 0.90 & 0.90 \\
+XNLI v3 & Phi-4-mini (NF4) & 21.4 & 21.1 & 22.2 & +3.3 [-1, 6] & +4.8 & 0.87 & 0.92 \\
+XNLI v3 & Falcon3-3B (NF4) & 22.4 & 22.7 & 22.1 & -1.6 [-4, 2] & -2.9 & 0.92 & 0.89 \\
 \bottomrule
 \end{tabular}
 \caption{Independent-unit check ($L=8$, $\alpha=0.10$): one item per passage or premise, one frozen role assignment (100 development and 100 calibration items; XNLI v3: 200 and 200, 400 test); intervals from 1{,}000 bootstrap draws over items that refit temperatures and thresholds. Sizes are mean total set sizes on test; no Holm-adjusted contrast is significant. BS: one shared temperature.}

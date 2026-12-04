@@ -18,6 +18,8 @@ ALPHA, NDEV, NCAL, B, SEED = 0.10, 100, 100, 1000, 20261204
 CELLS = [("Belebele", "Qwen2.5-3B", "Qwen2.5-3B-Instruct", "belebele_v1.json"), ("Belebele", "Qwen2.5-1.5B", "Qwen2.5-1.5B-Instruct", "belebele_v1.json"),
          ("Belebele", "Qwen3-1.7B", "Qwen3-1.7B", "belebele_v1.json"), ("Belebele", "SmolLM3-3B", "SmolLM3-3B", "belebele_v1.json"),
          ("Belebele", "Granite-3.3-2B", "granite-3.3-2b-instruct", "belebele_v1.json"),
+         ("Belebele", "Phi-4-mini (NF4)", "Phi-4-mini-instruct-nf4", "belebele_v1.json"), ("Belebele", "Falcon3-3B (NF4)", "Falcon3-3B-Instruct-nf4", "belebele_v1.json"),
+         ("Belebele", "Llama-3.1-8B (NF4)", "Llama-3.1-8B-Instruct-nf4", "belebele_v1.json"),
          ("XNLI", "Qwen2.5-3B", "xnli_Qwen2.5-3B-Instruct", "xnli_v1.json"), ("XNLI", "Qwen2.5-1.5B", "xnli_Qwen2.5-1.5B-Instruct", "xnli_v1.json"),
          ("XNLI", "Qwen3-1.7B", "xnli_Qwen3-1.7B", "xnli_v1.json"), ("XNLI", "SmolLM3-3B", "xnli_SmolLM3-3B", "xnli_v1.json"),
          ("XNLI fresh", "Qwen2.5-3B", "xnli2_Qwen2.5-3B-Instruct", "xnli_v2.json"), ("XNLI fresh", "Qwen2.5-1.5B", "xnli2_Qwen2.5-1.5B-Instruct", "xnli_v2.json"),

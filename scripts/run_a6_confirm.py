@@ -15,7 +15,7 @@ from linguarisk.methods import joint as J  # noqa: E402
 from run_a5_ablation import fit_T, holm, softmax  # noqa: E402
 
 SEED, B, GRID = 20261205, 1000, (0.05, 0.10, 0.20)
-MODELS = [("Qwen3-1.7B", "xnli3_Qwen3-1.7B"), ("SmolLM3-3B", "xnli3_SmolLM3-3B"), ("Granite-3.3-2B", "xnli3_granite-3.3-2b-instruct"), ("Falcon3-3B", "xnli3_Falcon3-3B-Instruct")]
+MODELS = [("Qwen3-1.7B", "xnli3_Qwen3-1.7B"), ("SmolLM3-3B", "xnli3_SmolLM3-3B"), ("Granite-3.3-2B", "xnli3_granite-3.3-2b-instruct"), ("Phi-4-mini (NF4)", "xnli3_Phi-4-mini-instruct-nf4"), ("Falcon3-3B (NF4)", "xnli3_Falcon3-3B-Instruct-nf4"), ("Llama-3.1-8B (NF4)", "xnli3_Llama-3.1-8B-Instruct-nf4")]
 
 
 def metrics(P, s, q, te, y):

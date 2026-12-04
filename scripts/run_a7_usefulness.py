@@ -43,7 +43,7 @@ def arms(lg, y, dev, cal, te, alpha):
     return out
 
 
-NEW_B = (("Granite-3.3-2B", "granite-3.3-2b-instruct"), ("Falcon3-3B", "Falcon3-3B-Instruct"))  # A11 models, held out of A9 fitting
+NEW_B = (("Granite-3.3-2B", "granite-3.3-2b-instruct"), ("Phi-4-mini (NF4)", "Phi-4-mini-instruct-nf4"), ("Falcon3-3B (NF4)", "Falcon3-3B-Instruct-nf4"), ("Llama-3.1-8B (NF4)", "Llama-3.1-8B-Instruct-nf4"))  # A11 models, held out of A9 fitting
 
 
 def cells():

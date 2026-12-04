@@ -170,3 +170,10 @@ A10 (Belebele independent units): APS non-randomised joint sets are 15 to 47 per
 
 ## A12 (predictor baselines, item-disjoint targets; artifacts/tables/a12_predictor.csv)
 Criterion not met: P1 (weakest-language dev accuracy) beats P0 and P3 (mean dev accuracy) in Belebele cells and both Granite cells at sizes 2 and 4, but P4 (development plug-in with calibration-fitted threshold) has lower MAE than P1 in all Granite cells and sizes (Belebele size 2: 0.046 vs 0.155; XNLI v3 size 2: 0.033 vs 0.113). The weakest-language claim is therefore reported as a cheap proxy, not a specific finding. XNLI v3 Qwen3/SmolLM3 cells remain exceptions to P1 beating P0/P3.
+
+## A13 (Phi-4-mini NF4, Falcon3-3B NF4; Llama-3.1-8B not scored: GPU memory never available)
+- Models are 4-bit NF4; no NF4 vs bf16 comparison is claimed.
+- Criterion (i) NOT met: Belebele B9 vs B4 Phi -13.8% (CI -19.7 to -1.4, p=0.013), Falcon -3.4% (p=0.058); vs BS p=0.146 and 0.050. Holm over the four new contrasts: smallest p 0.013 > 0.0125. Phi B9 joint test coverage 0.816 vs B4 0.882 (single split). XNLI v3: Phi +3.3%, Falcon -1.6%.
+- Criterion (ii) retained: B4 at-most-two-options share at L=8, alpha 0.10: Phi 0.031 (Belebele), 0.045 (XNLI v3); Falcon 0.000, 0.000 (all below 0.10). At L=2 Phi reaches 0.89 / 0.57, at L=4 0.094 / 0.132. Per-language calibration joint coverage at L=8: Phi 0.674 / 0.738, Falcon 0.552 / 0.595.
+- Criterion (iii) NOT met: P1 does not beat the plug-in regression P4 in any of the 18 new cell-size combinations; A9 weakest-language predictor fails on Phi XNLI v3 (MAE above language-count-only at all sizes).
+- Artifacts: a5_ablation.csv, a6_primary.csv, a7_grid.csv, a8_*.csv, a9_predictor.csv, a12_predictor.csv; logs artifacts/a13_cpu_run2.log.
