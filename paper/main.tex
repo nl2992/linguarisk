@@ -23,7 +23,7 @@ A multilingual system that answers one question in several languages may be aske
 Calibrating each language separately does not provide this: on Belebele and XNLI with seven open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.51 to 0.74 across eight languages.
 A single threshold on the maximum nonconformity score across languages gives joint coverage near the target (mean 0.897 to 0.905 over repeated re-partitions; 0.83 to 0.94 in single-split checks with independent units).
 The joint sets themselves are often uninformative: with eight languages at 0.90, at most two options remain in every language for 0 to 4.5 percent of items, and the share varies from 0.03 to 0.93 across two-language bundles for one model, tracking the weakest language's development accuracy; a held-out regression on that accuracy beats a language-count-only prediction in most cells, but a direct development-set estimate of the same share is more accurate still, so the accuracy is a cheap proxy and not the best estimator.
-At equal labelled budget, a scaling-score baseline, a learned-weight baseline and development-normalised scales are almost never smaller than the plain joint threshold.
+At equal labelled budget on independent units, Bonferroni is larger than the plain joint threshold in all 12 model-by-benchmark cells, and development-normalised scales and a scaling-score rectangle are larger in 9 and 10 of 12; a learned-weight and a development-optimised scale vector are smaller in some cells but never with an interval that excludes zero.
 A per-language temperature variant gives smaller sets in 9 of 11 row-level cells, but checks with independent units, including 800 untouched XNLI premises, found no significant reduction, and the gain disappears under an adaptive score; we present it as a hypothesis.
 We release the protocol, cached logits and scripts in the supplementary material.
 \end{abstract}
@@ -50,14 +50,14 @@ We found no controlled comparison of joint methods at equal labelled budget on p
 \paragraph{Contributions, at the strength of the evidence.}
 \begin{enumerate}
 \item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models in the main grid (three further models, added later, are reported in the independent-unit checks only). A plain joint max-score threshold gives mean empirical joint coverage near 0.90 on these pools (mean coverage 0.897 to 0.905 for every model, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
-\item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. The baselines from the literature rarely beat plain max-score on these logits; our own scale vector is 7.2 percent smaller in one cell and within 1.3 percent elsewhere.
+\item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. On independent units the baselines from the literature are larger than plain max-score in most cells (Table~\ref{tab:indbase}); on the row-level grid our own scale vector is 7.2 percent smaller in one cell and within 1.3 percent elsewhere.
 \item We evaluate a simple recipe: per-language temperature \citep{guo2017calibration} on a development half, followed by the joint threshold on a calibration half. It was added after a temperature manipulation, so it is a post-hoc finding. Row-level checks, including 300 fresh XNLI premises, favoured it under a replicate-bootstrap rule, but two checks with independent units (one item per passage or premise, including 800 untouched premises) found no significant reduction.
 \end{enumerate}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig1_schematic.pdf}
-\caption{Setting and recipe. (a)~Each item has $L$ translations; a frozen model gives option logits per language. Per-language temperatures are fitted on a development half, and one joint max-score threshold is set on the calibration half. (b)~Toy grid of items by languages (illustrative): per-language thresholds cover each column at 90\% but few rows completely. For Qwen2.5-3B on Belebele at $L=8$, joint coverage is 0.63 with per-language calibration and 0.90 with the joint threshold.}
+\caption{Setting; the temperature step in (a) is the variant B9, which we could not confirm. (a)~Each item has $L$ translations; a frozen model gives option logits per language. Per-language temperatures are fitted on a development half, and one joint max-score threshold is set on the calibration half. (b)~Toy grid of items by languages (illustrative): per-language thresholds cover each column at 90\% but few rows completely. For Qwen2.5-3B on Belebele at $L=8$, joint coverage is 0.63 with per-language calibration and 0.90 with the joint threshold.}
 \label{fig:schematic}
 \end{figure*}
 
@@ -103,6 +103,7 @@ An earlier version split development and calibration rows by position; we fixed 
 \input{tables}
 \input{tables_a5}
 \input{tables_use}
+\input{tables_ind}
 
 \begin{figure*}[t]
 \centering
@@ -123,6 +124,7 @@ On independent units, per-language calibration reaches joint coverage of 0.51 to
 B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and both budgets ($N=200,400$) at $\alpha=0.10$ in every model and subset.
 
 \paragraph{Set size.}
+On independent units (Table~\ref{tab:indbase}), Bonferroni, development-normalised scales and the scaling-score rectangle give larger sets than plain max-score in 12, 9 and 10 of 12 cells; the learned-weight and development-optimised scale vectors give smaller point estimates in 5 and 9 cells, but their intervals include zero in every cell and several are wide (up to $-33$ to $+26$ percent), so we cannot tell a gain from no difference. The row-level grid below gives the same ordering with narrower, split-only intervals.
 At $L=8$, B9 changes mean total set size against B4 by $-8.6$, $-3.7$, $-5.2$ and $-2.3$ percent on Belebele, by $-2.3$, $+0.8$, $-3.0$ and $-0.4$ percent on the first XNLI subset, and by $-3.5$, $+1.5$ and $-2.9$ percent on the fresh subset (Table~\ref{tab:size}, appendix); a split-half check on the fresh subset (Qwen models only) gives the same signs in both halves.
 M2 is 7.2 percent smaller than B4 for Qwen2.5-3B on Belebele and within 1.3 percent elsewhere ($-1.3$ to $+0.9$).
 B3, B6, B8 and CL are larger than B4 in every Belebele cell (0.6 to 18.0 percent) and between $-0.7$ and $+5.6$ percent on XNLI (Table~\ref{tab:base}).
@@ -130,7 +132,7 @@ B9 gave smaller sets in 9 of 11 row-level cells; only four reductions exceed the
 The two exceptions are Qwen2.5-1.5B on both XNLI subsets; we conjecture, without testing it, that temperatures are poorly determined from about 200 development rows when accuracy is near chance.
 
 \paragraph{When joint sets are informative.}
-Table~\ref{tab:use} maps usefulness on the independent-unit data (full grid over $L\in\{1,2,4,8\}$ and $\alpha\in\{0.05,0.10,0.20\}$ in the supplement).
+We use ``at most two options in every language'' as an operational criterion for a set that a reader can act on, for instance when a reviewer in each language must check a short candidate list (we do not evaluate any application, and the criterion is a choice, not a standard). Table~\ref{tab:use} maps usefulness on the independent-unit data (full grid over $L\in\{1,2,4,8\}$ and $\alpha\in\{0.05,0.10,0.20\}$ in the supplement).
 At $\alpha=0.10$ and $L=1$ or 2, joint sets have at most two options in every language for 35 to 100 percent of items, depending on model and benchmark.
 At $L=8$ this share is 0 to 4.5 percent, and 37 to 87 percent of item-language pairs receive the full option list, so for these small models an eight-language joint set at 0.90 is close to uninformative. At the same setting B4 still removes 0.2 to 1.3 options per item and language on average (of 3 options on XNLI and 4 on Belebele), so ``uninformative'' here means that the joint set rarely narrows to one or two options, not that it prunes nothing.
 Per-language calibration looks more informative (up to 25 percent of items at $L=8$) only because it misses the joint target (0.51 to 0.74 joint coverage).
@@ -144,7 +146,7 @@ Under a non-randomised adaptive (APS) score the joint sets contain 31 of 32 opti
 The between-language spread of fitted temperatures (coefficient of variation 0.33 to 0.67) exceeds the bootstrap spread of each log temperature (0.13 to 0.23) only moderately, so the per-language temperatures are estimable but noisy at 100 development items.
 
 \section{Conclusion}
-Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages. A single threshold on the maximum nonconformity score gives mean empirical joint coverage near 0.90 on these pools, and is hard to beat in size with scale vectors, except for one model. Fitting one temperature per language on a development half and then applying the joint threshold gives smaller sets in 9 of 11 row-level cells, by small amounts that vary by model; with independent units the reductions are not significant, so the recipe remains a hypothesis.
+Per-language conformal calibration does not give joint coverage across translations, and the gap grows with the number of languages (0.51 to 0.74 at eight languages). A single threshold on the maximum nonconformity score restores coverage near the target and is hard to beat in size at equal labelled budget: Bonferroni, development-normalised scales and a scaling-score rectangle are mostly larger, and learned or optimised scale vectors and per-language temperatures give point reductions in some cells that independent-unit tests do not confirm. What the joint sets can do depends on how many languages are bundled and which: for these seven small models an eight-language set at 0.90 rarely narrows to two options (at most 4.5 percent of items), while two-language bundles often do, and a development-set estimate of a bundle's usefulness is more accurate than a weakest-language rule. We read this as a measurement of when joint prediction sets are and are not worth using, not as a new method.
 
 \section*{Limitations}
 A pre-quantised Llama-3.1-8B-Instruct (4-bit), named in the last addendum, was downloaded but could not be scored because the GPU was shared with another job and never had the memory it needs, so no model larger than 4B parameters is tested and the conclusions are limited to the small-model regime. The Holm adjustment in the first added-model analysis pools the Belebele contrasts of all models and the XNLI v3 contrasts of all later models, which is broader than the new-contrast-only family written in the addendum. The pre-declared criterion uses Belebele only and fails under either family (unadjusted $p=0.11$ against B4 and $0.04$ against the shared temperature, the latter above the Holm threshold of $0.025$ for two contrasts). The Granite XNLI v3 contrast against B4 (unadjusted $p=0.01$) would be significant under the narrower family, which we report here because it is the one result that favours B9 in a new family; it is not the pre-declared test and is a single split. We test seven models from five developers (two of them in 4-bit), two benchmarks, one prompt each, and eight languages; several languages are near chance for the smaller models, and SmolLM3-3B lists support for six languages, fewer than the eight used here.

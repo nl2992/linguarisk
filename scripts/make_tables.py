@@ -10,6 +10,7 @@ CELLS = [("Belebele", "Qwen2.5-3B", "Qwen2.5-3B-Instruct", "qwen3b"), ("Belebele
          ("XNLI fresh", "Qwen2.5-3B", None, "xnli2_qwen3b"), ("XNLI fresh", "Qwen2.5-1.5B", None, "xnli2_qwen1p5b"),
          ("XNLI fresh", "Qwen3-1.7B", None, "xnli2_qwen3_1p7b")]
 BS = chr(92)
+(ROOT / "paper").mkdir(exist_ok=True)
 r1, r2, r3 = [], [], []
 
 
@@ -136,5 +137,26 @@ Data & Model & $L{=}1$ & 2 & 4 & 8 & set, $L{=}8$ & $\le 2$, $L{=}8$ \\
 \end{table}
 """
 (ROOT / "paper/tables_use.tex").write_text(t5, encoding="utf-8")
+
+
+# A14: baselines on independent units (appended; text written literally)
+d14 = pd.read_csv(ROOT / "artifacts/tables/a14_baselines.csv")
+cols14 = ["B3", "B6", "B8_SCO", "CL", "M2", "BS", "B9"]
+r6 = []
+for (bench, model), d in d14.groupby(["bench", "model"], sort=False):
+    d = d.set_index("arm")
+    cells14 = []
+    for a in cols14:
+        mark = "*" if d["verdict"][a] == "smaller" else ""
+        cells14.append(f1(d["rel_vs_B4"][a]) + mark)
+    r6.append(f"{bench} & {model} & {d['size']['B4']:.1f} & " + " & ".join(cells14) + f" {BS}{BS}")
+t6 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "footnotesize" + BS + "setlength{" + BS + "tabcolsep}{3pt}\n"
+      + BS + "begin{tabular}{llcccccccc}\n" + BS + "toprule\nData & Model & B4 size & B3 & B6 & B8 & CL & M2 & BS & B9 " + BS + BS + "\n" + BS + "midrule\n"
+      + "\n".join(r6) + "\n" + BS + "bottomrule\n" + BS + "end{tabular}\n"
+      + BS + "caption{Equal-budget comparison on independent units ($L=8$, $" + BS + "alpha=0.10$; roles as in Table~" + BS + "ref{tab:a5}). Mean total set size of B4 and the relative size of each other method against B4 (percent; positive means larger). "
+      + "A star marks the only cell-method pair whose bootstrap interval (200 refit draws) lies entirely below zero with coverage within 0.02 of B4; the interval is wide for most other negative entries (for example M2 on Qwen2.5-3B: $-15.2$, interval $-33.1$ to $+26.1$), so those are inconclusive, not equivalent. "
+      + "B3: Bonferroni; B6: development-normalised scales; B8: scaling-score rectangle; CL: learned weights; M2: development-optimised scales; BS: shared temperature; B9: per-language temperatures.}\n"
+      + BS + "label{tab:indbase}\n" + BS + "end{table*}\n")
+(ROOT / "paper/tables_ind.tex").write_text(t6, encoding="utf-8")
 
 print("ok", len(r1), len(r2))
