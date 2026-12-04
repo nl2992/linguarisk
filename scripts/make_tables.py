@@ -150,7 +150,7 @@ for (bench, model), d in d14.groupby(["bench", "model"], sort=False):
         mark = "*" if d["verdict"][a] == "smaller" else ""
         cells14.append(f1(d["rel_vs_B4"][a]) + mark + f" ({(d['cov'][a] - d['cov']['B4']) * 100:+.0f})")
     r6.append(f"{bench} & {model} & {d['size']['B4']:.1f} ({d['cov']['B4']:.2f}) & " + " & ".join(cells14) + f" {BS}{BS}")
-t6 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "footnotesize" + BS + "setlength{" + BS + "tabcolsep}{3pt}\n"
+t6 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "scriptsize" + BS + "setlength{" + BS + "tabcolsep}{2pt}\n"
       + BS + "begin{tabular}{llcccccccc}\n" + BS + "toprule\nData & Model & B4 size & B3 & B6 & B8 & CL & M2 & BS & B9 " + BS + BS + "\n" + BS + "midrule\n"
       + "\n".join(r6) + "\n" + BS + "bottomrule\n" + BS + "end{tabular}\n"
       + BS + "caption{Equal-budget comparison on independent units ($L=8$, $" + BS + "alpha=0.10$; roles as in Table~" + BS + "ref{tab:a5}). Mean total set size of B4 (joint test coverage in parentheses) and the relative size of each other method against B4 (percent; positive means larger), with the difference in observed joint test coverage on the single frozen split from B4, in percentage points, in parentheses (not the bootstrap-mean difference used by the starring rule, which is descriptive and does not establish matched coverage). "
