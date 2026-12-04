@@ -21,9 +21,9 @@
 \begin{abstract}
 A multilingual system that answers one question in several languages may be asked for a prediction set that contains the correct option in every language at once.
 Calibrating each language separately does not provide this: on Belebele and XNLI with eight open-weight models, per-language conformal calibration at a nominal 0.90 reaches joint coverage of 0.51 to 0.74 across eight languages.
-A single threshold on the maximum nonconformity score across languages gives joint coverage near the target (mean 0.897 to 0.905 over repeated re-partitions; 0.83 to 0.94 in single-split checks with independent units).
+A single threshold on the maximum nonconformity score across languages gives joint coverage near the target (mean 0.897 to 0.905 over repeated re-partitions on the original row-level grid of four models; 0.83 to 0.93 in single-split checks with independent units).
 The joint sets themselves are often uninformative: with eight languages at 0.90, at most two options remain in every language for 0 to 9.4 percent of items, and the share varies from 0.03 to 0.93 across two-language bundles for one model, tracking the weakest language's development accuracy; a held-out regression on that accuracy beats a language-count-only prediction in most cells, but a direct development-set estimate of the same share is more accurate still, so the accuracy is a cheap proxy and not the best estimator.
-At equal labelled budget on independent units, Bonferroni is larger than the plain joint threshold in all 12 model-by-benchmark cells, and development-normalised scales and a scaling-score rectangle are larger in 9 and 10 of 12; a learned-weight and a development-optimised scale vector are smaller in some cells but never with an interval that excludes zero.
+At equal labelled budget on independent units, Bonferroni is larger than the plain joint threshold in all 14 model-by-benchmark cells, and development-normalised scales and a scaling-score rectangle are larger in 10 and 12 of 14; a learned-weight and a development-optimised scale vector are smaller in some cells but never with an interval that excludes zero.
 A per-language temperature variant gives smaller sets in 9 of 11 row-level cells, but checks with independent units, including 800 untouched XNLI premises, found no significant reduction, and the gain disappears under an adaptive score; we present it as a hypothesis.
 We release the protocol, cached logits and scripts in the supplementary material.
 \end{abstract}
@@ -49,7 +49,7 @@ We found no controlled comparison of joint methods at equal labelled budget on p
 
 \paragraph{Contributions, at the strength of the evidence.}
 \begin{enumerate}
-\item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models in the main grid (three further models, added later, are reported in the independent-unit checks only). A plain joint max-score threshold gives mean empirical joint coverage near 0.90 on these pools (mean coverage 0.897 to 0.905 for every model, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
+\item We measure the joint-coverage failure of per-language calibration on two benchmarks and four models in the main grid (four further models, added later, are reported in the independent-unit checks only). A plain joint max-score threshold gives mean empirical joint coverage near 0.90 on these pools (mean coverage 0.897 to 0.905 for every model of the main grid, subset, budget and $L\in\{4,8\}$ at $\alpha=0.10$).
 \item At equal labelled budget, we compare plain max-score with Bonferroni, a development-normalised variant, a scaling-score outer rectangle adapted from \citet{rousseau2026scaling}, a learned-scale variant adapted from \citet{cleaveland2023linear}, and a development-optimised scale vector of our own. On independent units the baselines from the literature are larger than plain max-score in most cells (Table~\ref{tab:indbase}); on the row-level grid our own scale vector is 7.2 percent smaller in one cell and within 1.3 percent elsewhere.
 \item We evaluate a simple recipe: per-language temperature \citep{guo2017calibration} on a development half, followed by the joint threshold on a calibration half. It was added after a temperature manipulation, so it is a post-hoc finding. Row-level checks, including 300 fresh XNLI premises, favoured it under a replicate-bootstrap rule, but two checks with independent units (one item per passage or premise, including 800 untouched premises) found no significant reduction.
 \end{enumerate}
@@ -121,7 +121,7 @@ A pre-declared confirmation on 800 untouched XNLI premises (one hypothesis each;
 
 \paragraph{Joint coverage.}
 On independent units, per-language calibration reaches joint coverage of 0.51 to 0.74 at $L=8$ across the fourteen model-by-benchmark cells, and B4 reaches 0.83 to 0.93 on a single split (Table~\ref{tab:cov}); the row-level grid gives 0.59 to 0.71 for per-language calibration (appendix Table~\ref{tab:covrow}).
-B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and both budgets ($N=200,400$) at $\alpha=0.10$ in every model and subset.
+On the original row-level grid, B4 holds a mean joint coverage of 0.897 to 0.905 over all language counts and both budgets ($N=200,400$) at $\alpha=0.10$ in every model and subset.
 
 \paragraph{Set size.}
 On independent units (Table~\ref{tab:indbase}), Bonferroni, development-normalised scales and the scaling-score rectangle give larger sets than plain max-score in 14, 10 and 12 of 14 cells; the learned-weight and development-optimised scale vectors give smaller point estimates in 6 and 11 cells, but their intervals include zero in every cell and several are wide (up to $-33$ to $+65$ percent), so we cannot tell a gain from no difference. The row-level grid below gives the same ordering with narrower, split-only intervals.

@@ -11,3 +11,4 @@
 - 2026-12-04 review 8: SCORE 6 (A13 credited; asks independent-unit primary structure, distinguish 'at most two options' from useful pruning, refresh supplement/results header/abstract range)
 - 2026-12-04 review 9: SCORE 5 (asks centre the surviving contribution, extend baseline comparison (B3/B6/B8/CL/M2) to independent units, fix supplement imports linguarisk->project)
 Review 10: 6 (A14 credited; asks: sharpen empirical payoff / le2 sensitivity, coverage uncertainty in baseline table, finite-sample quantile + CL optimiser note, reproduce.py add a14)
+- 2026-12-04 review 11: SCORE 7 (Llama-3.1-8B added; asks reconcile 12-cell vs 14-cell claims, 0.897-0.905 restrict to row-level grid, M2 is coordinate grid search not Nelder-Mead, A13 wording of contrasts, coverage beside sizes)
