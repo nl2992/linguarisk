@@ -1,6 +1,15 @@
 # Results
 
-Only smoke results exist.
+## Current verdicts (read this first; later sections are chronological and some earlier ones are superseded)
+Canonical sources: the committed logits in artifacts/logits, the CSVs in artifacts/tables (a5, a6, a7, a8, a9, a10, a12 and the eb_v2 pfix files), and paper/main.tex. Rerun the CPU analyses with `python scripts/reproduce.py`.
+- Per-language conformal calibration misses joint coverage (0.51 to 0.71 at L=8, alpha 0.10): established in all five models.
+- Plain joint max-score (B4) holds joint coverage near 0.90 on average and is hard to beat; single splits can be lower (0.83 for SmolLM3-3B on Belebele independent units).
+- Per-language temperature (B9): small, inconsistent size reductions; NOT confirmed on independent units (A5, A6) nor in a new family (A11 Granite: Belebele criterion fails; XNLI v3 -3.8% is significant only under the narrower, non-pre-declared Holm family).
+- Eight-language joint sets at 0.90 are nearly uninformative for these 1.5B to 3B models (at most two options in every language for 0 to 2.5% of items).
+- Usefulness is predictable by bundle: the weakest-language predictor beats language-count-only (A9) but a development plug-in feature (a fitted regression with the plug-in estimate as covariate, A12) is more accurate, so the weakest-language claim is a proxy only.
+- Falcon3-3B-Instruct was not scored (GPU unavailable); no result depends on it. A11 Holm family deviation: see docs/decision_log.md (2026-12-04).
+- The sections below titled SYNTHETIC or smoke are historical simulation results and are not evidence about real models.
+
 
 Synthetic aligned scores (SMOKE ONLY; not evidence about real models), alpha=0.10, 100 reps, n_cal=n_dev=200. L=8 languages: marginal-calibrated B2 gives joint coverage 0.712 (worst-language 0.876) vs 0.90 target; B4 0.901 at total set size 28.03; B6 25.35; **M2 24.92 (-11.1% vs B4)**; Bonferroni 27.54 (over-covers at 0.956). Artifact: artifacts/tables/pilot_smoke_synthetic.csv. Total sizes near 32 mean sets are close to the full option list: the synthetic skills are low; real efficiency is an open question.
 
