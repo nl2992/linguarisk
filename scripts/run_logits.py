@@ -18,6 +18,7 @@ LANGS = ["eng_Latn", "zho_Hans", "spa_Latn", "fra_Latn", "arb_Arab", "hin_Deva",
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True)
 ap.add_argument("--max-calls", type=int, required=True)
+ap.add_argument("--nf4", action="store_true", help="load weights in 4-bit NF4")
 ap.add_argument("--limit", type=int, default=None)
 a = ap.parse_args()
 
@@ -37,7 +38,12 @@ import torch  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
 tok = AutoTokenizer.from_pretrained(a.model)
-model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16, device_map="cuda").eval()
+if a.nf4:  # 4-bit NF4 weights, bf16 compute (needed for models that do not fit in bf16 on an 8 GB card); disclosed per model
+    from transformers import BitsAndBytesConfig
+    qc = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)
+    model = AutoModelForCausalLM.from_pretrained(a.model, quantization_config=qc, device_map="cuda").eval()
+else:
+    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16, device_map="cuda").eval()
 letter_ids = []
 for c in "ABCD":
     ids = tok.encode(c, add_special_tokens=False)
