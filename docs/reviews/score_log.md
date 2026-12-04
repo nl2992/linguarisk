@@ -10,3 +10,4 @@
 - 2026-12-04 review 7: SCORE 4 (A12 candour credited; asks substantial contribution/use case beyond expected failure, independent-unit primary, results.md/reproduce.py cleanup). Cleanup done; contribution gap needs larger experiments or reframing (user decision). Loop stopped.
 - 2026-12-04 review 8: SCORE 6 (A13 credited; asks independent-unit primary structure, distinguish 'at most two options' from useful pruning, refresh supplement/results header/abstract range)
 - 2026-12-04 review 9: SCORE 5 (asks centre the surviving contribution, extend baseline comparison (B3/B6/B8/CL/M2) to independent units, fix supplement imports linguarisk->project)
+Review 10: 6 (A14 credited; asks: sharpen empirical payoff / le2 sensitivity, coverage uncertainty in baseline table, finite-sample quantile + CL optimiser note, reproduce.py add a14)
