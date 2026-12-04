@@ -85,3 +85,6 @@ Addendum A11 carries the heading date 2026-12-04, but the commit "Pre-declare A1
 
 ## 2026-12-04 A13 outcome
 Phi-4-mini and Falcon3-3B were scored in NF4 (bf16 does not fit while the GPU is shared). The pre-quantised Llama-3.1-8B (unsloth bnb-4bit, 5.7 GB) was downloaded but not scored: free GPU memory stayed at 1.3 to 5.0 GB against about 6.5 GB needed through four checks (03:43 to 04:20+). Disclosed in the paper's Limitations. A13 criteria (i) and (iii) failed, (ii) retained; the paper reports this.
+
+## 2026-12-04 Llama-3.1-8B scored
+Scored after review 10 as the stronger-model check named in A13 (7200 + 6400 calls, ledgered). Holm families grow to 16 (Belebele) and 12 (XNLI v3) contrasts; A13 family of four unchanged; smallest p values unchanged. Held out of A9/A12 fitting. Paper text updated to eight models, 14 cells.

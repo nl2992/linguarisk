@@ -748,6 +748,113 @@ Belebele,Falcon3-3B (NF4),4,swh_Latn+spa_Latn+arb_Arab+tha_Thai,0.27,0.1849,0.93
 Belebele,Falcon3-3B (NF4),4,swh_Latn+zho_Hans+arb_Arab+tha_Thai,0.27,0.1983,0.934,0.3411,0.8099,0.0035,14.6354
 Belebele,Falcon3-3B (NF4),4,spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.27,0.1706,0.9132,0.572,0.7005,0.0,13.7118
 Belebele,Falcon3-3B (NF4),8,eng_Latn+fra_Latn+hin_Deva+swh_Latn+spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.27,0.2422,0.9062,0.4436,0.7465,0.0,28.4514
+Belebele,Llama-3.1-8B (NF4),1,eng_Latn,0.92,,0.8646,3.0556,0.0,1.0,0.9444
+Belebele,Llama-3.1-8B (NF4),1,fra_Latn,0.9,,0.9062,2.8854,0.0,0.9896,1.1146
+Belebele,Llama-3.1-8B (NF4),1,hin_Deva,0.67,,0.8958,1.8819,0.1076,0.6875,2.1181
+Belebele,Llama-3.1-8B (NF4),1,swh_Latn,0.65,,0.8889,1.5625,0.2083,0.5486,2.4375
+Belebele,Llama-3.1-8B (NF4),1,spa_Latn,0.88,,0.8785,2.9549,0.0,1.0,1.0451
+Belebele,Llama-3.1-8B (NF4),1,zho_Hans,0.88,,0.8715,2.9514,0.0,1.0,1.0486
+Belebele,Llama-3.1-8B (NF4),1,arb_Arab,0.81,,0.8854,2.4479,0.0139,0.8785,1.5521
+Belebele,Llama-3.1-8B (NF4),1,tha_Thai,0.74,,0.8507,2.4688,0.0069,0.9167,1.5312
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+fra_Latn,0.9,0.7254,0.9062,2.7934,0.0017,0.934,2.4132
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+hin_Deva,0.67,0.3445,0.9062,2.158,0.0868,0.5868,3.684
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+swh_Latn,0.65,0.2908,0.8785,2.0503,0.1337,0.4618,3.8993
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+spa_Latn,0.88,0.5063,0.8854,2.8264,0.0,0.941,2.3472
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+zho_Hans,0.88,0.4979,0.8715,2.7986,0.0,0.9583,2.4028
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+arb_Arab,0.81,0.3744,0.8993,2.4965,0.0208,0.7847,3.0069
+Belebele,Llama-3.1-8B (NF4),2,eng_Latn+tha_Thai,0.74,0.4697,0.8958,2.408,0.0347,0.7188,3.184
+Belebele,Llama-3.1-8B (NF4),2,fra_Latn+hin_Deva,0.67,0.3889,0.8889,2.1007,0.0938,0.5625,3.7986
+Belebele,Llama-3.1-8B (NF4),2,fra_Latn+swh_Latn,0.65,0.3301,0.8958,1.7934,0.2066,0.3507,4.4132
+Belebele,Llama-3.1-8B (NF4),2,fra_Latn+spa_Latn,0.88,0.5937,0.9028,2.6441,0.0122,0.875,2.7118
+Belebele,Llama-3.1-8B (NF4),2,fra_Latn+zho_Hans,0.88,0.5077,0.8785,2.7205,0.0017,0.9236,2.559
+Belebele,Llama-3.1-8B (NF4),2,fra_Latn+arb_Arab,0.81,0.4822,0.8993,2.3594,0.0434,0.7083,3.2812
+Belebele,Llama-3.1-8B (NF4),2,fra_Latn+tha_Thai,0.74,0.4307,0.8819,2.3177,0.0451,0.6597,3.3646
+Belebele,Llama-3.1-8B (NF4),2,hin_Deva+swh_Latn,0.65,0.517,0.9132,1.224,0.3247,0.1979,5.5521
+Belebele,Llama-3.1-8B (NF4),2,hin_Deva+spa_Latn,0.67,0.3642,0.8819,2.0938,0.0885,0.5903,3.8125
+Belebele,Llama-3.1-8B (NF4),2,hin_Deva+zho_Hans,0.67,0.5363,0.8854,2.0608,0.0816,0.5903,3.8785
+Belebele,Llama-3.1-8B (NF4),2,hin_Deva+arb_Arab,0.67,0.4893,0.8993,1.8385,0.1267,0.5139,4.3229
+Belebele,Llama-3.1-8B (NF4),2,hin_Deva+tha_Thai,0.67,0.4658,0.875,1.7812,0.1424,0.4653,4.4375
+Belebele,Llama-3.1-8B (NF4),2,swh_Latn+spa_Latn,0.65,0.4052,0.8715,1.9844,0.1354,0.4549,4.0312
+Belebele,Llama-3.1-8B (NF4),2,swh_Latn+zho_Hans,0.65,0.4088,0.8542,1.941,0.1302,0.4549,4.1181
+Belebele,Llama-3.1-8B (NF4),2,swh_Latn+arb_Arab,0.65,0.5555,0.8785,1.6528,0.2014,0.3542,4.6944
+Belebele,Llama-3.1-8B (NF4),2,swh_Latn+tha_Thai,0.65,0.4801,0.8889,1.5729,0.2135,0.3403,4.8542
+Belebele,Llama-3.1-8B (NF4),2,spa_Latn+zho_Hans,0.88,0.4362,0.8507,2.7795,0.0,0.9514,2.441
+Belebele,Llama-3.1-8B (NF4),2,spa_Latn+arb_Arab,0.81,0.4667,0.9028,2.3351,0.0503,0.7257,3.3299
+Belebele,Llama-3.1-8B (NF4),2,spa_Latn+tha_Thai,0.74,0.4858,0.8854,2.2969,0.0521,0.6562,3.4062
+Belebele,Llama-3.1-8B (NF4),2,zho_Hans+arb_Arab,0.81,0.3707,0.8646,2.4149,0.0156,0.7674,3.1701
+Belebele,Llama-3.1-8B (NF4),2,zho_Hans+tha_Thai,0.74,0.4342,0.8368,2.4375,0.0156,0.7882,3.125
+Belebele,Llama-3.1-8B (NF4),2,arb_Arab+tha_Thai,0.74,0.3925,0.8924,2.0087,0.0938,0.566,3.9826
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+hin_Deva+swh_Latn,0.65,0.4328,0.9028,1.7005,0.2188,0.1701,9.1979
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+hin_Deva+spa_Latn,0.67,0.4872,0.9201,2.1111,0.1042,0.4167,7.5556
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+hin_Deva+zho_Hans,0.67,0.5001,0.8785,2.2361,0.0747,0.5208,7.0556
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+hin_Deva+arb_Arab,0.67,0.4674,0.9201,1.8837,0.1545,0.3299,8.4653
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+hin_Deva+tha_Thai,0.67,0.4708,0.8715,2.0469,0.1189,0.3889,7.8125
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+swh_Latn+spa_Latn,0.65,0.4752,0.8924,1.9913,0.1562,0.2674,8.0347
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+swh_Latn+zho_Hans,0.65,0.4601,0.8715,2.0894,0.1285,0.3229,7.6424
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+swh_Latn+arb_Arab,0.65,0.4597,0.8785,1.9054,0.1693,0.2396,8.3785
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+swh_Latn+tha_Thai,0.65,0.4545,0.875,1.8507,0.1875,0.2361,8.5972
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+spa_Latn+zho_Hans,0.88,0.5445,0.8854,2.4852,0.0347,0.7118,6.059
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+spa_Latn+arb_Arab,0.81,0.5248,0.8993,2.2648,0.0773,0.5556,6.941
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+spa_Latn+tha_Thai,0.74,0.5353,0.8819,2.2986,0.072,0.5312,6.8056
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+zho_Hans+arb_Arab,0.81,0.4931,0.8889,2.3576,0.0486,0.6285,6.5694
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+zho_Hans+tha_Thai,0.74,0.5109,0.875,2.3672,0.0486,0.5903,6.5312
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+fra_Latn+arb_Arab+tha_Thai,0.74,0.4791,0.8889,2.1536,0.0972,0.4618,7.3854
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+swh_Latn+spa_Latn,0.65,0.4047,0.9028,1.6927,0.217,0.1701,9.2292
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+swh_Latn+zho_Hans,0.65,0.4325,0.8993,1.6736,0.2153,0.1701,9.3056
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+swh_Latn+arb_Arab,0.65,0.4286,0.9062,1.5486,0.2552,0.1493,9.8056
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+swh_Latn+tha_Thai,0.65,0.428,0.8958,1.48,0.2786,0.1458,10.0799
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+spa_Latn+zho_Hans,0.67,0.4476,0.9097,2.0868,0.1007,0.4167,7.6528
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+spa_Latn+arb_Arab,0.67,0.4242,0.9028,1.9644,0.1293,0.3646,8.1424
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+spa_Latn+tha_Thai,0.67,0.4394,0.8958,1.9054,0.1554,0.3264,8.3785
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+zho_Hans+arb_Arab,0.67,0.4355,0.9167,1.8663,0.1484,0.3299,8.5347
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+zho_Hans+tha_Thai,0.67,0.4581,0.8646,2.0547,0.105,0.4097,7.7812
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+hin_Deva+arb_Arab+tha_Thai,0.67,0.4227,0.8889,1.7812,0.1771,0.3021,8.875
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+swh_Latn+spa_Latn+zho_Hans,0.65,0.4242,0.8715,2.0382,0.1328,0.3021,7.8472
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+swh_Latn+spa_Latn+arb_Arab,0.65,0.4331,0.875,1.8898,0.1701,0.2396,8.441
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+swh_Latn+spa_Latn+tha_Thai,0.65,0.4397,0.8819,1.8038,0.1979,0.2257,8.7847
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+swh_Latn+zho_Hans+arb_Arab,0.65,0.4164,0.8576,1.9965,0.1354,0.309,8.0139
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+swh_Latn+zho_Hans+tha_Thai,0.65,0.4303,0.875,1.9141,0.1589,0.2847,8.3438
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+swh_Latn+arb_Arab+tha_Thai,0.65,0.4272,0.875,1.7196,0.2109,0.2153,9.1215
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+spa_Latn+zho_Hans+arb_Arab,0.81,0.4421,0.8819,2.3438,0.0486,0.6215,6.625
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+spa_Latn+zho_Hans+tha_Thai,0.74,0.4717,0.8715,2.3377,0.053,0.5729,6.6493
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+spa_Latn+arb_Arab+tha_Thai,0.74,0.4492,0.8854,2.0964,0.1076,0.4375,7.6146
+Belebele,Llama-3.1-8B (NF4),4,eng_Latn+zho_Hans+arb_Arab+tha_Thai,0.74,0.4233,0.8854,2.1953,0.0729,0.5035,7.2188
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+swh_Latn+spa_Latn,0.65,0.4332,0.8958,1.6589,0.224,0.1736,9.3646
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+swh_Latn+zho_Hans,0.65,0.4481,0.9028,1.5981,0.2378,0.1632,9.6076
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+swh_Latn+arb_Arab,0.65,0.4605,0.9028,1.5017,0.2648,0.1528,9.9931
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+swh_Latn+tha_Thai,0.65,0.4354,0.8819,1.4505,0.2839,0.1493,10.1979
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+spa_Latn+zho_Hans,0.67,0.4712,0.9062,2.0217,0.1102,0.4028,7.9132
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+spa_Latn+arb_Arab,0.67,0.4642,0.9097,1.8411,0.1606,0.3333,8.6354
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+spa_Latn+tha_Thai,0.67,0.4549,0.8889,1.8698,0.1589,0.3264,8.5208
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+zho_Hans+arb_Arab,0.67,0.4625,0.9132,1.8168,0.1597,0.3299,8.7326
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+zho_Hans+tha_Thai,0.67,0.4606,0.8854,1.8707,0.1536,0.3403,8.5174
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+hin_Deva+arb_Arab+tha_Thai,0.67,0.4416,0.8785,1.7283,0.191,0.2847,9.0868
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+swh_Latn+spa_Latn+zho_Hans,0.65,0.447,0.8854,1.9002,0.1641,0.2431,8.3993
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+swh_Latn+spa_Latn+arb_Arab,0.65,0.4722,0.8819,1.8099,0.1901,0.2118,8.7604
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+swh_Latn+spa_Latn+tha_Thai,0.65,0.4543,0.875,1.7439,0.2127,0.2153,9.0243
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+swh_Latn+zho_Hans+arb_Arab,0.65,0.4425,0.8819,1.816,0.1788,0.2257,8.7361
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+swh_Latn+zho_Hans+tha_Thai,0.65,0.4319,0.8819,1.7448,0.2049,0.2153,9.0208
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+swh_Latn+arb_Arab+tha_Thai,0.65,0.4452,0.8715,1.6319,0.2361,0.1944,9.4722
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+spa_Latn+zho_Hans+arb_Arab,0.81,0.4762,0.9028,2.1658,0.0807,0.5243,7.3368
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+spa_Latn+zho_Hans+tha_Thai,0.74,0.4814,0.875,2.2109,0.0825,0.4896,7.1562
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+spa_Latn+arb_Arab+tha_Thai,0.74,0.4752,0.8819,1.987,0.1354,0.3924,8.0521
+Belebele,Llama-3.1-8B (NF4),4,fra_Latn+zho_Hans+arb_Arab+tha_Thai,0.74,0.4363,0.8785,2.1076,0.0955,0.4583,7.5694
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+swh_Latn+spa_Latn+zho_Hans,0.65,0.4446,0.8889,1.6319,0.2205,0.1736,9.4722
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+swh_Latn+spa_Latn+arb_Arab,0.65,0.4663,0.8958,1.5061,0.2613,0.1528,9.9757
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+swh_Latn+spa_Latn+tha_Thai,0.65,0.453,0.8854,1.4401,0.2839,0.1493,10.2396
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+swh_Latn+zho_Hans+arb_Arab,0.65,0.4796,0.9028,1.4844,0.2604,0.1562,10.0625
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+swh_Latn+zho_Hans+tha_Thai,0.65,0.4737,0.8785,1.4193,0.2821,0.1493,10.3229
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+swh_Latn+arb_Arab+tha_Thai,0.65,0.4834,0.8924,1.2891,0.3264,0.1181,10.8438
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+spa_Latn+zho_Hans+arb_Arab,0.67,0.4439,0.9097,1.8238,0.1545,0.3229,8.7049
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+spa_Latn+zho_Hans+tha_Thai,0.67,0.4538,0.8889,1.8455,0.1554,0.3229,8.6181
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+spa_Latn+arb_Arab+tha_Thai,0.67,0.444,0.8819,1.717,0.191,0.2812,9.1319
+Belebele,Llama-3.1-8B (NF4),4,hin_Deva+zho_Hans+arb_Arab+tha_Thai,0.67,0.4481,0.8993,1.6068,0.2196,0.2396,9.5729
+Belebele,Llama-3.1-8B (NF4),4,swh_Latn+spa_Latn+zho_Hans+arb_Arab,0.65,0.4405,0.8681,1.8333,0.171,0.2431,8.6667
+Belebele,Llama-3.1-8B (NF4),4,swh_Latn+spa_Latn+zho_Hans+tha_Thai,0.65,0.4417,0.875,1.7292,0.2057,0.2188,9.0833
+Belebele,Llama-3.1-8B (NF4),4,swh_Latn+spa_Latn+arb_Arab+tha_Thai,0.65,0.4643,0.8611,1.6424,0.2266,0.2049,9.4306
+Belebele,Llama-3.1-8B (NF4),4,swh_Latn+zho_Hans+arb_Arab+tha_Thai,0.65,0.4403,0.8681,1.6415,0.2188,0.2014,9.434
+Belebele,Llama-3.1-8B (NF4),4,spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.74,0.431,0.8819,2.0234,0.1128,0.4306,7.9062
+Belebele,Llama-3.1-8B (NF4),8,eng_Latn+fra_Latn+hin_Deva+swh_Latn+spa_Latn+zho_Hans+arb_Arab+tha_Thai,0.65,0.4554,0.8889,1.5668,0.2739,0.0938,19.4653
 XNLI v3,Qwen3-1.7B,1,en,0.59,,0.905,1.06,0.2575,0.7425,1.94
 XNLI v3,Qwen3-1.7B,1,fr,0.55,,0.89,0.765,0.3375,0.6625,2.235
 XNLI v3,Qwen3-1.7B,1,hi,0.52,,0.9175,0.495,0.525,0.475,2.505
@@ -1283,3 +1390,110 @@ XNLI v3,Falcon3-3B (NF4),4,sw+es+ar+th,0.385,0.336,0.8925,0.2456,0.8188,0.0,11.0
 XNLI v3,Falcon3-3B (NF4),4,sw+zh+ar+th,0.385,0.3379,0.915,0.1694,0.8762,0.0,11.3225
 XNLI v3,Falcon3-3B (NF4),4,es+zh+ar+th,0.455,0.3923,0.905,0.2412,0.825,0.0,11.035
 XNLI v3,Falcon3-3B (NF4),8,en+fr+hi+sw+es+zh+ar+th,0.385,0.359,0.9175,0.1947,0.865,0.0,22.4425
+XNLI v3,Llama-3.1-8B (NF4),1,en,0.53,,0.89,1.025,0.19,0.81,1.975
+XNLI v3,Llama-3.1-8B (NF4),1,fr,0.48,,0.925,0.7875,0.295,0.705,2.2125
+XNLI v3,Llama-3.1-8B (NF4),1,hi,0.395,,0.9275,0.6625,0.42,0.58,2.3375
+XNLI v3,Llama-3.1-8B (NF4),1,sw,0.34,,0.885,0.5825,0.4425,0.5575,2.4175
+XNLI v3,Llama-3.1-8B (NF4),1,es,0.475,,0.9,0.9025,0.2625,0.7375,2.0975
+XNLI v3,Llama-3.1-8B (NF4),1,zh,0.39,,0.905,0.7625,0.3325,0.6675,2.2375
+XNLI v3,Llama-3.1-8B (NF4),1,ar,0.38,,0.8925,0.755,0.3425,0.6575,2.245
+XNLI v3,Llama-3.1-8B (NF4),1,th,0.35,,0.89,0.77,0.3525,0.6475,2.23
+XNLI v3,Llama-3.1-8B (NF4),2,en+fr,0.48,0.8231,0.9075,0.745,0.3338,0.5775,4.51
+XNLI v3,Llama-3.1-8B (NF4),2,en+hi,0.395,0.7259,0.9325,0.5925,0.4625,0.39,4.815
+XNLI v3,Llama-3.1-8B (NF4),2,en+sw,0.34,0.6187,0.8925,0.56,0.4662,0.365,4.88
+XNLI v3,Llama-3.1-8B (NF4),2,en+es,0.475,0.8294,0.8975,0.8012,0.31,0.6125,4.3975
+XNLI v3,Llama-3.1-8B (NF4),2,en+zh,0.39,0.783,0.895,0.7163,0.3575,0.5375,4.5675
+XNLI v3,Llama-3.1-8B (NF4),2,en+ar,0.38,0.6986,0.8875,0.7012,0.3738,0.4975,4.5975
+XNLI v3,Llama-3.1-8B (NF4),2,en+th,0.35,0.7356,0.8925,0.69,0.3862,0.4775,4.62
+XNLI v3,Llama-3.1-8B (NF4),2,fr+hi,0.395,0.777,0.9425,0.5225,0.5025,0.3775,4.955
+XNLI v3,Llama-3.1-8B (NF4),2,fr+sw,0.34,0.7296,0.8975,0.5088,0.5038,0.3425,4.9825
+XNLI v3,Llama-3.1-8B (NF4),2,fr+es,0.475,0.8593,0.92,0.7125,0.3575,0.5625,4.575
+XNLI v3,Llama-3.1-8B (NF4),2,fr+zh,0.39,0.8056,0.9125,0.6162,0.4275,0.4675,4.7675
+XNLI v3,Llama-3.1-8B (NF4),2,fr+ar,0.38,0.7836,0.9175,0.6138,0.4312,0.465,4.7725
+XNLI v3,Llama-3.1-8B (NF4),2,fr+th,0.35,0.7945,0.91,0.5988,0.4438,0.44,4.8025
+XNLI v3,Llama-3.1-8B (NF4),2,hi+sw,0.34,0.8118,0.8925,0.4638,0.5512,0.3,5.0725
+XNLI v3,Llama-3.1-8B (NF4),2,hi+es,0.395,0.8244,0.9175,0.6362,0.4275,0.44,4.7275
+XNLI v3,Llama-3.1-8B (NF4),2,hi+zh,0.39,0.8814,0.91,0.565,0.4862,0.3525,4.87
+XNLI v3,Llama-3.1-8B (NF4),2,hi+ar,0.38,0.8824,0.915,0.5588,0.495,0.3875,4.8825
+XNLI v3,Llama-3.1-8B (NF4),2,hi+th,0.35,0.908,0.9175,0.5238,0.5212,0.35,4.9525
+XNLI v3,Llama-3.1-8B (NF4),2,sw+es,0.34,0.7283,0.8725,0.5838,0.45,0.385,4.8325
+XNLI v3,Llama-3.1-8B (NF4),2,sw+zh,0.34,0.8526,0.8875,0.5225,0.5062,0.335,4.955
+XNLI v3,Llama-3.1-8B (NF4),2,sw+ar,0.34,0.8402,0.885,0.535,0.4988,0.375,4.93
+XNLI v3,Llama-3.1-8B (NF4),2,sw+th,0.34,0.861,0.88,0.5412,0.4912,0.3675,4.9175
+XNLI v3,Llama-3.1-8B (NF4),2,es+zh,0.39,0.8343,0.895,0.6825,0.3875,0.5075,4.635
+XNLI v3,Llama-3.1-8B (NF4),2,es+ar,0.38,0.8002,0.895,0.6762,0.3925,0.505,4.6475
+XNLI v3,Llama-3.1-8B (NF4),2,es+th,0.35,0.8225,0.8925,0.6862,0.3925,0.485,4.6275
+XNLI v3,Llama-3.1-8B (NF4),2,zh+ar,0.38,0.8913,0.895,0.625,0.4338,0.455,4.75
+XNLI v3,Llama-3.1-8B (NF4),2,zh+th,0.35,0.8955,0.9,0.6162,0.4438,0.4475,4.7675
+XNLI v3,Llama-3.1-8B (NF4),2,ar+th,0.35,0.9,0.8875,0.6438,0.4325,0.46,4.7125
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+hi+sw,0.34,0.7477,0.8975,0.4481,0.5656,0.19,10.2075
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+hi+es,0.395,0.8065,0.9325,0.5169,0.5062,0.2775,9.9325
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+hi+zh,0.39,0.7993,0.92,0.495,0.5288,0.2475,10.02
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+hi+ar,0.38,0.7818,0.925,0.5012,0.5212,0.2525,9.995
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+hi+th,0.35,0.794,0.915,0.5019,0.5225,0.26,9.9925
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+sw+es,0.34,0.7647,0.8975,0.5025,0.5138,0.26,9.99
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+sw+zh,0.34,0.7688,0.8925,0.4925,0.5262,0.2325,10.03
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+sw+ar,0.34,0.749,0.89,0.4862,0.5306,0.2375,10.055
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+sw+th,0.34,0.7604,0.895,0.4875,0.5306,0.2425,10.05
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+es+zh,0.39,0.8224,0.9175,0.5725,0.4575,0.385,9.71
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+es+ar,0.38,0.799,0.915,0.5794,0.455,0.375,9.6825
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+es+th,0.35,0.8107,0.9125,0.5631,0.4688,0.3575,9.7475
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+zh+ar,0.38,0.7975,0.9075,0.5425,0.4856,0.325,9.83
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+zh+th,0.35,0.8062,0.9075,0.5431,0.4856,0.335,9.8275
+XNLI v3,Llama-3.1-8B (NF4),4,en+fr+ar+th,0.35,0.7892,0.9025,0.5581,0.4756,0.355,9.7675
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+sw+es,0.34,0.7564,0.895,0.4581,0.5575,0.1975,10.1675
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+sw+zh,0.34,0.7789,0.8875,0.4538,0.5656,0.1825,10.185
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+sw+ar,0.34,0.7629,0.8875,0.445,0.5712,0.1925,10.22
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+sw+th,0.34,0.7768,0.895,0.43,0.5856,0.1775,10.28
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+es+zh,0.39,0.8131,0.915,0.5075,0.5181,0.2525,9.97
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+es+ar,0.38,0.7935,0.91,0.5344,0.4994,0.275,9.8625
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+es+th,0.35,0.8076,0.9075,0.5175,0.5138,0.26,9.93
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+zh+ar,0.38,0.8104,0.91,0.49,0.5362,0.2425,10.04
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+zh+th,0.35,0.8216,0.905,0.4938,0.5337,0.24,10.025
+XNLI v3,Llama-3.1-8B (NF4),4,en+hi+ar+th,0.35,0.8084,0.895,0.5119,0.5212,0.255,9.9525
+XNLI v3,Llama-3.1-8B (NF4),4,en+sw+es+zh,0.34,0.7744,0.8875,0.5088,0.5138,0.25,9.965
+XNLI v3,Llama-3.1-8B (NF4),4,en+sw+es+ar,0.34,0.7526,0.89,0.5019,0.5181,0.25,9.9925
+XNLI v3,Llama-3.1-8B (NF4),4,en+sw+es+th,0.34,0.7659,0.8925,0.5006,0.52,0.2525,9.9975
+XNLI v3,Llama-3.1-8B (NF4),4,en+sw+zh+ar,0.34,0.7807,0.8825,0.49,0.5319,0.2175,10.04
+XNLI v3,Llama-3.1-8B (NF4),4,en+sw+zh+th,0.34,0.7911,0.885,0.49,0.5319,0.225,10.04
+XNLI v3,Llama-3.1-8B (NF4),4,en+sw+ar+th,0.34,0.7757,0.88,0.4875,0.5337,0.235,10.05
+XNLI v3,Llama-3.1-8B (NF4),4,en+es+zh+ar,0.38,0.8061,0.9025,0.555,0.4762,0.335,9.78
+XNLI v3,Llama-3.1-8B (NF4),4,en+es+zh+th,0.35,0.8167,0.91,0.5538,0.4775,0.3375,9.785
+XNLI v3,Llama-3.1-8B (NF4),4,en+es+ar+th,0.35,0.7977,0.885,0.6019,0.4469,0.365,9.5925
+XNLI v3,Llama-3.1-8B (NF4),4,en+zh+ar+th,0.35,0.8173,0.8925,0.5469,0.4856,0.33,9.8125
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+sw+es,0.34,0.7884,0.9,0.4331,0.5794,0.1975,10.2675
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+sw+zh,0.34,0.8097,0.905,0.3869,0.6262,0.1525,10.4525
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+sw+ar,0.34,0.8041,0.9,0.4194,0.5938,0.1875,10.3225
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+sw+th,0.34,0.8136,0.905,0.4031,0.6094,0.175,10.3875
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+es+zh,0.39,0.8304,0.92,0.4738,0.5475,0.2425,10.105
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+es+ar,0.38,0.8212,0.92,0.51,0.5169,0.2725,9.96
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+es+th,0.35,0.831,0.91,0.4969,0.5294,0.265,10.0125
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+zh+ar,0.38,0.8369,0.9175,0.4644,0.5588,0.2325,10.1425
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+zh+th,0.35,0.8437,0.91,0.4656,0.5588,0.23,10.1375
+XNLI v3,Llama-3.1-8B (NF4),4,fr+hi+ar+th,0.35,0.8409,0.9075,0.49,0.5381,0.2525,10.04
+XNLI v3,Llama-3.1-8B (NF4),4,fr+sw+es+zh,0.34,0.8016,0.895,0.4694,0.5481,0.235,10.1225
+XNLI v3,Llama-3.1-8B (NF4),4,fr+sw+es+ar,0.34,0.7902,0.895,0.4781,0.5394,0.2475,10.0875
+XNLI v3,Llama-3.1-8B (NF4),4,fr+sw+es+th,0.34,0.7992,0.8925,0.4838,0.5344,0.25,10.065
+XNLI v3,Llama-3.1-8B (NF4),4,fr+sw+zh+ar,0.34,0.8172,0.8975,0.445,0.5725,0.2,10.22
+XNLI v3,Llama-3.1-8B (NF4),4,fr+sw+zh+th,0.34,0.8231,0.8975,0.4469,0.5706,0.2075,10.2125
+XNLI v3,Llama-3.1-8B (NF4),4,fr+sw+ar+th,0.34,0.8182,0.89,0.4619,0.5562,0.2275,10.1525
+XNLI v3,Llama-3.1-8B (NF4),4,fr+es+zh+ar,0.38,0.8291,0.9125,0.5138,0.5112,0.3075,9.945
+XNLI v3,Llama-3.1-8B (NF4),4,fr+es+zh+th,0.35,0.8353,0.9125,0.52,0.5069,0.3175,9.92
+XNLI v3,Llama-3.1-8B (NF4),4,fr+es+ar+th,0.35,0.8267,0.8975,0.56,0.4769,0.345,9.76
+XNLI v3,Llama-3.1-8B (NF4),4,fr+zh+ar+th,0.35,0.8451,0.9,0.5144,0.5144,0.3,9.9425
+XNLI v3,Llama-3.1-8B (NF4),4,hi+sw+es+zh,0.34,0.8222,0.8925,0.4381,0.5806,0.19,10.2475
+XNLI v3,Llama-3.1-8B (NF4),4,hi+sw+es+ar,0.34,0.8145,0.8775,0.4738,0.5481,0.2225,10.105
+XNLI v3,Llama-3.1-8B (NF4),4,hi+sw+es+th,0.34,0.826,0.8725,0.4744,0.5488,0.2225,10.1025
+XNLI v3,Llama-3.1-8B (NF4),4,hi+sw+zh+ar,0.34,0.86,0.8925,0.4244,0.595,0.1775,10.3025
+XNLI v3,Llama-3.1-8B (NF4),4,hi+sw+zh+th,0.34,0.8684,0.885,0.4288,0.5913,0.175,10.285
+XNLI v3,Llama-3.1-8B (NF4),4,hi+sw+ar+th,0.34,0.8672,0.885,0.4481,0.5731,0.205,10.2075
+XNLI v3,Llama-3.1-8B (NF4),4,hi+es+zh+ar,0.38,0.8523,0.91,0.4688,0.555,0.2375,10.125
+XNLI v3,Llama-3.1-8B (NF4),4,hi+es+zh+th,0.35,0.861,0.9075,0.4781,0.5481,0.2375,10.0875
+XNLI v3,Llama-3.1-8B (NF4),4,hi+es+ar+th,0.35,0.8562,0.885,0.525,0.5144,0.275,9.9
+XNLI v3,Llama-3.1-8B (NF4),4,hi+zh+ar+th,0.35,0.8931,0.8975,0.465,0.5619,0.235,10.14
+XNLI v3,Llama-3.1-8B (NF4),4,sw+es+zh+ar,0.34,0.8245,0.8875,0.4744,0.5475,0.2275,10.1025
+XNLI v3,Llama-3.1-8B (NF4),4,sw+es+zh+th,0.34,0.8324,0.8875,0.4762,0.5456,0.235,10.095
+XNLI v3,Llama-3.1-8B (NF4),4,sw+es+ar+th,0.34,0.8254,0.8675,0.5231,0.5075,0.2725,9.9075
+XNLI v3,Llama-3.1-8B (NF4),4,sw+zh+ar+th,0.34,0.8734,0.8825,0.4688,0.555,0.22,10.125
+XNLI v3,Llama-3.1-8B (NF4),4,es+zh+ar+th,0.35,0.8573,0.8975,0.5194,0.5112,0.295,9.9225
+XNLI v3,Llama-3.1-8B (NF4),8,en+fr+hi+sw+es+zh+ar+th,0.34,0.8106,0.925,0.3384,0.6669,0.0875,21.2925
