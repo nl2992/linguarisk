@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INCLUDE = ["src", "scripts", "data/splits", "artifacts/logits", "artifacts/tables", "artifacts/manifests", "docs/protocol_equalbudget_v2.md",
-           "docs/protocol_equalbudget_v3.md", "docs/llm_ledger.md", "figures"]
+           "docs/protocol_equalbudget_v3.md", "docs/llm_ledger.md", "docs/decision_log.md", "docs/results.md", "figures"]
 SKIP = {"__pycache__", ".venv"}
 SUBS = [(re.compile(r"C:[\\/]+Users[\\/]+[^\\/\s\"']+[\\/]+Desktop[\\/]+ACL-27[\\/]+linguarisk", re.I), "<repo>"),
         (re.compile(r"C:[\\/]+Users[\\/]+[^\\/\s\"']+", re.I), "<home>"),
