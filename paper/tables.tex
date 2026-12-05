@@ -1,25 +1,25 @@
 \begin{table}[t]
-\centering \footnotesize \setlength{\tabcolsep}{3pt}
+\centering \scriptsize \setlength{\tabcolsep}{2pt}
 \begin{tabular}{llccc}
 \toprule
-Data & Model & Per-lang. & B4 & B9 \\
+Data & Model & Per-lang. & B4 [95\% interval] & B9 \\
 \midrule
-Belebele & Qwen2.5-3B & 0.590 & 0.892 & 0.878 \\
-Belebele & Qwen2.5-1.5B & 0.611 & 0.913 & 0.892 \\
-Belebele & Qwen3-1.7B & 0.514 & 0.910 & 0.875 \\
-Belebele & SmolLM3-3B & 0.597 & 0.830 & 0.826 \\
-Belebele & Granite-3.3-2B & 0.590 & 0.899 & 0.892 \\
-Belebele & Phi-4-mini (NF4) & 0.674 & 0.882 & 0.816 \\
-Belebele & Falcon3-3B (NF4) & 0.552 & 0.906 & 0.885 \\
-Belebele & Llama-3.1-8B (NF4) & 0.583 & 0.889 & 0.892 \\
-XNLI v3 & Qwen3-1.7B & 0.695 & 0.875 & 0.897 \\
-XNLI v3 & SmolLM3-3B & 0.640 & 0.897 & 0.915 \\
-XNLI v3 & Granite-3.3-2B & 0.660 & 0.897 & 0.902 \\
-XNLI v3 & Phi-4-mini (NF4) & 0.738 & 0.873 & 0.922 \\
-XNLI v3 & Falcon3-3B (NF4) & 0.595 & 0.917 & 0.890 \\
-XNLI v3 & Llama-3.1-8B (NF4) & 0.715 & 0.925 & 0.868 \\
+Belebele & Qwen2.5-3B & 0.590 & 0.892 [0.84, 0.95] & 0.878 \\
+Belebele & Qwen2.5-1.5B & 0.611 & 0.913 [0.85, 0.95] & 0.892 \\
+Belebele & Qwen3-1.7B & 0.514 & 0.910 [0.83, 0.94] & 0.875 \\
+Belebele & SmolLM3-3B & 0.597 & 0.830 [0.77, 0.88] & 0.826 \\
+Belebele & Granite-3.3-2B & 0.590 & 0.899 [0.86, 0.95] & 0.892 \\
+Belebele & Phi-4-mini (NF4) & 0.674 & 0.882 [0.81, 0.92] & 0.816 \\
+Belebele & Falcon3-3B (NF4) & 0.552 & 0.906 [0.87, 0.94] & 0.885 \\
+Belebele & Llama-3.1-8B (NF4) & 0.583 & 0.889 [0.81, 0.93] & 0.892 \\
+XNLI v3 & Qwen3-1.7B & 0.695 & 0.875 [0.84, 0.91] & 0.897 \\
+XNLI v3 & SmolLM3-3B & 0.640 & 0.897 [0.84, 0.94] & 0.915 \\
+XNLI v3 & Granite-3.3-2B & 0.660 & 0.897 [0.84, 0.94] & 0.902 \\
+XNLI v3 & Phi-4-mini (NF4) & 0.738 & 0.873 [0.83, 0.93] & 0.922 \\
+XNLI v3 & Falcon3-3B (NF4) & 0.595 & 0.917 [0.86, 0.95] & 0.890 \\
+XNLI v3 & Llama-3.1-8B (NF4) & 0.715 & 0.925 [0.86, 0.95] & 0.868 \\
 \bottomrule
 \end{tabular}
-\caption{Joint test coverage on independent units at $L=8$, nominal $0.90$ (one item per passage or premise, one frozen role assignment, 100 or 200 development and calibration items; single split, so deviations such as 0.83 are not evidence of invalidity). Per-language calibration misses the target in every cell; B4 and B9 are near it, with B9 below B4 in several Belebele cells. The row-level grid is in Table~\ref{tab:covrow} (appendix).}
+\caption{Joint test coverage on independent units at $L=8$, nominal $0.90$ (one item per passage or premise, one frozen role assignment, 100 or 200 development and calibration items; single split, so deviations such as 0.83 are not evidence of invalidity). The bracketed interval for B4 is the 2.5 to 97.5 percentile of coverage over 200 refit bootstrap draws within roles (the A14 run); it reflects item sampling and refitting and is wide because test sets have 288 to 400 items. Per-language calibration misses the target in every cell; B4 and B9 are near it, with B9 below B4 in several Belebele cells. The row-level grid is in Table~\ref{tab:covrow} (appendix).}
 \label{tab:cov}
 \end{table}

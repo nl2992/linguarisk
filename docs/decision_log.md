@@ -88,3 +88,6 @@ Phi-4-mini and Falcon3-3B were scored in NF4 (bf16 does not fit while the GPU is
 
 ## 2026-12-04 Llama-3.1-8B scored
 Scored after review 10 as the stronger-model check named in A13 (7200 + 6400 calls, ledgered). Holm families grow to 16 (Belebele) and 12 (XNLI v3) contrasts; A13 family of four unchanged; smallest p values unchanged. Held out of A9/A12 fitting. Paper text updated to eight models, 14 cells.
+
+## 2026-12-04 review 13 rewrite
+B9 chronology moved from Results to Appendix (app:b9) with a short main-text paragraph; tab:cov gains the refit-bootstrap interval of B4 joint coverage (A14 run). No analysis changed.

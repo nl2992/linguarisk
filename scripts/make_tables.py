@@ -69,22 +69,24 @@ Data & Model & B4 size & B3 & B6 & B8 & CL \\
 \end{table*}
 """
 t1b = t1.replace("tab:cov", "tab:covrow").replace("Joint test coverage at", "Row-level grid: joint test coverage at")
+d14 = pd.read_csv(ROOT / "artifacts/tables/a14_baselines.csv")
 g7c = pd.read_csv(ROOT / "artifacts/tables/a7_grid.csv")
 g7c = g7c[(g7c.alpha == 0.10) & (g7c.L == 8)]
 rc = []
 for (bench, model), d in g7c.groupby(["bench", "model"], sort=False):
     d = d.set_index("arm")
-    rc.append(f"{bench} & {model} & {d['cov']['PL']:.3f} & {d['cov']['B4']:.3f} & {d['cov']['B9']:.3f} {BS}{BS}")
+    b4 = d14[(d14.bench == bench) & (d14.model == model) & (d14.arm == "B4")].iloc[0]
+    rc.append(f"{bench} & {model} & {d['cov']['PL']:.3f} & {d['cov']['B4']:.3f} [{b4.cov_lo:.2f}, {b4.cov_hi:.2f}] & {d['cov']['B9']:.3f} {BS}{BS}")
 t1 = r"""\begin{table}[t]
-\centering \footnotesize \setlength{\tabcolsep}{3pt}
+\centering \scriptsize \setlength{\tabcolsep}{2pt}
 \begin{tabular}{llccc}
 \toprule
-Data & Model & Per-lang. & B4 & B9 \\
+Data & Model & Per-lang. & B4 [95\% interval] & B9 \\
 \midrule
 """ + "\n".join(rc) + r"""
 \bottomrule
 \end{tabular}
-\caption{Joint test coverage on independent units at $L=8$, nominal $0.90$ (one item per passage or premise, one frozen role assignment, 100 or 200 development and calibration items; single split, so deviations such as 0.83 are not evidence of invalidity). Per-language calibration misses the target in every cell; B4 and B9 are near it, with B9 below B4 in several Belebele cells. The row-level grid is in Table~\ref{tab:covrow} (appendix).}
+\caption{Joint test coverage on independent units at $L=8$, nominal $0.90$ (one item per passage or premise, one frozen role assignment, 100 or 200 development and calibration items; single split, so deviations such as 0.83 are not evidence of invalidity). The bracketed interval for B4 is the 2.5 to 97.5 percentile of coverage over 200 refit bootstrap draws within roles (the A14 run); it reflects item sampling and refitting and is wide because test sets have 288 to 400 items. Per-language calibration misses the target in every cell; B4 and B9 are near it, with B9 below B4 in several Belebele cells. The row-level grid is in Table~\ref{tab:covrow} (appendix).}
 \label{tab:cov}
 \end{table}
 """
