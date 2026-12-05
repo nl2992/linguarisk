@@ -91,3 +91,6 @@ Scored after review 10 as the stronger-model check named in A13 (7200 + 6400 cal
 
 ## 2026-12-04 review 13 rewrite
 B9 chronology moved from Results to Appendix (app:b9) with a short main-text paragraph; tab:cov gains the refit-bootstrap interval of B4 joint coverage (A14 run). No analysis changed.
+
+## 2026-12-04 review 14 CPU-only pass
+Abstract and Joint coverage lead with independent-unit coverage (median 0.90; SmolLM3 Belebele interval 0.77 to 0.88 discussed as conditional split variability); row-level B9/M2 catalogue condensed in Results (details in appendix); descriptive-convention note for A15 thresholds; untested deployment workflow sentence. No analysis changed.
