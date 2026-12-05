@@ -1,0 +1,66 @@
+"""Global-MMLU-Lite cached option-logit pass (K=4, letters A to D), single forward pass, no generation (Addendum A17).
+Items from data/splits/gmmlu_v1.json (aligned by sample_id, 8 languages). Output artifacts/logits/gmmlu_<model>.npz with logits[N, 8, 4]."""
+import argparse, json, pathlib, sys, time
+import numpy as np
+import pandas as pd
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+LANGS = ["en", "fr", "hi", "sw", "es", "zh", "ar", "id"]
+ap = argparse.ArgumentParser()
+ap.add_argument("--model", required=True)
+ap.add_argument("--max-calls", type=int, required=True)
+ap.add_argument("--nf4", action="store_true", help="load weights in 4-bit NF4")
+ap.add_argument("--limit", type=int, default=None)
+ap.add_argument("--splits", default="gmmlu_v1.json")
+a = ap.parse_args()
+sp = json.loads((ROOT / "data/splits" / a.splits).read_text())
+df = {l: pd.read_parquet(ROOT / f"data/raw/gmmlu/{l}_all.parquet").set_index("sample_id").loc[sp["sample_ids"]].reset_index() for l in LANGS}
+rows = sp["sample_ids"]
+N = len(rows) if a.limit is None else a.limit
+if N * len(LANGS) > a.max_calls:
+    sys.exit(f"ABORT: {N * len(LANGS)} calls exceeds --max-calls {a.max_calls}")
+import torch  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+tok = AutoTokenizer.from_pretrained(a.model)
+if a.nf4:  # 4-bit NF4 weights, bf16 compute (needed for models that do not fit in bf16 on an 8 GB card); disclosed per model
+    from transformers import BitsAndBytesConfig
+    qc = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)
+    model = AutoModelForCausalLM.from_pretrained(a.model, quantization_config=qc, device_map="cuda").eval()
+else:
+    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16, device_map="cuda").eval()
+letter_ids = []
+for c in "ABCD":
+    ids = tok.encode(c, add_special_tokens=False)
+    assert len(ids) == 1, (c, ids)
+    letter_ids.append(ids[0])
+
+
+def prompt(r):
+    nl = chr(10)
+    body = nl.join([r["question"], "", f"A. {r['option_a']}", f"B. {r['option_b']}", f"C. {r['option_c']}", f"D. {r['option_d']}", "",
+                    "Answer with a single letter (A, B, C or D)."])
+    try:
+        t = tok.apply_chat_template([{"role": "user", "content": body}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    except TypeError:
+        t = tok.apply_chat_template([{"role": "user", "content": body}], tokenize=False, add_generation_prompt=True)
+    return t + "Answer: "
+
+
+out = np.full((N, len(LANGS), 4), np.nan, dtype=np.float32)
+n_calls, t0 = 0, time.time()
+with torch.no_grad():
+    for i in range(N):
+        for j, l in enumerate(LANGS):
+            if n_calls >= a.max_calls:
+                sys.exit("ABORT: call cap hit")
+            enc = tok(prompt(df[l].iloc[i]), return_tensors="pt", truncation=True, max_length=3000).to("cuda")
+            out[i, j] = model(**enc).logits[0, -1].float()[letter_ids].cpu().numpy()
+            n_calls += 1
+        if i % 100 == 0:
+            print(i, n_calls, f"{time.time() - t0:.0f}s", flush=True)
+assert not np.isnan(out).any()
+y = np.array(["ABCD".index(x) for x in df["en"].answer.values[:N]])
+tag = "gmmlu_" + a.model.split("/")[-1] + ("" if a.limit is None else f"_limit{a.limit}")
+(ROOT / "artifacts/logits").mkdir(parents=True, exist_ok=True)
+np.savez(ROOT / f"artifacts/logits/{tag}.npz", logits=out, y=y, langs=np.array(LANGS))
+print("calls", n_calls, "acc by lang", dict(zip(LANGS, (out.argmax(-1) == y[:, None]).mean(0).round(3))))
