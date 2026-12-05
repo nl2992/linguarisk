@@ -186,6 +186,7 @@ t7 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "footnotesize\n" + BS 
 
 # A16: role-assignment sensitivity and coverage-aware trade-offs (appendix)
 g16 = pd.read_csv(ROOT / "artifacts/tables/a16_roles.csv")
+raw16 = pd.read_csv(ROOT / "artifacts/tables/a16_roles_raw.csv")
 r8 = []
 for a in (0.05, 0.10, 0.20):
     for arm in ("B3", "BS", "B9"):
@@ -197,6 +198,6 @@ t8 = (BS + "begin{table}[t]\n" + BS + "centering" + BS + "scriptsize" + BS + "se
       + "$" + BS + "alpha$ & Arm & Gain & Cost & Larger & Size vs B4 (" + BS + "%) & Cov. (pp) " + BS + BS + "\n" + BS + "midrule\n" + "\n".join(r8) + "\n" + BS + "bottomrule\n" + BS + "end{tabular}\n"
       + BS + "caption{Coverage-aware trade-off averaged over 100 random role assignments per cell (addendum A16; 14 cells, $L=8$). Gain: mean size below B4 with mean coverage within 0.02 of B4; Cost: smaller but coverage differs by more than 0.02; Larger: not smaller. "
       + "The size column gives the median (range) over cells and the last column the median coverage difference in percentage points. The assignments re-use the same item pools, so this is a descriptive average, not an independent confirmation. "
-      + f"Mean B4 coverage at $" + BS + f"alpha=0.10$ lies between {c4['cov'].min():.3f} and {c4['cov'].max():.3f} in all 14 cells; individual assignments range over {c4['cov_lo'].min():.2f} to {c4['cov_hi'].max():.2f}.}}\n"
+      + f"Mean B4 coverage at $" + BS + f"alpha=0.10$ lies between {c4['cov'].min():.3f} and {c4['cov'].max():.3f} in all 14 cells; individual assignments range over {raw16.loc[(raw16.arm == 'B4') & (raw16.alpha == 0.10), 'cov'].min():.3f} to {raw16.loc[(raw16.arm == 'B4') & (raw16.alpha == 0.10), 'cov'].max():.3f}.}}\n"
       + BS + "label{tab:a16}\n" + BS + "end{table}\n")
 (ROOT / "paper/tables_a16.tex").write_text(t8, encoding="utf-8")
