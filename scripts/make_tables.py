@@ -182,3 +182,21 @@ t7 = (BS + "begin{table*}[t]\n" + BS + "centering" + BS + "footnotesize\n" + BS 
       + "The reading rule was fixed before the analysis: ``rarely meets'' if the median is below 0.20, ``informative'' if at least 0.50, otherwise no verdict. PL does not reach the joint coverage target (0.51 to 0.74), so its higher values are not comparable.}\n"
       + BS + "label{tab:a15}\n" + BS + "end{table*}\n")
 (ROOT / "paper/tables_a15.tex").write_text(t7, encoding="utf-8")
+
+
+# A16: role-assignment sensitivity and coverage-aware trade-offs (appendix)
+g16 = pd.read_csv(ROOT / "artifacts/tables/a16_roles.csv")
+r8 = []
+for a in (0.05, 0.10, 0.20):
+    for arm in ("B3", "BS", "B9"):
+        x = g16[(g16.arm == arm) & (g16.alpha == a)]
+        n_gain, n_cost, n_larger = (x.label == "size gain").sum(), (x.label == "coverage cost").sum(), (x.label == "larger").sum()
+        r8.append(f"{a:.2f} & {arm} & {n_gain} & {n_cost} & {n_larger} & {x.rel_vs_B4.median():+.1f} ({x.rel_vs_B4.min():+.1f} to {x.rel_vs_B4.max():+.1f}) & {x.cov_diff_B4.median() * 100:+.1f} {BS}{BS}")
+c4 = g16[(g16.arm == "B4") & (g16.alpha == 0.10)]
+t8 = (BS + "begin{table}[t]\n" + BS + "centering" + BS + "scriptsize" + BS + "setlength{" + BS + "tabcolsep}{2pt}\n" + BS + "begin{tabular}{llccccc}\n" + BS + "toprule\n"
+      + "$" + BS + "alpha$ & Arm & Gain & Cost & Larger & Size vs B4 (" + BS + "%) & Cov. (pp) " + BS + BS + "\n" + BS + "midrule\n" + "\n".join(r8) + "\n" + BS + "bottomrule\n" + BS + "end{tabular}\n"
+      + BS + "caption{Coverage-aware trade-off averaged over 100 random role assignments per cell (addendum A16; 14 cells, $L=8$). Gain: mean size below B4 with mean coverage within 0.02 of B4; Cost: smaller but coverage differs by more than 0.02; Larger: not smaller. "
+      + "The size column gives the median (range) over cells and the last column the median coverage difference in percentage points. The assignments re-use the same item pools, so this is a descriptive average, not an independent confirmation. "
+      + f"Mean B4 coverage at $" + BS + f"alpha=0.10$ lies between {c4['cov'].min():.3f} and {c4['cov'].max():.3f} in all 14 cells; individual assignments range over {c4['cov_lo'].min():.2f} to {c4['cov_hi'].max():.2f}.}}\n"
+      + BS + "label{tab:a16}\n" + BS + "end{table}\n")
+(ROOT / "paper/tables_a16.tex").write_text(t8, encoding="utf-8")
