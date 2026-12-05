@@ -97,3 +97,6 @@ Abstract and Joint coverage lead with independent-unit coverage (median 0.90; Sm
 
 ## 2026-12-04 A16
 Pre-declared A16 before analysis; result: averaged over role assignments B9 gives a small reduction at matched coverage, which changes the reading of the frozen-split coverage penalties (split-specific). Reported as descriptive hypothesis; conclusion wording changed from hard to beat to none of the literature-derived baselines beats it.
+
+## 2026-12-04 review 16 wording pass
+Bonferroni coverage trade-off, adaptation caveat in abstract, A16 limits stated, labelled-item counts (Belebele 100+100, XNLI v3 200+200), results.md verdicts updated. No analysis changed.
